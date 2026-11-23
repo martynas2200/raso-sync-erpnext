@@ -19,7 +19,7 @@
     "column_break_5",
     "use_shop_no_and_pos_no",
     "item_section",
-    "parent_item_group",
+    "root_item_group",
     "item_tax_template_mappings",
     "item_prefix",
     "column_break_10",
@@ -147,11 +147,11 @@
       "options": "RASO Item Tax Mapping"
     },
     {
-      "fieldname": "parent_item_group",
+      "fieldname": "root_item_group",
       "fieldtype": "Link",
-      "label": "Parent Item Group",
+      "label": "Sync Root Item Group",
       "options": "Item Group",
-      "description": "Select the parent item group for sellable items. Only item groups under this parent will be synced to RASO."
+      "description": "All item groups below this group are synced to RASO. The group itself is not exported."
     },
     {
       "fieldname": "column_break_10",

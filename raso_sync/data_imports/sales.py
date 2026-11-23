@@ -515,7 +515,7 @@ def add_item_to_invoice(invoice, sale_node):
 		"has_item_scanned": 1,
 	}
 
-	if rate <= 0.004:
+	if final_amount == 0 and discount > 0:
 		item_dict["is_free_item"] = 1
 		item_dict["discount_percentage"] = 100
 	elif discount > 0:

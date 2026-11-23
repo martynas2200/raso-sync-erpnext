@@ -3,6 +3,8 @@ from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
+NAME_MAX_LENGTH = 255
+
 
 def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 	"""
@@ -15,11 +17,25 @@ def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 	where_conditions = []
 	params = {}
 	settings = frappe.get_single("RASO Sync Settings")
-	if settings.parent_item_group:
-		where_conditions = [
-			"(parent.name = %(parent_group)s OR parent.parent_item_group = %(parent_group)s OR grandparent.name = %(parent_group)s)"
-		]
-		params = {"parent_group": settings.parent_item_group}
+
+	# Export the whole Item Group subtree below the configured sync root: The root itself is not exported; its direct children start at Level 1.
+	level_scope = ""
+	root_code = None
+	if settings.root_item_group:
+		root_group = frappe.db.get_value(
+			"Item Group", settings.root_item_group, ["lft", "rgt", "raso_id"], as_dict=True
+		)
+		if not root_group or not root_group.lft or not root_group.rgt:
+			frappe.throw(
+				f"Configured Sync Root Item Group '{settings.root_item_group}' was not found "
+				"or has no nested-set bounds (lft/rgt)."
+			)
+		params["root_lft"] = root_group.lft
+		params["root_rgt"] = root_group.rgt
+		where_conditions.append("ig.lft > %(root_lft)s AND ig.rgt < %(root_rgt)s")
+		# Level relative to the sync root: its direct children = 1.
+		level_scope = "AND anc.lft > %(root_lft)s AND anc.rgt < %(root_rgt)s"
+		root_code = str(root_group.raso_id) if root_group.raso_id else None
 
 	if full_sync == 0 and date_from:
 		where_conditions.append("ig.modified >= %(modified)s")
@@ -33,11 +49,27 @@ def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 
 	item_groups = frappe.db.sql(
 		f"""
-        SELECT ig.raso_id AS id, ig.name, ig.item_group_name, ig.is_visible_in_catalog, ig.modified
+        SELECT
+            ig.raso_id AS id,
+            ig.name,
+            ig.item_group_name,
+            ig.is_visible_in_catalog,
+            ig.modified,
+            ig.creation,
+            parent.raso_id AS parent_id,
+            GREATEST(
+                1,
+                (
+                    SELECT COUNT(*)
+                    FROM `tabItem Group` anc
+                    WHERE anc.lft <= ig.lft AND anc.rgt >= ig.rgt
+                    {level_scope}
+                )
+            ) AS level
         FROM `tabItem Group` ig
         LEFT JOIN `tabItem Group` parent ON ig.parent_item_group = parent.name
-        LEFT JOIN `tabItem Group` grandparent ON parent.parent_item_group = grandparent.name
         {f"WHERE {where_clause}" if where_clause else ""}
+        ORDER BY ig.lft
     """,
 		params,
 		as_dict=1,
@@ -55,8 +87,16 @@ def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 		code_elem = SubElement(group_elem, "Code")
 		code_elem.text = item_group.get("id", "")
 
+		parent_id = item_group.get("parent_id")
+		if parent_id and str(parent_id) != root_code:
+			parent_code_elem = SubElement(group_elem, "ParentCode")
+			parent_code_elem.text = str(parent_id)
+
+		level_elem = SubElement(group_elem, "Level")
+		level_elem.text = str(item_group.get("level") or 1)
+
 		name_elem = SubElement(group_elem, "Name")
-		name_elem.text = item_group.get("item_group_name", "")
+		name_elem.text = (item_group.get("item_group_name") or "")[:NAME_MAX_LENGTH]
 
 		refundable_elem = SubElement(group_elem, "Refundable")
 		refundable_elem.text = "1"
@@ -65,12 +105,10 @@ def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 		enabled_elem.text = "1" if item_group.get("is_visible_in_catalog") else "0"
 
 		edit_date_elem = SubElement(group_elem, "EditDate")
-		if item_group.get("modified"):
-			modified_dt = item_group.get("modified")
-			if isinstance(modified_dt, str):
-				modified_dt = datetime.fromisoformat(modified_dt)
-			edit_date_elem.text = modified_dt.strftime("%Y-%m-%dT%H:%M:%S")
-		else:
-			edit_date_elem.text = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+		edit_date_elem.text = item_group["modified"].isoformat()
+
+		# RASO overwrites RecDate on every update, so send the real creation time.
+		rec_date_elem = SubElement(group_elem, "RecDate")
+		rec_date_elem.text = item_group["creation"].isoformat()
 
 	return root

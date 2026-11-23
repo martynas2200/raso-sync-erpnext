@@ -859,9 +859,9 @@ msgstr ""
 msgid "Package Deposit Item"
 msgstr ""
 
-#. Label of the parent_item_group (Link) field in DocType 'RASO Sync Settings'
+#. Label of the root_item_group (Link) field in DocType 'RASO Sync Settings'
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:151
-msgid "Parent Item Group"
+msgid "Sync Root Item Group"
 msgstr ""
 
 #. Label of the payment_mappings (Table) field in DocType 'RASO Sync Settings'
@@ -1183,10 +1183,10 @@ msgstr ""
 msgid "Section for POS related fields"
 msgstr ""
 
-#. Description of the 'Parent Item Group' (Link) field in DocType 'RASO Sync
+#. Description of the 'Sync Root Item Group' (Link) field in DocType 'RASO Sync
 #. Settings'
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:153
-msgid "Select the parent item group for sellable items. Only item groups under this parent will be synced to RASO."
+msgid "All item groups below this group are synced to RASO. The group itself is not exported."
 msgstr ""
 
 #. Description of the 'Price List' (Link) field in DocType 'RASO Sync Settings'

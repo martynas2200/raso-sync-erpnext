@@ -9,12 +9,11 @@ The receipt count assumes every imported POS invoice, refunds included, is one f
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, getdate
+from frappe.utils import cint, flt, get_first_day, getdate
 
 Z_REPORT = "Z Report"
 SALES_INVOICE = "Sales Invoice"
 
-# Two decimals are shown everywhere, so smaller differences are rounding noise.
 TOLERANCE = 0.005
 
 _Z_SQL = """
@@ -71,24 +70,22 @@ def _invoice_rows(from_date, to_date) -> list[dict]:
 
 
 def _resolve_window(from_date, to_date) -> tuple:
-	"""Fill missing bounds from the Z report range"""
-	last_month_first_day = frappe.utils.add_months(frappe.utils.nowdate(), -1)
-	today = frappe.utils.nowdate()
+	"""Resolve the date window, defaulting to the first day of the previous month through today."""
+	start = (
+		getdate(from_date)
+		if from_date
+		else get_first_day(frappe.utils.add_months(frappe.utils.nowdate(), -1))
+	)
+	end = getdate(to_date) if to_date else getdate(frappe.utils.nowdate())
 
-	start = getdate(from_date) if from_date else last_month_first_day
-	end = getdate(to_date) if to_date else today
-
-	if start and end and start > end:
+	if start > end:
 		start, end = end, start
 
 	return start, end
 
 
 def scan(from_date=None, to_date=None) -> dict:
-	"""
-	      Return per-day discrepancies between Z reports and imported invoices.
-	Without a range, every day covered by a Z report is checked.
-	"""
+	"""Return per-day discrepancies between Z reports and imported invoices."""
 	frappe.has_permission(Z_REPORT, "read", throw=True)
 	frappe.has_permission(SALES_INVOICE, "read", throw=True)
 
@@ -118,16 +115,9 @@ def scan(from_date=None, to_date=None) -> dict:
 		)
 
 		turnover_diff = invoiced - z_turnover
-		receipt_diff = z_receipts - invoiced_receipts
+		receipt_diff = invoiced_receipts - z_receipts
 
-		issues = []
-		if abs(turnover_diff) >= TOLERANCE:
-			issues.append("turnover")
-		if receipt_diff:
-			issues.append("receipts")
-
-		# only report problems
-		if not issues:
+		if not abs(turnover_diff) >= TOLERANCE and not receipt_diff:
 			continue
 
 		rows.append(
@@ -140,7 +130,6 @@ def scan(from_date=None, to_date=None) -> dict:
 				"z_receipts": z_receipts,
 				"invoiced_receipts": invoiced_receipts,
 				"receipt_diff": receipt_diff,
-				"status": "+".join(issues),
 			}
 		)
 
