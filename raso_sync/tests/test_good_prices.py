@@ -78,8 +78,8 @@ def price_module(fake_frappe):
 	db = PriceDb()
 	fake_frappe.get_single = lambda doctype: SimpleNamespace(price_list="Retail", shop_no="1")
 	fake_frappe.db = SimpleNamespace(sql=db.sql)
-	sys.modules.pop("raso_sync.api.good_prices", None)
-	return db, importlib.import_module("raso_sync.api.good_prices")
+	sys.modules.pop("raso_sync.data_exports.good_prices", None)
+	return db, importlib.import_module("raso_sync.data_exports.good_prices")
 
 
 def add_item(db, name, stock_uom="Nos"):
@@ -179,7 +179,7 @@ def test_multiple_items_are_ranked_and_derived(price_module):
 	add_conversion(db, "ITEM-H", "Pack", 3)
 	add_price(db, "ITEM-H", "Nos", 2.99)
 
-	assert exported_rows(mod.good_prices_internal(1, None)) == [
+	assert exported_rows(mod.good_prices(1, None)) == [
 		("1000000000001", "0", "2.0"),
 		("1000000000002", "0", "3.5"),
 		("1000000000005", "0", "5.0"),
@@ -208,18 +208,18 @@ def test_docnames_scope_derived_rows_to_touched_items(price_module):
 	price_b = add_price(db, "ITEM-B", "Nos", 3.0)
 	expired_pack_b = add_price(db, "ITEM-B", "Pack", 12.5, valid_upto="2020-01-01")
 
-	assert exported_rows(mod.good_prices_internal(0, None, docnames=[expired_pack_b])) == [
+	assert exported_rows(mod.good_prices(0, None, docnames=[expired_pack_b])) == [
 		("2000000000002", "0", "12.0"),
 	]
-	assert exported_rows(mod.good_prices_internal(0, None, docnames=[price_a])) == [
+	assert exported_rows(mod.good_prices(0, None, docnames=[price_a])) == [
 		("1000000000001", "0", "2.0"),
 		("2000000000001", "0", "12.0"),
 	]
-	assert exported_rows(mod.good_prices_internal(0, None, docnames=[price_b])) == [
+	assert exported_rows(mod.good_prices(0, None, docnames=[price_b])) == [
 		("1000000000002", "0", "3.0"),
 		("2000000000002", "0", "12.0"),
 	]
-	assert exported_rows(mod.good_prices_internal(1, None)) == [
+	assert exported_rows(mod.good_prices(1, None)) == [
 		("1000000000001", "0", "2.0"),
 		("1000000000002", "0", "3.0"),
 		("2000000000001", "0", "12.0"),
@@ -250,7 +250,7 @@ def test_incremental_window_and_validity_filters(price_module):
 		valid_upto="2020-01-01",
 	)
 
-	root = mod.good_prices_internal(0, "2026-01-01")
+	root = mod.good_prices(0, "2026-01-01")
 
 	assert exported_rows(root) == [("1100000000002", "0", "2.0")]
 	for price in root.findall("GoodsPrices"):
@@ -261,7 +261,7 @@ def test_incremental_window_and_validity_filters(price_module):
 def test_good_prices_uses_configured_shop_no(fake_frappe, monkeypatch):
 	mod = import_good_prices_module(fake_frappe, shop_no="02")
 
-	root = mod.good_prices_internal(full_sync=1, date_from=None)
+	root = mod.good_prices(full_sync=1, date_from=None)
 
 	assert root.findtext("GoodsPrices/ShopNo") == "02"
 
@@ -270,14 +270,13 @@ def test_good_prices_uses_configured_shop_no(fake_frappe, monkeypatch):
 def test_good_prices_falls_back_to_01_when_shop_no_empty(fake_frappe, monkeypatch, shop_no):
 	mod = import_good_prices_module(fake_frappe, shop_no=shop_no)
 
-	root = mod.good_prices_internal(full_sync=1, date_from=None)
+	root = mod.good_prices(full_sync=1, date_from=None)
 
 	assert root.findtext("GoodsPrices/ShopNo") == "1"
 
 
 def import_good_prices_module(fake_frappe, price_list=None, shop_no="1"):
-	sys.modules.pop("raso_sync.api.good_prices", None)
-
+	sys.modules.pop("raso_sync.data_exports.good_prices", None)
 	fake_frappe.get_single = lambda doctype: SimpleNamespace(price_list=price_list, shop_no=shop_no)
 	fake_frappe.db = SimpleNamespace(
 		sql=lambda *args, **kwargs: [
@@ -290,4 +289,4 @@ def import_good_prices_module(fake_frappe, price_list=None, shop_no="1"):
 		]
 	)
 
-	return importlib.import_module("raso_sync.api.good_prices")
+	return importlib.import_module("raso_sync.data_exports.good_prices")

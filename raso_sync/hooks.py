@@ -53,6 +53,8 @@ add_to_apps_screen = [
 
 # app_include_icons = "raso_sync/public/icons.svg"
 
+doctype_js = {"Employee": "public/js/employee.js"}
+
 doc_events = {
 	"Item": {
 		"after_insert": "raso_sync.tasks.send.mark_doctype_for_sync",

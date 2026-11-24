@@ -69,7 +69,7 @@ def _get_barcode_uom_info(item_names, price_list):
 	return info
 
 
-def goods_internal(full_sync, date_from, docnames=None):
+def goods(full_sync, date_from, docnames=None):
 	"""
 	Returns XML document of Goods (Items) - DataType 3
 

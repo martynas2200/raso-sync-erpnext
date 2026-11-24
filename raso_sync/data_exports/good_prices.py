@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 
 
-def good_prices_internal(full_sync, date_from, docnames=None):
+def good_prices(full_sync, date_from, docnames=None):
 	"""
 	Returns XML document directly of GoodsPrices (Item Prices) - DataType 4
 	ERPNext is the authority for which price applies right now, so rows are always

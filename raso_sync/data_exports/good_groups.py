@@ -6,7 +6,7 @@ import frappe
 NAME_MAX_LENGTH = 255
 
 
-def good_groups_internal(full_sync=1, date_from=None, docnames=None):
+def good_groups(full_sync=1, date_from=None, docnames=None):
 	"""
 	Returns XML document of GoodsGroups - DataType 2 (Item Groups)
 
@@ -99,7 +99,7 @@ def good_groups_internal(full_sync=1, date_from=None, docnames=None):
 		name_elem.text = (item_group.get("item_group_name") or "")[:NAME_MAX_LENGTH]
 
 		refundable_elem = SubElement(group_elem, "Refundable")
-		refundable_elem.text = "1"
+		refundable_elem.text = "1"  # Group flag is hierarchy-wide and needs Enabled. When Enabled is 0, the group is not visible in the catalog, and a packet with Refundable=0 will not block refunds.
 
 		enabled_elem = SubElement(group_elem, "Enabled")
 		enabled_elem.text = "1" if item_group.get("is_visible_in_catalog") else "0"

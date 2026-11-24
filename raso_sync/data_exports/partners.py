@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 
 
-def partners_internal(full_sync, date_from, docnames=None):
+def partners(full_sync, date_from, docnames=None):
 	"""
 	Returns XML document of Partners (Clients) - DataType 1
 

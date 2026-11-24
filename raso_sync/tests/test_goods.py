@@ -16,8 +16,8 @@ class FakeSettings:
 
 
 def import_goods_module(fake_frappe, price_list="Retail", deposit_package_item=None):
-	sys.modules.pop("raso_sync.api.goods", None)
-	mod = importlib.import_module("raso_sync.api.goods")
+	sys.modules.pop("raso_sync.data_exports.goods", None)
+	mod = importlib.import_module("raso_sync.data_exports.goods")
 	fake_frappe.get_single = lambda doctype: FakeSettings(
 		price_list=price_list, deposit_package_item=deposit_package_item
 	)
@@ -75,7 +75,7 @@ def test_package_barcode_gets_base_barcode_and_content_qty(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	calls = install_db(fake_frappe, [goods_row()], [package_row()])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("Unit") == "Pack"
 	assert goods.findtext("PackageContentBarcode") == "7540940854305"
@@ -88,7 +88,7 @@ def test_package_content_omitted_when_active_price_exists(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_db(fake_frappe, [goods_row()], [package_row(has_active_price=1)])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.find("PackageContentBarcode") is None
 	assert goods.find("PackageContentQty") is None
@@ -98,7 +98,7 @@ def test_package_content_omitted_without_base_barcode(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_db(fake_frappe, [goods_row()], [package_row(base_barcode=None)])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.find("PackageContentBarcode") is None
 	assert goods.find("PackageContentQty") is None
@@ -108,7 +108,7 @@ def test_package_content_omitted_for_conversion_factor_of_one(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_db(fake_frappe, [goods_row()], [package_row(conversion_factor=1)])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.find("PackageContentBarcode") is None
 	assert goods.find("PackageContentQty") is None
@@ -118,7 +118,7 @@ def test_stock_uom_barcode_is_not_a_package(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	calls = install_db(fake_frappe, [goods_row(uom="Nos", barcode="BASE-BARCODE")], [])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("Unit") == "Nos"
 	assert goods.find("PackageContentBarcode") is None
@@ -135,7 +135,7 @@ def test_deposit_qty_multiplied_for_package_barcode(fake_frappe):
 		deposit_barcode="DEP-BARCODE",
 	)
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("ExtraQty") == "12"
 	assert goods.findtext("ExtraCode") == "DEP-BARCODE"
@@ -150,7 +150,7 @@ def test_deposit_qty_unchanged_for_stock_uom_barcode(fake_frappe):
 		deposit_barcode="DEP-BARCODE",
 	)
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("ExtraQty") == "2"
 
@@ -164,7 +164,7 @@ def test_deposit_qty_multiplied_even_when_package_price_exists(fake_frappe):
 		deposit_barcode="DEP-BARCODE",
 	)
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.find("PackageContentBarcode") is None
 	assert goods.findtext("ExtraQty") == "12"
@@ -179,7 +179,7 @@ def test_deposit_qty_not_zeroed_without_conversion(fake_frappe):
 		deposit_barcode="DEP-BARCODE",
 	)
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("ExtraQty") == "2"
 
@@ -188,6 +188,6 @@ def test_short_package_content_barcode_is_zero_padded(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_db(fake_frappe, [goods_row()], [package_row(base_barcode="12345678")])
 
-	goods = mod.goods_internal(1, None).find("Goods")
+	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("PackageContentBarcode") == "0000012345678"

@@ -945,11 +945,6 @@ msgstr ""
 msgid "RASO Employee Mapping"
 msgstr ""
 
-#. Label of the raso_employee_name (Data) field in DocType 'RASO Employee
-#. Mapping'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:25
-msgid "RASO Employee Name"
-msgstr ""
 
 #. Label of the raso_id (Read Only) field in DocType 'Item Group'
 #: raso_sync/fixtures/custom_field.json:446

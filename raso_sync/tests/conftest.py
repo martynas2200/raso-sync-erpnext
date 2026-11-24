@@ -106,6 +106,17 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 		return round(number, precision) if precision is not None else number
 
 	utils_module.flt = flt  # type: ignore[attr-defined]
+
+	def cint(value, default=0):
+		try:
+			return int(value)
+		except (TypeError, ValueError):
+			try:
+				return int(float(value))
+			except (TypeError, ValueError):
+				return default
+
+	utils_module.cint = cint  # type: ignore[attr-defined]
 	module.utils = utils_module  # type: ignore[attr-defined]
 
 	# Make available to imports
@@ -126,8 +137,12 @@ def fake_pymssql(monkeypatch: pytest.MonkeyPatch):
 	class OperationalError(Error):
 		pass
 
+	class InterfaceError(Error):
+		pass
+
 	module.Error = Error
 	module.OperationalError = OperationalError
+	module.InterfaceError = InterfaceError
 
 	def connect(*args, **kwargs):
 		raise NotImplementedError("override pymssql.connect in your test")

@@ -19,7 +19,7 @@ def test_export_for_raso_logs_diagnostics_on_failure(fake_frappe, monkeypatch):
 	def explode(*args, **kwargs):
 		raise ValueError("handler exploded")
 
-	monkeypatch.setattr(mod, "good_prices_internal", explode)
+	monkeypatch.setattr(mod, "good_prices", explode)
 
 	root = mod.export_for_raso(4, full_sync=1)
 

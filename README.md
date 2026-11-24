@@ -11,6 +11,7 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
 - Status page indicating last import/export times with links to do diagnostics
 - Logging
 - Employee to Sales Person mapping
+- Sending new employee data for access and login credentials
 - Payment Method mapping
 - Default item handling for unmatched items
 
@@ -32,9 +33,15 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
 - Precision of Field `Rate` in `Sales Invoice Item` doctype must be increased to at least 3 decimal places to avoid rounding issues.
 - Consider enabling `Allow Negative Stock` if auto submit of Sales Invoices is desired.
 - Consider making `uom` field in `Item Barcode` doctype mandatory, otherwise item prices might not be sent.
-- In RASO Retail Server: consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
 
 Python dependencies are installed by bench itself. A custom image (see [Frappe Docker documentation](https://github.com/frappe/frappe_docker)) is only required when pip cannot find a wheel for the target platform.
+
+### RASO Retail server requirements
+
+- The TOP server must use data provider `KVITAS` (config `63`) with imports enabled (config `61 = 1`).
+- Consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
+- Leave config `28` ("composite group code") at `0` and keep terminal setting `ExtraInfoIsJointed` off. This app sends each good's own group code (`raso_id`) in `ExtraInfo` and lets the POS resolve ancestry by walking `ParentCode`.
+
 
 ### Bench Commands for local development
 
@@ -56,9 +63,12 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 - Item names are cut off after 80 characters so they fit in two lines on the receipt.
 - When picking the price, if multiple valid prices exist for the same item and price list, the one with the most recent `valid_from` date is selected; if there are ties, the most recently modified price is used (ordered by `ip.valid_from DESC, ip.modified DESC`).
 - Item prices are always sent without `DateFrom`/`DateTo` (DataType 4). ERPNext resolves which price is effective on the current date and RASO receives that single price, so the POS never has to interpret validity windows. Dated rows belong to DataType 7, where the dates are part of the row identity; a packet mixing both date classes is discarded by RASO.
-- A barcode whose `UOM` differs from the item's stock UOM is exported as a package: `PackageContentBarcode` (the stock-UOM barcode, zero-padded on the left to 13 digits per config 180) and `PackageContentQty` (the conversion factor) tell the POS to price that barcode as *base barcode price × quantity*. The POS therefore calculates the package price itself from the base barcode, not from the package barcode's own price row. Package content attributes are omitted when the item has no stock-UOM barcode, when the conversion factor is not greater than 1, or when an active selling price (valid today, in the configured `price_list`) exists for the package UOM — in that case the custom package price is authoritative and multiplication must not override it.
-- A barcode exported with package content is also sent in GoodsPrices with `stock-UOM price × conversion factor`, rounded to 2 decimals. This row is a safety net, as RASO checks a barcode's price before its package attributes, so the row is what makes the barcode look priced at all, while the POS still recalculates the amount from the package content once the attributes are applied. The value is deliberately identical to what the POS computes, so both paths charges the same amount. A barcode with its own active price is does not get recomputed as we don't send attributes in that case, and the POS uses the price row directly.
+- A barcode whose `UOM` differs from the item's stock UOM is exported as a package, which tells the POS to price that barcode as *base barcode price × quantity*. The POS therefore calculates the package price from the base barcode. Package content attributes are omitted when the item has no stock-UOM barcode, when the conversion factor is not greater than 1, or when an active selling price exists for the package UOM - in that case the custom package price is authoritative.
+- A barcode exported with package content is also sent in GoodsPrices with `stock-UOM price × conversion factor`, rounded to 2 decimals. This row is a safety net, as RASO checks a barcode's price before its package attributes, so the row is what makes the barcode look priced at all, while the POS still recalculates the amount from the package content once the attributes are applied. The value is deliberately identical to what the POS computes, so both paths charges the same amount. A barcode with its own active price is does not get recomputed and we don't send item attributes in that case, and the POS uses the price row directly.
 - A price change takes effect at the next send. Editing an `Item Price` queues it immediately, but a price that changes purely because a `valid_from`/`valid_upto` window opened or closed fires no document event, so the nightly full sync is what propagates it. Keep `full_sync_time` enabled when using validity windows, otherwise an expiring `valid_upto` never reaches RASO and the discount price stays on the till.
+- Item groups: only the subtree below the configured `Sync Root Item Group` is exported (at any depth), and the root group itself is never sent. Its direct children are sent as `Level` 1 without `ParentCode`, so they become top-level groups in RASO.
+- Keep the item group tree shallow — three levels below the sync root is the practical UI limit. The POS resolves ancestry by walking `ParentCode` upward with a hard 10-hop guard (it logs "loop detected" and stops), while `ms.v_GoodsGroups` is a fixed three-level self-join: `G1/G2/G3` always mean me/parent/grandparent, so deeper groups only shift that window, and only levels 1–3 get a composite `ExtraInfo` when config `28 = 1`. Deeper groups still take part in group-based discount membership, but drop out of level filters and the composite-code modes.
+- Group sums (`SumFrom`/`SumTo` on a group discount) are not hierarchy-aware: RASO tests `good_code.Contains(rule_group_code)`, so a parent-level sum rule only accumulates turnover when the parent's code is a **prefix** of its children's codes. `raso_id`s are sequential integers, so keep sum-based rules on the leaf group (percentage rules are unaffected).
 
 ## Background Jobs & Task Logs
 
@@ -77,12 +87,12 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
   - This replaces the earlier approach that used cache marks + a 15-minute recent-modified window. No oversending, and the DB-backed queue is more trustworthy and resilient because pending changes survive process restarts, scheduler delays, worker failures, etc.
 - Full Sync Task `raso_sync.tasks.full_sync.execute_full_sync_task`
   - Run once daily at configured time (`full_sync_time` setting), mostly needed for item price records so the day to day price changes are reflected in RASO (fields of `valid_from`, `valid_to`).
-  - RASO config `65` ("ar naudoti pilną prekių sinchronizaciją") decides what `FullSync=1` does: at `1` it upserts **and** disables, at `0` (the shipped default) it only **inserts** missing rows and **disables** the ones absent from the packet, so existing rows are never refreshed. Despite the "goods only" wording the flag gates the goods import, both price imports and the discount imports — but **not** `GoodsGroups`.
+  - RASO config `65` ("ar naudoti pilną prekių sinchronizaciją") decides what `FullSync=1` does: at `1` it upserts **and** disables, at `0` (the shipped default) it only **inserts** missing rows and **disables** the ones absent from the packet, so existing rows are never refreshed. Despite the "goods only" wording the flag gates the goods import, both price imports and the discount imports.
   - Item prices are sent as two passes, and both are load-bearing at config `65 = 0`. Because prices carry no `DateFrom`/`DateTo`, a barcode keeps **one** RASO row for its whole life, so a row left over from an expired discount is *matched*, never missing:
     - the `date_from` pass (`FullSync=0`) is the only one that **updates** it to the price that is valid now — that is how a discount ending and the price going back up reaches the till;
     - the plain pass (`FullSync=1`) **inserts** prices that just became valid and **disables** rows for products ERPNext no longer prices.
-  - Items and prices change price validity by the passage of time alone, which fires no document event, so the nightly run is the only thing that propagates an expiring `valid_upto`.
-  - `GoodsGroups` are sent once. The group import never reads config `65`, so `FullSync=1` always upserts and disables and a `date_from` pass would only write the same groups twice.
+  - Item prices change validity by the passage of time alone, which fires no document event, so the nightly run is the only thing that propagates an expiring item price to RASO.
+  - `GoodsGroups` are sent once, as its import procedure never reads config `65`, so `FullSync=1` always upserts and disables.
   - Goods (`Item`) are sent twice for the same reason: the `date_from` pass (`FullSync=0`) is the only one that **updates** existing goods and re-enables goods that came back into the assortment, while the plain pass (`FullSync=1`) only inserts goods missing from RASO and **disables** the goods absent from the packet (deleted or `disabled` items).
   - If RASO config `65` is `1`, the full packet already refreshes existing rows too, so the `date_from` pass is redundant for goods and prices. The app does cannot read or mirror that flag as `ms.ConfigValues` is not present in the database this app connects to. Both passes are therefore always sent, which is correct for `65 = 0` and merely redundant for `65 = 1`.
 - Maintenance Task `raso_sync.tasks.maintenance.execute_maintenance_task`

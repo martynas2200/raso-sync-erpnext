@@ -3,10 +3,10 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 import frappe
 from werkzeug.wrappers import Response
 
-from raso_sync.api.good_groups import good_groups_internal
-from raso_sync.api.good_prices import good_prices_internal
-from raso_sync.api.goods import goods_internal
-from raso_sync.api.partners import partners_internal
+from raso_sync.data_exports.good_groups import good_groups
+from raso_sync.data_exports.good_prices import good_prices
+from raso_sync.data_exports.goods import goods
+from raso_sync.data_exports.partners import partners
 
 
 def format_xml_response(root):
@@ -62,12 +62,7 @@ def export_for_raso(data_type, full_sync=1, date_from=None, docnames=None):
 	try:
 		data_type = int(data_type)
 
-		handlers = {
-			1: partners_internal,
-			2: good_groups_internal,
-			3: goods_internal,
-			4: good_prices_internal,
-		}
+		handlers = {1: partners, 2: good_groups, 3: goods, 4: good_prices}
 
 		try:
 			handler = handlers[data_type]
