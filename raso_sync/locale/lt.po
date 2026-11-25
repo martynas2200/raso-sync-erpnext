@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  raso_sync\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 09:46+0018\n"
+"POT-Creation-Date: 2026-11-25 10:34+0018\n"
 "PO-Revision-Date: 2025-11-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language: lt\n"
@@ -44,7 +44,7 @@ msgstr ""
 msgid "5 (E)"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:29 raso_sync/public/js/employee.js:157
+#: raso_sync/api/pos_users.py:31 raso_sync/public/js/employee.js:157
 msgid "A POS password is required."
 msgstr "POS slaptažodis yra privalomas."
 
@@ -52,7 +52,7 @@ msgstr "POS slaptažodis yra privalomas."
 msgid "A RASO group discount can only be deleted a day after it was last changed. Untick Enabled first to switch the rule off in the POS."
 msgstr "RASO grupės nuolaida gali būti ištrinta tik praėjus dienai po paskutinio jos pakeitimo. Pirmiausia atžymėkite Įjungta, kad išjungtumėte taisyklę POS."
 
-#: raso_sync/api/pos_users.py:100
+#: raso_sync/api/pos_users.py:102
 msgid "A RASO user group code is required."
 msgstr "RASO naudotojo grupės kodas yra privalomas."
 
@@ -251,7 +251,7 @@ msgstr "Suma be PVM 4"
 msgid "Amount Without VAT 5"
 msgstr "Suma be PVM 5"
 
-#: raso_sync/public/js/employee.js:56
+#: raso_sync/public/js/employee.js:57
 msgid "An integer that does not exist in RASO yet."
 msgstr "Sveikasis skaičius, kuris dar neegzistuoja RASO."
 
@@ -283,7 +283,7 @@ msgstr "Šiandienos vidutinė čekio suma"
 msgid "Based on User Code field"
 msgstr "Remiantis naudotojo kodo lauku"
 
-#: raso_sync/api/pos_users.py:105
+#: raso_sync/api/pos_users.py:107
 msgid "Both Name and Surname are required; RASO stores them separately."
 msgstr "Tiek vardas, tiek pavardė yra privalomi; RASO juos saugo atskirai."
 
@@ -347,7 +347,7 @@ msgstr "Grynieji kasoje"
 msgid "Check Logs"
 msgstr "Tikrinti žurnalus"
 
-#: raso_sync/public/js/employee.js:70
+#: raso_sync/public/js/employee.js:71
 msgid "Code already used"
 msgstr "Kodas jau naudojamas"
 
@@ -365,11 +365,11 @@ msgstr "Palyginta nuo {0} iki {1}"
 msgid "Configured Sync Root Item Group {0} was not found."
 msgstr "Konfigūruota sinchronizuojama šakninė prekių grupė {0} nerasta."
 
-#: raso_sync/api/manual.py:62
+#: raso_sync/api/manual.py:60
 msgid "Connection successful, database time not retrieved..."
 msgstr "Prisijungimas sėkmingas, duomenų bazės laikas negautas..."
 
-#: raso_sync/api/manual.py:60
+#: raso_sync/api/manual.py:58
 msgid "Connection successful. Database time: {0}"
 msgstr "Prisijungimas sėkmingas. Duomenų bazės laikas: {0}"
 
@@ -591,6 +591,10 @@ msgstr "Dokumento pavadinimas"
 msgid "Drawer Opening Times"
 msgstr "Stalčiaus atidarymo kartai"
 
+#: raso_sync/public/js/employee.js:39
+msgid "ERPNext cannot see RASO user codes, so this is not fully checked for you. Only employee mapping in RASO Sync Settings are checked, and they might not be always be up to date."
+msgstr "ERPNext nemato RASO naudotojų kodų, todėl tai nėra visiškai patikrinta už jus. Tik darbuotojų siejimai RASO sinchronizavimo nustatymuose yra tikrinami, ir jie gali būti ne visada atnaujinti."
+
 #: raso_sync/public/js/employee.js:101
 msgid "Employee Details"
 msgstr "Darbuotojo informacija"
@@ -599,10 +603,6 @@ msgstr "Darbuotojo informacija"
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:343
 msgid "Employee Mappings"
 msgstr "Darbuotojų siejimai"
-
-#: raso_sync/public/js/employee.js:106
-msgid "Employee Name"
-msgstr "Darbuotojo vardas"
 
 #. Label of the employee_mapping_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
@@ -618,7 +618,7 @@ msgstr "Darbuotojas {0} / Pardavėjas {1} jau perduotas į RASO kaip kodas {2}."
 msgid "Employee {0} is already linked to Sales Person {1}."
 msgstr "Darbuotojas {0} jau susietas su pardavėju {1}."
 
-#: raso_sync/api/pos_users.py:87
+#: raso_sync/api/pos_users.py:89
 msgid "Employee {0} is {1}; only active employees can be passed to RASO."
 msgstr "Darbuotojas {0} yra {1}; tik aktyvūs darbuotojai gali būti perduoti į RASO."
 
@@ -659,9 +659,13 @@ msgstr "Įvykis"
 msgid "Execute Send"
 msgstr "Vykdyti siuntimą"
 
-#: raso_sync/api/manual.py:66
+#: raso_sync/api/manual.py:64
 msgid "Failed to connect to RASO database: {0}"
 msgstr "Nepavyko prisijungti prie RASO duomenų bazės: {0}"
+
+#: raso_sync/api/pos_users.py:137
+msgid "Failed to send user to RASO. Please check the RASO connection and try again."
+msgstr "Nepavyko išsiųsti naudotojo į RASO. Patikrinkite RASO ryšį ir bandykite dar kartą."
 
 #. Label of the fetch_sales_interval_minutes (Int) field in DocType 'RASO Sync
 #. Settings'
@@ -680,6 +684,10 @@ msgstr "Užklausa gavimui nepavyko įtraukti į eilę: "
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:388
 msgid "Fetch queued successfully"
 msgstr "Užklausa gavimui sėkmingai įtraukta į eilę"
+
+#: raso_sync/public/js/employee.js:106
+msgid "First Name"
+msgstr "Vardas"
 
 #. Description of the 'From Date' (Date) field in DocType 'RASO Group Discount
 #. Schedule'
@@ -774,7 +782,7 @@ msgstr "Grupės kodas"
 msgid "Has Delete"
 msgstr "Turi ištrynimą"
 
-#: raso_sync/public/js/employee.js:250
+#: raso_sync/public/js/employee.js:247
 msgid "I understand RASO user {0} already exists: this overwrites its name, group and POS password"
 msgstr "Suprantu, kad RASO naudotojas {0} jau egzistuoja: tai perrašo jo vardą, grupę ir POS slaptažodį"
 
@@ -996,7 +1004,7 @@ msgstr "Režimas"
 msgid "Mon"
 msgstr "Pir"
 
-#: raso_sync/public/js/employee.js:172
+#: raso_sync/public/js/employee.js:168
 msgid "Name and Surname are both required."
 msgstr "Vardas ir pavardė abu yra privalomi."
 
@@ -1014,7 +1022,7 @@ msgstr "Grynasis apyvartos skirtumas"
 msgid "Never"
 msgstr "Niekada"
 
-#: raso_sync/public/js/employee.js:237
+#: raso_sync/public/js/employee.js:234
 msgid "New POS password (replaces the current one)"
 msgstr "Naujas POS slaptažodis (pakeičia dabartinį)"
 
@@ -1068,7 +1076,7 @@ msgstr "POS skyriaus nr."
 msgid "POS No"
 msgstr "POS Nr."
 
-#: raso_sync/public/js/employee.js:225
+#: raso_sync/public/js/employee.js:221
 msgid "POS Password Change for {0} (RASO user {1})"
 msgstr "POS slaptažodžio keitimas {0} (RASO naudotojas {1})"
 
@@ -1294,7 +1302,7 @@ msgstr "RASO Z apyvarta kasdien"
 msgid "RASO code {0} is already mapped to Sales Person {1}. Pick a different code."
 msgstr "RASO kodas {0} jau yra susietas su pardavėju {1}. Pasirinkite kitą kodą."
 
-#: raso_sync/public/js/employee.js:72
+#: raso_sync/public/js/employee.js:73
 msgid "RASO code {0} is already mapped to {1}. Sending it would overwrite that POS user."
 msgstr "RASO kodas {0} jau yra susietas su {1}. Jį siunčiant bus perrašytas tas POS vartotojas."
 
@@ -1302,23 +1310,23 @@ msgstr "RASO kodas {0} jau yra susietas su {1}. Jį siunčiant bus perrašytas t
 msgid "RASO sale receipt {} Invoice Submission Failed"
 msgstr "RASO pardavimo kvitas {}: sąskaitos pateikimas nepavyko"
 
-#: raso_sync/public/js/employee.js:54
+#: raso_sync/public/js/employee.js:55
 msgid "RASO user code"
 msgstr "RASO vartotojo kodas"
 
-#: raso_sync/api/pos_users.py:94 raso_sync/public/js/employee.js:152
+#: raso_sync/api/pos_users.py:96 raso_sync/public/js/employee.js:152
 msgid "RASO user code must be a positive integer."
 msgstr "RASO vartotojo kodas turi būti teigiamas sveikasis skaičius."
 
-#: raso_sync/public/js/employee.js:260
+#: raso_sync/public/js/employee.js:257
 msgid "RASO user {0} already exists. Sending again replaces its name, group and password"
 msgstr "RASO vartotojas {0} jau egzistuoja. Siuntimas dar kartą pakeičia jo vardą, grupę ir slaptažodį"
 
-#: raso_sync/public/js/employee.js:199
-msgid "RASO user {0} sent. It appears in the POS after the next RASO import run."
+#: raso_sync/public/js/employee.js:195
+msgid "RASO user {0} sent. It appears in the POS after the next import run."
 msgstr "RASO vartotojas {0} išsiųstas. Jis pasirodys POS po kito RASO importo vykdymo."
 
-#: raso_sync/public/js/employee.js:196
+#: raso_sync/public/js/employee.js:192
 msgid "RASO user {0} updated — its POS password was changed."
 msgstr "RASO vartotojas {0} atnaujintas — jo POS slaptažodis buvo pakeistas."
 
@@ -1601,7 +1609,7 @@ msgstr "Siuntimo užklausa sėkmingai įtraukta į eilę"
 msgid "Send to RASO"
 msgstr "Siųsti į RASO"
 
-#: raso_sync/public/js/employee.js:189
+#: raso_sync/public/js/employee.js:185
 msgid "Sending to RASO..."
 msgstr "Siunčiama į RASO..."
 
@@ -1681,7 +1689,7 @@ msgstr "Sinchronizavimo šakninė prekių grupė"
 msgid "Sync Status"
 msgstr "Sinchronizacijos būsena"
 
-#: raso_sync/api/manual.py:81 raso_sync/api/manual.py:116
+#: raso_sync/api/manual.py:79 raso_sync/api/manual.py:114
 msgid "Synchronisation is in queue. Please wait for it to start."
 msgstr "Sinchronizacija yra eilėje. Palaukite, kol ji prasidės."
 
@@ -1722,11 +1730,15 @@ msgstr "Testuoti prisijungimą"
 msgid "Testing connection to RASO..."
 msgstr "Testuojamas prisijungimas prie RASO..."
 
+#: raso_sync/api/pos_users.py:126
+msgid "The RASO server is unreachable, so the user was not sent. Nothing was saved; please try again once the server is back."
+msgstr "RASO serveris nepasiekiamas, todėl vartotojas nebuvo išsiųstas. Nieko nebuvo išsaugota; bandykite dar kartą, kai serveris vėl bus pasiekiamas."
+
 #: raso_sync/public/js/employee.js:42
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr "Slaptažodis siunčiamas vieną kartą ir niekada nesaugomas ERPNext."
 
-#: raso_sync/api/pos_users.py:126
+#: raso_sync/api/pos_users.py:145
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr "Vartotojas buvo išsiųstas į RASO, tačiau darbuotojo susiejimas negalėjo būti išsaugotas. Pridėkite RASO kodą {0} į RASO sinchronizacijos nustatymus rankiniu būdu."
 
@@ -1736,11 +1748,11 @@ msgstr "Vartotojas buvo išsiųstas į RASO, tačiau darbuotojo susiejimas negal
 msgid "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
 msgstr "Šie nustatymai apibrėžia sinchronizavimo intervalus ir elgseną <b>tik ERPNext pusėje</b>. RASO RETAIL (RR) turi savo nepriklausomus planuotojus.<br>Kitais žodžiais tariant, ERPNext siunčia duomenis į antrinę RR duomenų bazę, o RR atnaujina savo pagrindinę duomenų bazę kas 10 (numatytasis nustatymas) minučių. <br>RR eksportuoja naujus duomenis į antrinę duomenų bazę kas 20 (numatytasis nustatymas) minučių, tai reiškia, kad jei RR buvo atliktas pardavimas, gali praeiti iki 20 minučių, kol jis bus eksportuotas, o tada dar papildomas čia apibrėžtas intervalas, kol jis pasirodys ERPNext."
 
-#: raso_sync/public/js/employee.js:242
-msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next RASO import run."
+#: raso_sync/public/js/employee.js:239
+msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run."
 msgstr "Tai tampa RASO vartotojo {0} slaptažodžiu. Slaptažodis, naudojamas POS, nustos veikti po kito RASO importo vykdymo."
 
-#: raso_sync/api/pos_users.py:33 raso_sync/public/js/employee.js:164
+#: raso_sync/api/pos_users.py:35 raso_sync/public/js/employee.js:163
 msgid "This password is too long for RASO."
 msgstr "Slaptažodis yra per ilgas RASO."
 
@@ -1813,7 +1825,7 @@ msgstr "Nepalaikomas DataType"
 msgid "Unticking this switches the rule off in the POS."
 msgstr "Atžymėjus šį lauką, taisyklė POS bus išjungta."
 
-#: raso_sync/public/js/employee.js:266
+#: raso_sync/public/js/employee.js:263
 msgid "Update RASO user and change password"
 msgstr "Atnaujinti RASO vartotoją ir pakeisti slaptažodį"
 
@@ -1907,7 +1919,7 @@ msgstr "Darbo valandos nuo"
 msgid "Working Hours To"
 msgstr "Darbo valandos iki"
 
-#: raso_sync/public/js/employee.js:258
+#: raso_sync/public/js/employee.js:255
 msgid "You are changing the POS password"
 msgstr "Jūs keičiate POS slaptažodį"
 

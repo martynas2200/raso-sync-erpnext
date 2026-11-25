@@ -5,6 +5,7 @@ import importlib
 import sys
 import types
 import xml.etree.ElementTree as ET
+from contextlib import contextmanager
 from datetime import datetime
 
 import pytest
@@ -48,6 +49,8 @@ def users_module(fake_frappe, monkeypatch):
 	fake_frappe.get_doc = get_doc
 
 	fake_frappe.utils.now_datetime = lambda: datetime(2026, 11, 24, 9, 0, 0)
+	fake_frappe.log_error = lambda *a, **kw: None
+	fake_frappe.get_traceback = lambda: ""
 
 	exporter = types.ModuleType("raso_sync.api.exporter")
 	exporter.format_xml_response = lambda root: ET.tostring(root, encoding="unicode")
@@ -55,8 +58,26 @@ def users_module(fake_frappe, monkeypatch):
 	send = types.ModuleType("raso_sync.tasks.send")
 	send.insert_to_raso = lambda data_type, sync_data: 1
 
+	class FakeServerUnavailable(fake_frappe.ValidationError):
+		"""Stand-in for RASOServerUnavailableError (a frappe.ValidationError subclass)."""
+
+	scopes = []
+
+	@contextmanager
+	def interactive_connection(login_timeout=10):
+		scopes.append(login_timeout)
+		yield object()
+
+	db_connection = types.ModuleType("raso_sync.db.connection")
+	db_connection.interactive_connection = interactive_connection
+
+	db_exceptions = types.ModuleType("raso_sync.db.exceptions")
+	db_exceptions.RASOServerUnavailableError = FakeServerUnavailable
+
 	monkeypatch.setitem(sys.modules, "raso_sync.api.exporter", exporter)
 	monkeypatch.setitem(sys.modules, "raso_sync.tasks.send", send)
+	monkeypatch.setitem(sys.modules, "raso_sync.db.connection", db_connection)
+	monkeypatch.setitem(sys.modules, "raso_sync.db.exceptions", db_exceptions)
 
 	# Re-import every module of the stack so they bind this test's fake `frappe`.
 	for name in (
@@ -69,6 +90,10 @@ def users_module(fake_frappe, monkeypatch):
 
 	module = importlib.import_module("raso_sync.api.pos_users")
 	monkeypatch.setitem(sys.modules, "raso_sync.api.pos_users", module)
+
+	# Test-visible handle (module attribute keeps the fixture returning one object).
+	module.__test_server_unavailable__ = FakeServerUnavailable
+	module.__test_scopes__ = scopes
 	return module
 
 
@@ -145,8 +170,8 @@ def test_password_limit_counts_utf8_bytes(users_module, fake_frappe):
 def test_mapping_is_recorded_after_a_successful_send(users_module, monkeypatch):
 	sent = []
 
-	def insert_to_raso(data_type, sync_data):
-		sent.append((data_type, sync_data))
+	def insert_to_raso(data_type, sync_data, **kwargs):
+		sent.append((data_type, sync_data, kwargs))
 		return 42
 
 	recorded = prepare_send(monkeypatch, users_module, insert_to_raso)
@@ -160,17 +185,21 @@ def test_mapping_is_recorded_after_a_successful_send(users_module, monkeypatch):
 
 	assert sent and sent[0][0] == 9
 	assert 'FullSync="0"' in sent[0][1]
+	# insert_to_raso resolves its own connection; the controller hands it nothing...
+	assert sent[0][2] == {}
+	# ...so the send must stay wrapped in the request scope (short timeout by default).
+	assert users_module.__test_scopes__ == [10]
 	assert recorded == [("3412", "Asta SP")]
 	assert result == {"raso_user_code": "3412", "sales_person": "Asta SP", "sync_import_id": 42}
 
 
-def test_failed_send_leaves_no_mapping(users_module, monkeypatch):
+def test_failed_send_leaves_no_mapping(users_module, monkeypatch, fake_frappe):
 	def insert_to_raso(data_type, sync_data):
 		raise RuntimeError("No SyncDataImportId returned from RASO database.")
 
 	recorded = prepare_send(monkeypatch, users_module, insert_to_raso)
 
-	with pytest.raises(RuntimeError):
+	with pytest.raises(fake_frappe.ValidationError) as excinfo:
 		users_module.pass_employee_to_raso(
 			employee="HR-EMP-00001",
 			code="3412",
@@ -178,6 +207,28 @@ def test_failed_send_leaves_no_mapping(users_module, monkeypatch):
 			group_code="A1",
 		)
 
+	assert "Failed to send user to RASO" in str(excinfo.value)
+	assert recorded == []
+
+
+def test_unreachable_server_reports_a_plain_message_and_leaves_no_mapping(
+	users_module, monkeypatch, fake_frappe
+):
+	def insert_to_raso(data_type, sync_data):
+		raise users_module.__test_server_unavailable__("server unavailable")
+
+	recorded = prepare_send(monkeypatch, users_module, insert_to_raso)
+
+	with pytest.raises(fake_frappe.ValidationError) as excinfo:
+		users_module.pass_employee_to_raso(
+			employee="HR-EMP-00001",
+			code="3412",
+			password="1234",
+			group_code="A1",
+		)
+
+	# The controller reports the failure to the dialog; it creates no bell notification.
+	assert "unreachable" in str(excinfo.value)
 	assert recorded == []
 
 

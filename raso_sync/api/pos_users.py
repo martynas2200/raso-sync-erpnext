@@ -9,6 +9,8 @@ from frappe import _
 
 from raso_sync.api.exporter import format_xml_response
 from raso_sync.data_exports.susers import susers
+from raso_sync.db.connection import interactive_connection
+from raso_sync.db.exceptions import RASOServerUnavailableError
 from raso_sync.employee_mapping import (
 	append_mapping,
 	assert_mapping_is_free,
@@ -116,7 +118,22 @@ def pass_employee_to_raso(
 			group_code=group_code,
 		)
 	)
-	sync_import_id = insert_to_raso(data_type=RASO_USER_DATA_TYPE, sync_data=xml_payload)
+	try:
+		with interactive_connection():
+			sync_import_id = insert_to_raso(data_type=RASO_USER_DATA_TYPE, sync_data=xml_payload)
+	except RASOServerUnavailableError:
+		frappe.throw(
+			_(
+				"The RASO server is unreachable, so the user was not sent. "
+				"Nothing was saved; please try again once the server is back."
+			)
+		)
+	except Exception as e:
+		frappe.log_error(
+			"RASO POS user send failed",
+			f"employee={employee}, code={code}, error={e!s}\n\n{frappe.get_traceback()}",
+		)
+		frappe.throw(_("Failed to send user to RASO. Please check the RASO connection and try again."))
 
 	try:
 		append_mapping(code, sales_person)

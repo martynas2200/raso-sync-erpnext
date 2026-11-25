@@ -37,7 +37,7 @@ function open_raso_user_dialog(frm) {
                 )}
                 </li>
 				<li>${__(
-                    "ERPNext cannot see RASO codes, so this is not fully checked for you. Only employee mapping in doctype of `RASO Sync Settings` are checked, and they might not be always be up to date."
+                    "ERPNext cannot see RASO user codes, so this is not fully checked for you. Only employee mapping in RASO Sync Settings are checked, and they might not be always be up to date."
                 )}</li>
 				<li>${__("The password is sent once, and never saved on ERPNext.")}</li>
 			</ul>
@@ -48,6 +48,7 @@ function open_raso_user_dialog(frm) {
         size: "large",
         fields: [
             { fieldname: "warning_html", fieldtype: "HTML", options: warning },
+            { fieldtype: "Column Break" },
             {
                 fieldname: "code",
                 fieldtype: "Data",
@@ -78,7 +79,6 @@ function open_raso_user_dialog(frm) {
                     });
                 },
             },
-            { fieldtype: "Column Break" },
             {
                 fieldname: "group_code",
                 fieldtype: "Data",
@@ -103,7 +103,7 @@ function open_raso_user_dialog(frm) {
             {
                 fieldname: "first_name",
                 fieldtype: "Data",
-                label: __("Employee Name"),
+                label: __("First Name"),
                 reqd: 1,
                 default: frm.doc.first_name || "",
             },
@@ -193,7 +193,7 @@ function open_raso_user_dialog(frm) {
                                   r.message.raso_user_code,
                               ])
                             : __(
-                                  "RASO user {0} sent. It appears in the POS after the next RASO import run.",
+                                  "RASO user {0} sent. It appears in the POS after the next import run.",
                                   [r.message.raso_user_code]
                               ),
                         indicator: "green",
@@ -226,6 +226,7 @@ function open_raso_user_dialog(frm) {
                 dialog.set_value("code", existing_code);
                 dialog.set_value("sales_person", data.already_provisioned.sales_person);
                 dialog.set_df_property("code", "read_only", 1);
+                dialog.set_df_property("code", "description", null);
                 dialog.set_df_property("sales_person", "read_only", 1);
                 dialog.set_df_property(
                     "password",
@@ -236,7 +237,7 @@ function open_raso_user_dialog(frm) {
                     "password",
                     "description",
                     __(
-                        "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next RASO import run.",
+                        "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run.",
                         [existing_code]
                     )
                 );

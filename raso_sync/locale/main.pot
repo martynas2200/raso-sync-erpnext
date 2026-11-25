@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RASO Sync VERSION\n"
 "Report-Msgid-Bugs-To: raso@ekranas.info\n"
-"POT-Creation-Date: 2026-11-25 09:46+0018\n"
-"PO-Revision-Date: 2026-11-25 09:46+0018\n"
+"POT-Creation-Date: 2026-11-25 10:34+0018\n"
+"PO-Revision-Date: 2026-11-25 10:34+0018\n"
 "Last-Translator: raso@ekranas.info\n"
 "Language-Team: raso@ekranas.info\n"
 "MIME-Version: 1.0\n"
@@ -46,7 +46,7 @@ msgstr ""
 msgid "5 (E)"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:29 raso_sync/public/js/employee.js:157
+#: raso_sync/api/pos_users.py:31 raso_sync/public/js/employee.js:157
 msgid "A POS password is required."
 msgstr ""
 
@@ -54,7 +54,7 @@ msgstr ""
 msgid "A RASO group discount can only be deleted a day after it was last changed. Untick Enabled first to switch the rule off in the POS."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:100
+#: raso_sync/api/pos_users.py:102
 msgid "A RASO user group code is required."
 msgstr ""
 
@@ -253,7 +253,7 @@ msgstr ""
 msgid "Amount Without VAT 5"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:56
+#: raso_sync/public/js/employee.js:57
 msgid "An integer that does not exist in RASO yet."
 msgstr ""
 
@@ -285,7 +285,7 @@ msgstr ""
 msgid "Based on User Code field"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:105
+#: raso_sync/api/pos_users.py:107
 msgid "Both Name and Surname are required; RASO stores them separately."
 msgstr ""
 
@@ -349,7 +349,7 @@ msgstr ""
 msgid "Check Logs"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:70
+#: raso_sync/public/js/employee.js:71
 msgid "Code already used"
 msgstr ""
 
@@ -367,11 +367,11 @@ msgstr ""
 msgid "Configured Sync Root Item Group {0} was not found."
 msgstr ""
 
-#: raso_sync/api/manual.py:62
+#: raso_sync/api/manual.py:60
 msgid "Connection successful, database time not retrieved..."
 msgstr ""
 
-#: raso_sync/api/manual.py:60
+#: raso_sync/api/manual.py:58
 msgid "Connection successful. Database time: {0}"
 msgstr ""
 
@@ -594,6 +594,10 @@ msgstr ""
 msgid "Drawer Opening Times"
 msgstr ""
 
+#: raso_sync/public/js/employee.js:39
+msgid "ERPNext cannot see RASO user codes, so this is not fully checked for you. Only employee mapping in RASO Sync Settings are checked, and they might not be always be up to date."
+msgstr ""
+
 #: raso_sync/public/js/employee.js:101
 msgid "Employee Details"
 msgstr ""
@@ -601,10 +605,6 @@ msgstr ""
 #. Label of the employee_mappings (Table) field in DocType 'RASO Sync Settings'
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:343
 msgid "Employee Mappings"
-msgstr ""
-
-#: raso_sync/public/js/employee.js:106
-msgid "Employee Name"
 msgstr ""
 
 #. Label of the employee_mapping_section (Section Break) field in DocType 'RASO
@@ -621,7 +621,7 @@ msgstr ""
 msgid "Employee {0} is already linked to Sales Person {1}."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:87
+#: raso_sync/api/pos_users.py:89
 msgid "Employee {0} is {1}; only active employees can be passed to RASO."
 msgstr ""
 
@@ -662,8 +662,12 @@ msgstr ""
 msgid "Execute Send"
 msgstr ""
 
-#: raso_sync/api/manual.py:66
+#: raso_sync/api/manual.py:64
 msgid "Failed to connect to RASO database: {0}"
+msgstr ""
+
+#: raso_sync/api/pos_users.py:137
+msgid "Failed to send user to RASO. Please check the RASO connection and try again."
 msgstr ""
 
 #. Label of the fetch_sales_interval_minutes (Int) field in DocType 'RASO Sync
@@ -682,6 +686,10 @@ msgstr ""
 
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:388
 msgid "Fetch queued successfully"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:106
+msgid "First Name"
 msgstr ""
 
 #. Description of the 'From Date' (Date) field in DocType 'RASO Group Discount
@@ -777,7 +785,7 @@ msgstr ""
 msgid "Has Delete"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:250
+#: raso_sync/public/js/employee.js:247
 msgid "I understand RASO user {0} already exists: this overwrites its name, group and POS password"
 msgstr ""
 
@@ -999,7 +1007,7 @@ msgstr ""
 msgid "Mon"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:172
+#: raso_sync/public/js/employee.js:168
 msgid "Name and Surname are both required."
 msgstr ""
 
@@ -1017,7 +1025,7 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:237
+#: raso_sync/public/js/employee.js:234
 msgid "New POS password (replaces the current one)"
 msgstr ""
 
@@ -1071,7 +1079,7 @@ msgstr ""
 msgid "POS No"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:225
+#: raso_sync/public/js/employee.js:221
 msgid "POS Password Change for {0} (RASO user {1})"
 msgstr ""
 
@@ -1297,7 +1305,7 @@ msgstr ""
 msgid "RASO code {0} is already mapped to Sales Person {1}. Pick a different code."
 msgstr ""
 
-#: raso_sync/public/js/employee.js:72
+#: raso_sync/public/js/employee.js:73
 msgid "RASO code {0} is already mapped to {1}. Sending it would overwrite that POS user."
 msgstr ""
 
@@ -1305,23 +1313,23 @@ msgstr ""
 msgid "RASO sale receipt {} Invoice Submission Failed"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:54
+#: raso_sync/public/js/employee.js:55
 msgid "RASO user code"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:94 raso_sync/public/js/employee.js:152
+#: raso_sync/api/pos_users.py:96 raso_sync/public/js/employee.js:152
 msgid "RASO user code must be a positive integer."
 msgstr ""
 
-#: raso_sync/public/js/employee.js:260
+#: raso_sync/public/js/employee.js:257
 msgid "RASO user {0} already exists. Sending again replaces its name, group and password"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:199
-msgid "RASO user {0} sent. It appears in the POS after the next RASO import run."
+#: raso_sync/public/js/employee.js:195
+msgid "RASO user {0} sent. It appears in the POS after the next import run."
 msgstr ""
 
-#: raso_sync/public/js/employee.js:196
+#: raso_sync/public/js/employee.js:192
 msgid "RASO user {0} updated — its POS password was changed."
 msgstr ""
 
@@ -1604,7 +1612,7 @@ msgstr ""
 msgid "Send to RASO"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:189
+#: raso_sync/public/js/employee.js:185
 msgid "Sending to RASO..."
 msgstr ""
 
@@ -1684,7 +1692,7 @@ msgstr ""
 msgid "Sync Status"
 msgstr ""
 
-#: raso_sync/api/manual.py:81 raso_sync/api/manual.py:116
+#: raso_sync/api/manual.py:79 raso_sync/api/manual.py:114
 msgid "Synchronisation is in queue. Please wait for it to start."
 msgstr ""
 
@@ -1724,11 +1732,15 @@ msgstr ""
 msgid "Testing connection to RASO..."
 msgstr ""
 
+#: raso_sync/api/pos_users.py:126
+msgid "The RASO server is unreachable, so the user was not sent. Nothing was saved; please try again once the server is back."
+msgstr ""
+
 #: raso_sync/public/js/employee.js:42
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:126
+#: raso_sync/api/pos_users.py:145
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr ""
 
@@ -1738,11 +1750,11 @@ msgstr ""
 msgid "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
 msgstr ""
 
-#: raso_sync/public/js/employee.js:242
-msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next RASO import run."
+#: raso_sync/public/js/employee.js:239
+msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:33 raso_sync/public/js/employee.js:164
+#: raso_sync/api/pos_users.py:35 raso_sync/public/js/employee.js:163
 msgid "This password is too long for RASO."
 msgstr ""
 
@@ -1815,7 +1827,7 @@ msgstr ""
 msgid "Unticking this switches the rule off in the POS."
 msgstr ""
 
-#: raso_sync/public/js/employee.js:266
+#: raso_sync/public/js/employee.js:263
 msgid "Update RASO user and change password"
 msgstr ""
 
@@ -1909,7 +1921,7 @@ msgstr ""
 msgid "Working Hours To"
 msgstr ""
 
-#: raso_sync/public/js/employee.js:258
+#: raso_sync/public/js/employee.js:255
 msgid "You are changing the POS password"
 msgstr ""
 

@@ -1,6 +1,6 @@
 import functools
-import logging
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, ClassVar
 
 import frappe
@@ -11,6 +11,9 @@ from ..utils.system_notifications import clear_server_unavailable_notification_m
 from .exceptions import RASOServerUnavailableError
 
 logger = get_logger("raso_sync.db")
+
+DEFAULT_LOGIN_TIMEOUT = 60
+INTERACTIVE_LOGIN_TIMEOUT = 10
 
 
 class MSSQLConnection:
@@ -27,7 +30,7 @@ class MSSQLConnection:
 		database: str,
 		port: int = 1433,
 		encryption: str = "request",
-		login_timeout: int = 60,
+		login_timeout: int = DEFAULT_LOGIN_TIMEOUT,
 	):
 		"""
 		Initialize connection configuration.
@@ -172,6 +175,9 @@ class MSSQLConnectionManager:
 	"""
 
 	_connections: ClassVar[dict[str, MSSQLConnection]] = {}
+	_interactive: ClassVar[ContextVar[MSSQLConnection | None]] = ContextVar(
+		"raso_sync_interactive_connection", default=None
+	)
 
 	@staticmethod
 	def _get_site_key() -> str:
@@ -186,8 +192,9 @@ class MSSQLConnectionManager:
 	@staticmethod
 	def get_connection() -> MSSQLConnection:
 		"""
-		Get connection for current site, creating if necessary.
-		Ensures only one connection per site.
+		Get the connection for the current site.
+
+		Inside interactive_connection() that request's own short-timeout connection wins; otherwise one connection per site is created and cached, which is what job workers reuse through @mssql_session.
 
 		Returns:
 		    MSSQLConnection: Connection instance for current site
@@ -195,6 +202,15 @@ class MSSQLConnectionManager:
 		Raises:
 		    frappe.ValidationError: If configuration is invalid
 		"""
+		override = MSSQLConnectionManager._interactive.get()
+		if override is not None:
+			return override
+
+		return MSSQLConnectionManager._cached_connection()
+
+	@staticmethod
+	def _cached_connection() -> MSSQLConnection:
+		"""Cached per-site connection reused by job workers"""
 		site_key = MSSQLConnectionManager._get_site_key()
 
 		# Return existing connection if available
@@ -214,7 +230,7 @@ class MSSQLConnectionManager:
 		return connection
 
 	@staticmethod
-	def _create_connection(config: dict[str, Any]) -> MSSQLConnection:
+	def _create_connection(config: dict[str, Any], login_timeout: int | None = None) -> MSSQLConnection:
 		"""Build a connection instance from settings config, without caching it."""
 		return MSSQLConnection(
 			host=config["host"],
@@ -223,16 +239,23 @@ class MSSQLConnectionManager:
 			database=config["database"],
 			port=config.get("port", 1433),
 			encryption=config.get("encryption", "request"),
+			login_timeout=(
+				login_timeout
+				if login_timeout is not None
+				else config.get("login_timeout", DEFAULT_LOGIN_TIMEOUT)
+			),
 		)
 
 	@staticmethod
-	def new_connection() -> MSSQLConnection:
+	def new_connection(login_timeout: int | None = None) -> MSSQLConnection:
 		"""Create a connection instance that is NOT registered in the per-site cache.
 
 		Raises:
 		    frappe.ValidationError: If configuration is invalid
 		"""
-		return MSSQLConnectionManager._create_connection(MSSQLConnectionManager._get_config_from_settings())
+		return MSSQLConnectionManager._create_connection(
+			MSSQLConnectionManager._get_config_from_settings(), login_timeout=login_timeout
+		)
 
 	@staticmethod
 	def _get_config_from_settings() -> dict[str, Any]:
@@ -320,7 +343,7 @@ class MSSQLConnectionManager:
 		Prefer the @mssql_session decorator on the enqueued job workers.
 		"""
 		site_key = MSSQLConnectionManager._get_site_key()
-		connection = MSSQLConnectionManager.get_connection()
+		connection = MSSQLConnectionManager._cached_connection()
 		# NOTE: No eager connect
 
 		connection._session_depth += 1
@@ -342,3 +365,15 @@ def mssql_session(func):
 			return func(*args, **kwargs)
 
 	return wrapper
+
+
+@contextmanager
+def interactive_connection(login_timeout: int = INTERACTIVE_LOGIN_TIMEOUT):
+	"""Scope one synchronous web request to its own short-timeout connection."""
+	connection = MSSQLConnectionManager.new_connection(login_timeout=login_timeout)
+	token = MSSQLConnectionManager._interactive.set(connection)
+	try:
+		yield connection
+	finally:
+		MSSQLConnectionManager._interactive.reset(token)
+		connection.close()

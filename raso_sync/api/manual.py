@@ -4,7 +4,7 @@ import frappe
 from frappe import _
 from frappe.utils.background_jobs import is_job_enqueued
 
-from ..db.connection import MSSQLConnectionManager
+from ..db.connection import interactive_connection
 from ..tasks.send import DOCTYPE_TO_RASO_TYPE, QUEUE_DOCTYPE
 
 SEND_SCHEDULER_METHOD = "raso_sync.tasks.send.process_queued_marks"
@@ -49,9 +49,7 @@ def test_connection():
 		return {"success": False, "error": _("Database connection settings are incomplete")}
 
 	try:
-		connection = MSSQLConnectionManager.new_connection()
-
-		with connection.cursor() as cursor:
+		with interactive_connection() as connection, connection.cursor() as cursor:
 			cursor.execute("SELECT GETDATE() AS test_time;")
 			row = cursor.fetchone()
 			db_time = row["test_time"] if row else None
