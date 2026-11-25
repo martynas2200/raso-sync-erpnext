@@ -23,6 +23,7 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
   - Item Group
   - Item
   - Item Price
+  - Group discounts and sale prohibitions (`RASO Group Discount`)
 - Import of Sales and Returns from RASO to ERPNext, creating Sales Invoices with relevant items and payments
 - Import of Z Reports from RASO into the `Z Report` doctype
 
@@ -70,6 +71,15 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 - Keep the item group tree shallow — three levels below the sync root is the practical UI limit. The POS resolves ancestry by walking `ParentCode` upward with a hard 10-hop guard (it logs "loop detected" and stops), while `ms.v_GoodsGroups` is a fixed three-level self-join: `G1/G2/G3` always mean me/parent/grandparent, so deeper groups only shift that window, and only levels 1–3 get a composite `ExtraInfo` when config `28 = 1`. Deeper groups still take part in group-based discount membership, but drop out of level filters and the composite-code modes.
 - Group sums (`SumFrom`/`SumTo` on a group discount) are not hierarchy-aware: RASO tests `good_code.Contains(rule_group_code)`, so a parent-level sum rule only accumulates turnover when the parent's code is a **prefix** of its children's codes. `raso_id`s are sequential integers, so keep sum-based rules on the leaf group (percentage rules are unaffected).
 
+## Group Discounts and Sale Prohibitions (DataType 6)
+
+`RASO Group Discount` defines group discounts and sale prohibitions for the POS.
+
+- `Rule Type = Sale Prohibition` blocks the item group, including every group below it, while any enabled window matches. This is the usual alcohol time-restriction path.
+- `Rule Type = Group Discount` applies the percentage to every matching line.
+- `Schedule Mode = Weekly` repeats on the selected days. Fill both times for a daily window, or leave them empty for the whole day.
+- `Schedule Mode = Period` is one continuous window between two dates - it does not mean "every day between those dates".
+
 ## Background Jobs & Task Logs
 
 ### One-Way Sync Tasks
@@ -93,6 +103,7 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
     - the plain pass (`FullSync=1`) **inserts** prices that just became valid and **disables** rows for products ERPNext no longer prices.
   - Item prices change validity by the passage of time alone, which fires no document event, so the nightly run is the only thing that propagates an expiring item price to RASO.
   - `GoodsGroups` are sent once, as its import procedure never reads config `65`, so `FullSync=1` always upserts and disables.
+  - Group discounts (`RASO Group Discount`) are sent once, after groups and goods. The builder always emits `FullSync=\"0\"` with the complete set of rules (disabled ones included), which is safe under either value of config `65`.
   - Goods (`Item`) are sent twice for the same reason: the `date_from` pass (`FullSync=0`) is the only one that **updates** existing goods and re-enables goods that came back into the assortment, while the plain pass (`FullSync=1`) only inserts goods missing from RASO and **disables** the goods absent from the packet (deleted or `disabled` items).
   - If RASO config `65` is `1`, the full packet already refreshes existing rows too, so the `date_from` pass is redundant for goods and prices. The app does cannot read or mirror that flag as `ms.ConfigValues` is not present in the database this app connects to. Both passes are therefore always sent, which is correct for `65 = 0` and merely redundant for `65 = 1`.
 - Maintenance Task `raso_sync.tasks.maintenance.execute_maintenance_task`
@@ -108,16 +119,17 @@ However, for advanced setups, the app provides XML API endpoints; In that case, 
 **URL**: `/api/method/raso_sync.api.exporter.export`
 **Method**: GET/POST
 **Parameters**:
-- `DataType` (required): 1, 2, 3, or 4
+- `DataType` (required): 1, 2, 3, 4, or 6
 - `FullSync` (optional): 1 for full sync, 0 for incremental
 - `recentModified` (required when FullSync=0): ISO datetime
 
-| DataType | Description    | Frappe DocType    |
-|----------|----------------|-------------------|
-| 1        | Partners       | `Customer`        |
-| 2        | GoodsGroups    | `Item Group`      |
-| 3        | Goods          | `Item`            |
-| 4        | GoodsPrices    | `Item Price`      |
+| DataType | Description    | Frappe DocType         |
+|----------|----------------|------------------------|
+| 1        | Partners       | `Customer`             |
+| 2        | GoodsGroups    | `Item Group`           |
+| 3        | Goods          | `Item`                 |
+| 4        | GoodsPrices    | `Item Price`           |
+| 6        | GDiscounts     | `RASO Group Discount`  |
 
 
 ### Import Endpoint

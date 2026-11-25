@@ -71,7 +71,7 @@ def manual_send(data_type, mode):
 	"""
 	Manually trigger send of data to RASO
 	Args:
-	    data_type: Type of data to send (goods, good_prices, good_groups, partners, all)
+	    data_type: Type of data to send (goods, good_prices, good_groups, group_discounts, partners, all)
 	    mode: Sync mode (fullsync or today)
 	"""
 	try:

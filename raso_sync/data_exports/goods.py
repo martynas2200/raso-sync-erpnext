@@ -5,6 +5,8 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 from frappe.utils import flt
 
+from raso_sync.data_exports import add_date
+
 
 class BarcodeUomInfo(NamedTuple):
 	conversion_factor: float
@@ -148,20 +150,13 @@ def goods(full_sync, date_from, docnames=None):
 
 		goods_elem = SubElement(root, "Goods")
 
-		code_elem = SubElement(goods_elem, "Code")
-		code_elem.text = row.get("barcode")
+		SubElement(goods_elem, "Code").text = row.get("barcode")
+		SubElement(goods_elem, "VCode").text = row.get("item_code", "")
 
-		vcode_elem = SubElement(goods_elem, "VCode")  # our internal item code
-		vcode_elem.text = row.get("item_code", "")
-
-		name_elem = SubElement(goods_elem, "Name")
 		# NOTE: requires truncation to 80 characters for RASO compatibility
 		item_name_text = row.get("item_name", "") or row.get("item_code", "")
-		if len(item_name_text) > 80:
-			item_name_text = item_name_text[:80]
-		name_elem.text = item_name_text
+		SubElement(goods_elem, "Name").text = item_name_text[:80]
 
-		vat_code_elem = SubElement(goods_elem, "VatCode")
 		# determine VAT code from tax template mapping or use default
 		vat_code = "1"
 		item_tax_templates = (row.get("item_tax_templates") or "").split(",")
@@ -170,10 +165,8 @@ def goods(full_sync, date_from, docnames=None):
 				vat_code = tax_template_vat_map[tax_template]
 				break
 
-		vat_code_elem.text = vat_code
-
-		unit_elem = SubElement(goods_elem, "Unit")
-		unit_elem.text = row.get("uom") or row.get("stock_uom", "")
+		SubElement(goods_elem, "VatCode").text = vat_code
+		SubElement(goods_elem, "Unit").text = row.get("uom") or row.get("stock_uom", "")
 
 		uom_info = barcode_uom_info.get((row.get("name"), row.get("uom")))
 
@@ -183,10 +176,8 @@ def goods(full_sync, date_from, docnames=None):
 			and uom_info.conversion_factor > 1
 			and not uom_info.has_active_price
 		):
-			package_barcode_elem = SubElement(goods_elem, "PackageContentBarcode")
-			package_barcode_elem.text = uom_info.base_barcode.zfill(13)
-			package_qty_elem = SubElement(goods_elem, "PackageContentQty")
-			package_qty_elem.text = f"{uom_info.conversion_factor:.9g}"
+			SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
+			SubElement(goods_elem, "PackageContentQty").text = f"{uom_info.conversion_factor:.9g}"
 
 		extra_info_elem = SubElement(goods_elem, "ExtraInfo")
 		refundable_elem = SubElement(goods_elem, "Refundable")
@@ -215,27 +206,12 @@ def goods(full_sync, date_from, docnames=None):
 			text_elem = SubElement(goods_elem, "Text")
 			text_elem.text = row.get("description", "")
 
-		comment_required_elem = SubElement(goods_elem, "CommentRequired")
-		comment_required_elem.text = "0"
-
-		is_weighing_elem = SubElement(goods_elem, "IsWeighing")
-		is_weighing_elem.text = (
+		SubElement(goods_elem, "CommentRequired").text = "0"
+		SubElement(goods_elem, "IsWeighing").text = (
 			"1" if row.get("stock_uom") and "kg" in row.get("stock_uom", "").lower() else "0"
 		)
-
-		enabled_elem = SubElement(goods_elem, "Enabled")
-		enabled_elem.text = "0" if row.get("disabled") else "1"
-
-		change_price_elem = SubElement(goods_elem, "ChangePriceManually")
-		change_price_elem.text = "0"
-
-		edit_date_elem = SubElement(goods_elem, "EditDate")
-		if row.get("modified"):
-			modified_dt = row.get("modified")
-			if isinstance(modified_dt, str):
-				modified_dt = datetime.fromisoformat(modified_dt)
-			edit_date_elem.text = modified_dt.strftime("%Y-%m-%dT%H:%M:%S")
-		else:
-			edit_date_elem.text = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+		SubElement(goods_elem, "Enabled").text = "0" if row.get("disabled") else "1"
+		SubElement(goods_elem, "ChangePriceManually").text = "0"
+		add_date(goods_elem, row.get("modified"), "EditDate")
 
 	return root

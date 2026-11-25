@@ -77,6 +77,10 @@ doc_events = {
 		"on_update": "raso_sync.tasks.send.mark_doctype_for_sync",
 		"after_delete": "raso_sync.tasks.send.mark_doctype_for_sync",
 	},
+	"RASO Group Discount": {
+		"after_insert": "raso_sync.tasks.send.mark_doctype_for_sync",
+		"on_update": "raso_sync.tasks.send.mark_doctype_for_sync",
+	},
 }
 
 scheduler_events = {"daily_maintenance": ["raso_sync.tasks.maintenance.execute_maintenance_task"]}

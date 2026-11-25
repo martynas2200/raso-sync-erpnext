@@ -35,6 +35,7 @@ RASO_TYPES = {
 	"good_groups": 2,
 	"goods": 3,
 	"good_prices": 4,
+	"group_discounts": 6,
 }
 
 # Reverse mapping: export code -> RASO_TYPES key
@@ -46,6 +47,7 @@ DOCTYPE_TO_RASO_TYPE = {
 	"Item Group": RASO_TYPES["good_groups"],
 	"Item": RASO_TYPES["goods"],
 	"Item Price": RASO_TYPES["good_prices"],
+	"RASO Group Discount": RASO_TYPES["group_discounts"],
 }
 
 # Reverse mapping: export code -> DocType

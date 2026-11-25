@@ -31,7 +31,7 @@ Possible Import Types
 8 - Goods weights
 9 - Users
 10 - Discount cards
-11 - Discounted barcodes
+11 - Discounted barcodes (ONLY KESKO)
 12 - Agreements
 13 - Authorized person
 14 - Shop good attributes
@@ -48,8 +48,19 @@ Possible Import Types
 8 - Prekių svoriai
 9 - Vartotojai
 10 - Nuolaidų kortelės
-11 - Nukainuoti barkodai
+11 - Nukainuoti barkodai (TIK KESKO)
 12 - Sutartys
 13 - Įgaliotas asmuo
 14 - Parduotuvės prekių atributai
 15 - Nežinomas
+
+Implemented by this app
+------------------------------
+1  Partners        -> Customer              (data_exports/partners.py)
+2  Product groups  -> Item Group            (data_exports/good_groups.py)
+3  Products        -> Item                  (data_exports/goods.py)
+4  Product prices  -> Item Price            (data_exports/good_prices.py)
+6  Group discounts -> RASO Group Discount   (data_exports/group_discounts.py)
+9  Users           -> sent on demand from Employee (data_exports/susers.py)
+
+5  Product discounts are not implemented yet.

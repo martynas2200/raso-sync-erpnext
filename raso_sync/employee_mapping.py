@@ -48,12 +48,12 @@ def ensure_sales_person(employee, sales_person=None):
 	if not sales_person:
 		sales_person = (frappe.db.get_value("Employee", employee, "employee_name") or "").strip()
 		if not sales_person:
-			frappe.throw(_("A Sales Person name is required to create one for this employee."))
+			frappe.throw(_("Missing Employee Name for {0}. Cannot create Sales Person.").format(employee))
 		if frappe.db.exists("Sales Person", sales_person):
 			frappe.throw(
 				_(
 					"A Sales Person named {0} already exists and belongs to another employee. "
-					"Select it in the Sales Person field instead."
+					"Select it in the Sales Person field or fix this inconsistency by editing the existing Sales Person instead."
 				).format(sales_person)
 			)
 		return (
@@ -74,7 +74,7 @@ def ensure_sales_person(employee, sales_person=None):
 	doc = frappe.get_doc("Sales Person", sales_person)
 	if doc.is_group:
 		frappe.throw(
-			_("Sales Person {0} is a group; a POS user must be attached to a leaf.").format(sales_person)
+			_("Sales Person {0} is a group, please select a different Sales Person.").format(sales_person)
 		)
 	if doc.employee and doc.employee != employee:
 		frappe.throw(

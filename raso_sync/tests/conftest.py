@@ -6,6 +6,7 @@ can run without a real Frappe site or MSSQL server.
 
 from __future__ import annotations
 
+import datetime
 import sys
 import types
 from collections.abc import Callable, Iterable
@@ -116,13 +117,54 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 			except (TypeError, ValueError):
 				return default
 
+	# These mirror frappe.utils.getdate / get_time closely enough for the code under test.
+	def getdate(value):
+		if isinstance(value, datetime.datetime):
+			return value.date()
+		if isinstance(value, datetime.date):
+			return value
+		return datetime.date.fromisoformat(str(value).strip()[:10])
+
+	def get_time(value):
+		if isinstance(value, datetime.datetime):
+			return value.time()
+		if isinstance(value, datetime.time):
+			return value
+		if isinstance(value, datetime.timedelta):
+			return (datetime.datetime.min + value).time()
+		return datetime.time.fromisoformat(str(value).strip())
+
+	def get_datetime(value):
+		if isinstance(value, datetime.datetime):
+			return value
+		if isinstance(value, datetime.date):
+			return datetime.datetime.combine(value, datetime.time())
+		return datetime.datetime.fromisoformat(str(value).strip())
+
 	utils_module.cint = cint  # type: ignore[attr-defined]
+	utils_module.getdate = getdate  # type: ignore[attr-defined]
+	utils_module.get_time = get_time  # type: ignore[attr-defined]
+	utils_module.get_datetime = get_datetime  # type: ignore[attr-defined]
+	utils_module.now_datetime = datetime.datetime.now  # type: ignore[attr-defined]
 	module.utils = utils_module  # type: ignore[attr-defined]
+
+	model_module = types.ModuleType("frappe.model")
+	document_module = types.ModuleType("frappe.model.document")
+
+	class Document:
+		def __init__(self, *args, **kwargs):
+			pass
+
+	document_module.Document = Document  # type: ignore[attr-defined]
+	model_module.document = document_module  # type: ignore[attr-defined]
+	module.model = model_module  # type: ignore[attr-defined]
 
 	# Make available to imports
 	monkeypatch.setitem(sys.modules, "frappe", module)
 	monkeypatch.setitem(sys.modules, "frappe.translate", translate_module)
 	monkeypatch.setitem(sys.modules, "frappe.utils", utils_module)
+	monkeypatch.setitem(sys.modules, "frappe.model", model_module)
+	monkeypatch.setitem(sys.modules, "frappe.model.document", document_module)
 	return module
 
 

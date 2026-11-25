@@ -33,7 +33,7 @@ function open_raso_user_dialog(frm) {
 		<div class="alert alert-warning" style="margin-bottom: 12px;">
 			<ul>
 				<li>${__(
-                    "This sends one user row to the RASO POS server and creates a POS login. If a RASO user already exists with the same code, its name, password and group are overwritten."
+                    "This sends user data to the RASO POS server and creates a POS login. If a RASO user already exists with the same code, its name, password and group are overwritten."
                 )}
                 </li>
 				<li>${__(
@@ -98,12 +98,12 @@ function open_raso_user_dialog(frm) {
             },
             {
                 fieldtype: "Section Break",
-                label: __("Name in RASO"),
+                label: __("Employee Details"),
             },
             {
                 fieldname: "first_name",
                 fieldtype: "Data",
-                label: __("Name"),
+                label: __("Employee Name"),
                 reqd: 1,
                 default: frm.doc.first_name || "",
             },
@@ -160,11 +160,7 @@ function open_raso_user_dialog(frm) {
 
             const password_bytes = get_utf8_length(values.password);
             if (password_bytes > 31) {
-                frappe.msgprint(
-                    __(
-                        "This password is too long for RASO. Use digits only as the POS keypad has no letters."
-                    )
-                );
+                frappe.msgprint(__("This password is too long for RASO."));
                 return;
             }
 
@@ -222,7 +218,7 @@ function open_raso_user_dialog(frm) {
                 const existing_code = data.already_provisioned.raso_user_code;
 
                 dialog.set_title(
-                    __("{0} is RASO code {1} | POS Password Change", [
+                    __("POS Password Change for {0} (RASO user {1})", [
                         frm.doc.employee_name || frm.doc.name,
                         existing_code,
                     ])

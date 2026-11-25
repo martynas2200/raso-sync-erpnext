@@ -1,0 +1,154 @@
+{
+ "actions": [],
+ "creation": "2026-11-24 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "raso_id",
+  "schedule_mode",
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+  "sun",
+  "time_from",
+  "time_to",
+  "date_from",
+  "date_to"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "description": "Row ID generated once and never changed.",
+   "fieldname": "raso_id",
+   "fieldtype": "Data",
+   "label": "RASO ID",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "default": "Weekly",
+   "description": "Weekly = recurring weekday/time window. Period = one continuous window between two dates.",
+   "fieldname": "schedule_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Mode",
+   "options": "Weekly\nPeriod",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "mon",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Mon"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "tue",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Tue"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "wed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Wed"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "thu",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Thu"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "fri",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Fri"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "sat",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Sat"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "depends_on": "eval:doc.schedule_mode=='Weekly'",
+   "fieldname": "sun",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Sun"
+  },
+  {
+   "description": "Leave both times empty for a whole day. A window may not cross midnight.",
+   "fieldname": "time_from",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "From Time"
+  },
+  {
+   "description": "Leave both times empty for a whole day.",
+   "fieldname": "time_to",
+   "fieldtype": "Time",
+   "in_list_view": 1,
+   "label": "To Time"
+  },
+  {
+   "depends_on": "eval:doc.schedule_mode=='Period'",
+   "description": "First day of a continuous window.",
+   "fieldname": "date_from",
+   "fieldtype": "Date",
+   "label": "From Date"
+  },
+  {
+   "depends_on": "eval:doc.schedule_mode=='Period'",
+   "description": "Last day of a continuous window. Leave the times empty for a whole-day range.",
+   "fieldname": "date_to",
+   "fieldtype": "Date",
+   "label": "To Date"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-24 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Raso Sync",
+ "name": "RASO Group Discount Schedule",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

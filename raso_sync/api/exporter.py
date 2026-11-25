@@ -6,6 +6,7 @@ from werkzeug.wrappers import Response
 from raso_sync.data_exports.good_groups import good_groups
 from raso_sync.data_exports.good_prices import good_prices
 from raso_sync.data_exports.goods import goods
+from raso_sync.data_exports.group_discounts import group_discounts
 from raso_sync.data_exports.partners import partners
 
 
@@ -25,7 +26,7 @@ def get():
 	Main API endpoint for RASO sync data - Returns XML directly
 
 	Parameters:
-	- DataType: 1 (Partners), 2 (GoodsGroups), 3 (Goods), 4 (GoodsPrices)
+	- DataType: 1 (Partners), 2 (GoodsGroups), 3 (Goods), 4 (GoodsPrices), 6 (GDiscounts)
 	- FullSync: 1 for full sync, 0 for incremental
 	- recentModified: Required when FullSync=0, ISO datetime string
 
@@ -62,13 +63,13 @@ def export_for_raso(data_type, full_sync=1, date_from=None, docnames=None):
 	try:
 		data_type = int(data_type)
 
-		handlers = {1: partners, 2: good_groups, 3: goods, 4: good_prices}
+		handlers = {1: partners, 2: good_groups, 3: goods, 4: good_prices, 6: group_discounts}
 
 		try:
 			handler = handlers[data_type]
 		except KeyError:
 			frappe.throw(
-				f"Invalid DataType '{data_type}'. Supported values: 1 (Partners), 2 (GoodsGroups), 3 (Goods), 4 (GoodsPrices)"
+				f"Invalid DataType '{data_type}'. Supported values: 1 (Partners), 2 (GoodsGroups), 3 (Goods), 4 (GoodsPrices), 6 (GDiscounts)"
 			)
 
 		return handler(full_sync, date_from, docnames)

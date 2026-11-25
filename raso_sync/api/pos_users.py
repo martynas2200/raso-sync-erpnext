@@ -26,7 +26,7 @@ CODE_PATTERN = re.compile(r"^[1-9]\d*$")
 
 def validate_password(password):
 	if not password:
-		frappe.throw(_("A RASO POS password is required."))
+		frappe.throw(_("A POS password is required."))
 
 	size = len(password.encode("utf-8"))
 	if size > MAX_PASSWORD_BYTES:
@@ -97,14 +97,13 @@ def pass_employee_to_raso(
 
 	group_code = (group_code or "").strip()
 	if not group_code:
-		frappe.throw(_("A RASO group code is required."))
+		frappe.throw(_("A RASO user group code is required."))
 
 	name = ((first_name if first_name is not None else employee_doc.get("first_name")) or "").strip()
 	surname = ((last_name if last_name is not None else employee_doc.get("last_name")) or "").strip()
 	if not name or not surname:
 		frappe.throw(_("Both Name and Surname are required; RASO stores them separately."))
 
-	# 1. Everything ERPNext knows about. Codes created directly in RASO stay invisible.
 	sales_person = ensure_sales_person(employee, sales_person)
 	assert_mapping_is_free(employee, code, sales_person)
 
@@ -117,7 +116,6 @@ def pass_employee_to_raso(
 			group_code=group_code,
 		)
 	)
-	# 2. Send to RASO. If this fails, the mapping is not recorded and the user can retry.
 	sync_import_id = insert_to_raso(data_type=RASO_USER_DATA_TYPE, sync_data=xml_payload)
 
 	try:

@@ -48,6 +48,7 @@ def execute_full_sync_task_worker():
 	execute_send_task_worker("goods")
 	execute_send_task_worker("good_prices", date_from="2000-01-01")
 	execute_send_task_worker("good_prices")
+	execute_send_task_worker("group_discounts")
 
 	logger.info("Full Sync Task Completed.")
 	return {"status": "completed"}

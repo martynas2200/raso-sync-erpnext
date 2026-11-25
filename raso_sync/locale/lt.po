@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  raso_sync\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-12 10:27+0018\n"
+"POT-Creation-Date: 2026-11-25 09:46+0018\n"
 "PO-Revision-Date: 2025-11-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language: lt\n"
@@ -44,15 +44,31 @@ msgstr ""
 msgid "5 (E)"
 msgstr ""
 
+#: raso_sync/api/pos_users.py:29 raso_sync/public/js/employee.js:157
+msgid "A POS password is required."
+msgstr "POS slaptažodis yra privalomas."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:44
+msgid "A RASO group discount can only be deleted a day after it was last changed. Untick Enabled first to switch the rule off in the POS."
+msgstr "RASO grupės nuolaida gali būti ištrinta tik praėjus dienai po paskutinio jos pakeitimo. Pirmiausia atžymėkite Įjungta, kad išjungtumėte taisyklę POS."
+
+#: raso_sync/api/pos_users.py:100
+msgid "A RASO user group code is required."
+msgstr "RASO naudotojo grupės kodas yra privalomas."
+
+#: raso_sync/employee_mapping.py:54
+msgid "A Sales Person named {0} already exists and belongs to another employee. Select it in the Sales Person field or fix this inconsistency by editing the existing Sales Person instead."
+msgstr "Pardavimų asmuo vardu {0} jau egzistuoja ir priklauso kitam darbuotojui. Pasirinkite jį Pardavimų asmens lauke arba ištaisykite šį neatitikimą redaguodami esamą Pardavimų asmenį."
+
 #. Description of the 'Debit To Account (Returns)' (Link) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:84
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:85
 msgid "Account to use for return transactions. If not set, the default debit account will be used."
 msgstr "Sąskaita, kurią naudoti grąžinimo operacijoms. Jei nenurodyta, bus naudojama numatytoji debeto sąskaita."
 
 #. Label of the general_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:62
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:63
 msgid "Accounting Settings"
 msgstr "Apskaitos nustatymai"
 
@@ -68,7 +84,7 @@ msgstr ""
 
 #. Label of the add_payments_to_invoices (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:311
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:319
 msgid "Add Payments to Imported Records"
 msgstr "Pridėti mokėjimus prie importuotų įrašų"
 
@@ -188,9 +204,27 @@ msgstr "Papildomas skaitiklis 9"
 msgid "Additional Counters"
 msgstr "Papildomi skaitikliai"
 
+#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+msgid "All"
+msgstr "Visi"
+
+#. Description of the 'Register Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:87
+msgid "All = standard POS and self-checkout."
+msgstr "Visi = paprasta POS ir savitarnos."
+
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:67
 msgid "All Data Types"
 msgstr "Visi duomenų tipai"
+
+#. Description of the 'Sync Root Item Group' (Link) field in DocType 'RASO Sync
+#. Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:154
+msgid "All item groups below this group are synced to RASO. The group itself is not exported."
+msgstr "Visos prekių grupės žemiau šios grupės sinchronizuojamos su RASO. Pati grupė neeksportuojama."
 
 #. Label of the amount_without_vat_1 (Currency) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:224
@@ -217,13 +251,21 @@ msgstr "Suma be PVM 4"
 msgid "Amount Without VAT 5"
 msgstr "Suma be PVM 5"
 
+#: raso_sync/public/js/employee.js:56
+msgid "An integer that does not exist in RASO yet."
+msgstr "Sveikasis skaičius, kuris dar neegzistuoja RASO."
+
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:378
 msgid "Are you sure you want to fetch data from RASO POS server?<br>Supported data types: Sales, Returns, Z Reports"
 msgstr "Ar tikrai norite gauti duomenis iš RASO POS serverio?<br>Palaikomi duomenų tipai: pardavimai, grąžinimai, Z ataskaitos"
 
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:144
+msgid "At least one enabled schedule row is required."
+msgstr "Reikalinga bent viena įjungta tvarkaraščio eilutė."
+
 #. Label of the submit_sales_documents (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:267
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:275
 msgid "Auto Submit Sales Documents"
 msgstr "Automatiškai patvirtinti pardavimų dokumentus"
 
@@ -241,14 +283,24 @@ msgstr "Šiandienos vidutinė čekio suma"
 msgid "Based on User Code field"
 msgstr "Remiantis naudotojo kodo lauku"
 
+#: raso_sync/api/pos_users.py:105
+msgid "Both Name and Surname are required; RASO stores them separately."
+msgstr "Tiek vardas, tiek pavardė yra privalomi; RASO juos saugo atskirai."
+
 #. Label of the business_code (Data) field in DocType 'Customer'
 #: raso_sync/fixtures/custom_field.json:514
 msgid "Business Code"
 msgstr "Įmonės kodas"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:99
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:100
 msgid "Cancel"
 msgstr "Atšaukti"
+
+#. Label of the card_required (Check) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:97
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:89
+msgid "Card Required"
+msgstr "Kortelė privaloma"
 
 #. Label of Number Card 'Card Share 30 Days'
 #. Label of a number_cards row in Workspace 'RASO Dashboard'
@@ -295,15 +347,23 @@ msgstr "Grynieji kasoje"
 msgid "Check Logs"
 msgstr "Tikrinti žurnalus"
 
+#: raso_sync/public/js/employee.js:70
+msgid "Code already used"
+msgstr "Kodas jau naudojamas"
+
 #. Description of the 'Rounding Codes' (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:319
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:327
 msgid "Comma-separated list of RASO payment codes that are used to indicate rounding."
 msgstr "Kableliais atskirtas RASO mokėjimo kodų sąrašas, kuris naudojamas suapvalinimui nurodyti."
 
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:35
 msgid "Compared {0} to {1}"
 msgstr "Palyginta nuo {0} iki {1}"
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:127
+msgid "Configured Sync Root Item Group {0} was not found."
+msgstr "Konfigūruota sinchronizuojama šakninė prekių grupė {0} nerasta."
 
 #: raso_sync/api/manual.py:62
 msgid "Connection successful, database time not retrieved..."
@@ -323,17 +383,17 @@ msgstr "Prisijungimo testas sėkmingas"
 
 #. Description of the 'Send Check Interval (Minutes)' (Int) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:279
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:287
 msgid "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals."
 msgstr "Cron užduoties intervalas duomenų tikrinimui, kurie turi būti siunčiami į RASO. Jei nustatytas 0, automatinis siuntimas bus išjungtas. Jei jis viršija 60 minučių, jis bus suapvalintas iki valandinių intervalų."
 
 #. Description of the 'Fetch Sales Interval (Minutes)' (Int) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:261
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:269
 msgid "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off."
 msgstr "Cron užduoties intervalas pardavimų dokumentų gavimui iš RASO į ERPNext. Jei nustatytas 0, automatinis gavimas bus išjungtas."
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:71
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:72
 msgid "Customers"
 msgstr "Klientai"
 
@@ -385,23 +445,23 @@ msgid "DataType not specified and could not be inferred from XML."
 msgstr "Nenurodytas DataType ir jo negalima nustatyti iš XML."
 
 #. Label of the encryption (Select) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:238
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:246
 msgid "Database Encryption"
 msgstr "Duomenų bazės šifravimas"
 
 #. Label of the database_name (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:215
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:223
 msgid "Database Name"
 msgstr "Duomenų bazės pavadinimas"
 
 #. Label of the database_password (Password) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:232
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:240
 msgid "Database Password"
 msgstr "Duomenų bazės slaptažodis"
 
 #. Label of the database_username (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:226
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:234
 msgid "Database Username"
 msgstr "Duomenų bazės vartotojo vardas"
 
@@ -423,34 +483,38 @@ msgstr "Dienų su neatitikimais"
 
 #. Label of the debit_to_account_returns (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:82
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:83
 msgid "Debit To Account (Returns)"
 msgstr "Debeto kor. sąskaita (grąžinimams)"
 
 #. Label of the default_customer (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:101
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:102
 msgid "Default Customer"
 msgstr "Numatytasis Klientas"
 
 #. Label of the debit_to_account (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:74
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:75
 msgid "Default Debit To Account"
 msgstr "Numatyta debeto kor. sąskaita"
 
 #. Label of the default_item (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:108
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:109
 msgid "Default Item (When Not Found)"
 msgstr "Numatytasis prekės kodas (kai nerastas)"
 
 #. Label of the default_naming_series (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:115
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:116
 msgid "Default Naming Series"
 msgstr "Numatytasis pavadinimų serijos kodas"
 
-#: raso_sync/data_imports/sales.py:323
+#: raso_sync/data_imports/sales.py:322
 msgid "Default currency is not set for company {0}."
 msgstr "Įmonei {0} nenustatyta numatytoji valiuta."
+
+#: raso_sync/public/js/employee.js:88
+msgid "Default groups: <code>A1</code> (Administrators) and <code>D1</code> (Employees). The group decides the POS rights."
+msgstr "Numatytos grupės: <code>A1</code> (Administratoriai) ir <code>D1</code> (Darbuotojai). Grupė nusprendžia POS teises."
 
 #. Label of Number Card 'Department 1 Share 30 Days'
 #: raso_sync/fixtures/number_card.json:152
@@ -484,6 +548,10 @@ msgstr "Depozitinių vienetų skaičius sandėlio matavimo vienete"
 msgid "Difference"
 msgstr "Skirtumas"
 
+#: raso_sync/public/js/employee.js:124
+msgid "Digits only, as typed on the POS numpad. Shown in plain text so it can be handed over; it is not stored anywhere."
+msgstr "Tik skaitmenys, kadangi įvedama POS skaitmenų klaviatūroje. Rodoma paprastu tekstu, kad ją būtų galima perduoti; ji niekur nesaugoma."
+
 #. Label of the discount_amount_items (Currency) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:338
 msgid "Discount Amount on Items"
@@ -493,6 +561,17 @@ msgstr "Nuolaidų suma prekėms"
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:333
 msgid "Discount Amount on Receipt"
 msgstr "Nuolaidų suma kvitui"
+
+#. Label of the discount_percentage (Percent) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:73
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:86
+msgid "Discount Percentage"
+msgstr "Nuolaidos procentai"
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:101
+msgid "Discount Percentage must be greater than 0 and at most 100 for a group discount."
+msgstr "Nuolaidos procentai turi būti didesni nei 0 ir ne daugiau kaip 100 grupės nuolaidai."
 
 #. Label of the discounts_section (Section Break) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:328
@@ -512,26 +591,53 @@ msgstr "Dokumento pavadinimas"
 msgid "Drawer Opening Times"
 msgstr "Stalčiaus atidarymo kartai"
 
+#: raso_sync/public/js/employee.js:101
+msgid "Employee Details"
+msgstr "Darbuotojo informacija"
+
 #. Label of the employee_mappings (Table) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:335
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:343
 msgid "Employee Mappings"
 msgstr "Darbuotojų siejimai"
 
+#: raso_sync/public/js/employee.js:106
+msgid "Employee Name"
+msgstr "Darbuotojo vardas"
+
 #. Label of the employee_mapping_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:330
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:338
 msgid "Employee to Sales Person Mapping"
 msgstr "Darbuotojų ir pardavėjų siejimas"
 
+#: raso_sync/employee_mapping.py:104
+msgid "Employee {0} / Sales Person {1} is already passed to RASO as code {2}."
+msgstr "Darbuotojas {0} / Pardavėjas {1} jau perduotas į RASO kaip kodas {2}."
+
+#: raso_sync/employee_mapping.py:45
+msgid "Employee {0} is already linked to Sales Person {1}."
+msgstr "Darbuotojas {0} jau susietas su pardavėju {1}."
+
+#: raso_sync/api/pos_users.py:87
+msgid "Employee {0} is {1}; only active employees can be passed to RASO."
+msgstr "Darbuotojas {0} yra {1}; tik aktyvūs darbuotojai gali būti perduoti į RASO."
+
+#. Label of the enabled (Check) field in DocType 'RASO Group Discount'
+#. Label of the enabled (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:56
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:30
+msgid "Enabled"
+msgstr "Įjungta"
+
 #. Description of the 'Database Encryption' (Select) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:241
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:249
 msgid "Encryption mode for database connection (off: disabled, request: use if available, require: encrypted only)"
 msgstr "Šifravimo režimas duomenų bazės prisijungimui (off: išjungta, request: naudoti jei galima, require: tik šifruota)"
 
 #. Description of the 'Working Hours To' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:301
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:309
 msgid "End time to stop fetching sales documents when business hours end"
 msgstr "Pabaigos laikas pardavimų dokumentų gavimo sustabdymui, kai baigiasi darbo valandos"
 
@@ -549,7 +655,7 @@ msgstr "Klaidų skaičius"
 msgid "Event"
 msgstr "Įvykis"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:93
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:94
 msgid "Execute Send"
 msgstr "Vykdyti siuntimą"
 
@@ -559,7 +665,7 @@ msgstr "Nepavyko prisijungti prie RASO duomenų bazės: {0}"
 
 #. Label of the fetch_sales_interval_minutes (Int) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:259
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:267
 msgid "Fetch Sales Interval (Minutes)"
 msgstr "Pardavimų gavimo intervalas (minutės)"
 
@@ -574,6 +680,12 @@ msgstr "Užklausa gavimui nepavyko įtraukti į eilę: "
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:388
 msgid "Fetch queued successfully"
 msgstr "Užklausa gavimui sėkmingai įtraukta į eilę"
+
+#. Description of the 'From Date' (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:129
+msgid "First day of a continuous window."
+msgstr "Pirmoji nuolatinio lango diena."
 
 #. Label of the fiscal_vat_code (Select) field in DocType 'RASO Item Tax
 #. Mapping'
@@ -597,18 +709,36 @@ msgstr "Fiskalinių kvitų skaičius"
 msgid "Frappe Payment Method"
 msgstr "Frappe mokėjimo metodas"
 
+#. Label of the fri (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:93
+msgid "Fri"
+msgstr "Pen"
+
+#. Label of the date_from (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:132
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:5
 msgid "From Date"
 msgstr "Nuo datos"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:78
+#. Label of the time_from (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:118
+msgid "From Time"
+msgstr "Laikas nuo"
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:79
 msgid "Full Sync (takes a long time - sends all data)"
 msgstr "Pilnas sinchronizavimas (užtrunka ilgai - siunčia visus duomenis)"
 
 #. Label of the full_sync_time (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:252
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:260
 msgid "Full Sync Time"
 msgstr "Pilno sinchronizavimo laikas"
+
+#: raso_sync/public/js/employee.js:131
+msgid "Generate"
+msgstr "Generuoti"
 
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:35
 msgid "Get Data"
@@ -626,10 +756,31 @@ msgstr "Prekių kainos"
 msgid "Goods (Items)"
 msgstr "Prekės"
 
+#. Option for the 'Rule Type' (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
+msgid "Group Discount"
+msgstr "Grupės nuolaida"
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:71
+msgid "Group Discounts"
+msgstr "Grupių nuolaidos"
+
+#: raso_sync/public/js/employee.js:85
+msgid "Group code"
+msgstr "Grupės kodas"
+
 #. Label of the has_delete (Check) field in DocType 'RASO Sync Queue Doc'
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:52
 msgid "Has Delete"
 msgstr "Turi ištrynimą"
+
+#: raso_sync/public/js/employee.js:250
+msgid "I understand RASO user {0} already exists: this overwrites its name, group and POS password"
+msgstr "Suprantu, kad RASO naudotojas {0} jau egzistuoja: tai perrašo jo vardą, grupę ir POS slaptažodį"
+
+#: raso_sync/public/js/employee.js:138
+msgid "I understand an existing RASO user with this code will be overwritten if it exists."
+msgstr "Suprantu, kad esamas RASO naudotojas su šiuo kodu bus perrašytas, jei jis egzistuoja."
 
 #. Label of the id (Data) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:111
@@ -638,20 +789,15 @@ msgstr "ID"
 
 #. Description of the 'Add Payments to Imported Records' (Check) field in
 #. DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:313
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:321
 msgid "If checked, payments imported from RASO will be linked to their corresponding Sales Invoices in ERPNext."
 msgstr "Jei pažymėta, iš RASO importuoti mokėjimai bus susieti su atitinkamomis pardavimų sąskaitomis faktūromis ERPNext."
 
 #. Description of the 'Use ShopNo and PosNo' (Check) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:135
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:136
 msgid "If checked, receipt_no field will contain ShopNo and PosNo, used in preventing duplicate receipts."
 msgstr "Jei pažymėta, receipt_no laukas turės Parduotuvės numerį ir POS numerį, naudojamus siekiant išvengti pasikartojančių kvitų."
-
-#. Text of a paragraph block in Workspace 'RASO Dashboard'
-#: raso_sync/fixtures/workspace.json:14
-msgid "Imported POS receipts, stamped with the RASO receipt number. Refunds are kept out of turnover."
-msgstr ""
 
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:58
 msgid "Imported receipts"
@@ -668,32 +814,32 @@ msgstr "Nurodo, ar šios grupės prekes galima grąžinti"
 msgid "Indicates if items in this group are visible in the POS catalog"
 msgstr "Nurodo, ar šios grupės prekės matomos POS kataloge"
 
-#: raso_sync/data_imports/sales.py:383
+#: raso_sync/data_imports/sales.py:377
 msgid "Insufficient stock for item"
 msgstr "Nepakanka atsargų prekei"
 
-#: raso_sync/data_imports/sales.py:386
+#: raso_sync/data_imports/sales.py:380
 msgid "Invoice Creation Failed"
 msgstr "Sąskaitos kūrimas nepavyko"
 
 #. Label of the invoice_price_list (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:122
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:123
 msgid "Invoice Price List"
 msgstr "Sąskaitų kainoraštis"
 
-#: raso_sync/data_imports/sales.py:397
+#: raso_sync/data_imports/sales.py:391
 msgid "Invoice created (not submitted as per settings)"
 msgstr "Sąskaita sukurta (nepateikta pagal nustatymus)"
 
-#: raso_sync/data_imports/sales.py:405
+#: raso_sync/data_imports/sales.py:399
 msgid "Invoice created and submitted"
 msgstr "Sąskaita sukurta ir pateikta"
 
-#: raso_sync/data_imports/sales.py:391
+#: raso_sync/data_imports/sales.py:385
 msgid "Invoice created but not submitted"
 msgstr "Sąskaita sukurta, bet nepateikta"
 
-#: raso_sync/data_imports/sales.py:419
+#: raso_sync/data_imports/sales.py:413
 msgid "Invoice created but submission failed"
 msgstr "Sąskaita sukurta, tačiau pateikimas nepavyko"
 
@@ -711,9 +857,26 @@ msgstr "Grąžinama"
 msgid "Is Visible in Catalog"
 msgstr "Matoma kataloge"
 
+#. Label of the item_group (Link) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:64
+msgid "Item Group"
+msgstr "Prekių grupė"
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:112
+msgid "Item Group {0} does not exist."
+msgstr "Prekių grupė {0} neegzistuoja."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:116
+msgid "Item Group {0} has no RASO ID yet. Save the group once and try again."
+msgstr "Prekių grupė {0} dar neturi RASO ID. Išsaugokite grupę vieną kartą ir bandykite dar kartą."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:131
+msgid "Item Group {0} is outside the synced Item Group subtree ({1})."
+msgstr "Prekių grupė {0} yra už sinchronizuotos prekių grupės medžio ribų ({1})."
+
 #. Label of the item_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:140
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:141
 msgid "Item Sync Settings"
 msgstr "Prekių sinchronizavimo nustatymai"
 
@@ -725,19 +888,25 @@ msgstr "Prekės mokesčių šablonas"
 
 #. Label of the item_tax_template_mappings (Table) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:145
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:146
 msgid "Item Tax Template to Fiscal Module Mapping"
 msgstr "Prekės mokesčių šablono ir fiskalinio modulio siejimas"
 
 #. Description of the 'Package Deposit Item' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:171
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:172
 msgid "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
 msgstr "Prekė naudojama pakuočių užstatams RASO sistemoje apskaityti. Kai deposit_package_count yra didesnis už nulį, bus naudojama ši prekė."
 
+#. Description of the 'Item Group' (Link) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:59
+msgid "Items in this group, and in every group below it, are affected."
+msgstr "Prekės šioje grupėje ir visose žemiau esančiose grupėse yra paveiktos."
+
 #. Label of the last_data_export (Datetime) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:191
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:199
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:17
 msgid "Last Data Export"
 msgstr "Paskutinis duomenų eksportas"
@@ -749,10 +918,38 @@ msgstr "Paskutinis įvykis"
 
 #. Label of the last_sale_import (Datetime) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:181
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:189
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:13
 msgid "Last Sale Import"
 msgstr "Paskutinis pardavimų importas"
+
+#. Description of the 'To Date' (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:136
+msgid "Last day of a continuous window. Leave the times empty for a whole-day range."
+msgstr "Paskutinė nuolatinio lango diena. Palikite laikus tuščius visos dienos intervalui."
+
+#. Description of the 'To Time' (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:121
+msgid "Leave both times empty for a whole day."
+msgstr "Palikite abu laikus tuščius visos dienos intervalui."
+
+#. Description of the 'From Time' (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:114
+msgid "Leave both times empty for a whole day. A window may not cross midnight."
+msgstr "Palikite abu laikus tuščius visos dienos intervalui. Laiko langas negali kirsti vidurnakčio."
+
+#. Description of the 'Store Code' (Data) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:80
+msgid "Leave empty to apply to every shop."
+msgstr "Palikite tuščią, kad būtų taikoma kiekvienai parduotuvei."
+
+#: raso_sync/public/js/employee.js:97
+msgid "Leave empty to create one for this employee."
+msgstr "Palikite tuščią, kad sukurtumėte tai šiam darbuotojui."
 
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:3
 msgid "Manage and monitor RASO Sync status from this overview page."
@@ -780,13 +977,32 @@ msgstr "Antkainio suma kvitui"
 
 #. Label of the sql_client_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:197
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:205
 msgid "Microsoft SQL Client Connection"
 msgstr "Microsoft SQL kliento prisijungimas"
 
+#: raso_sync/employee_mapping.py:51
+msgid "Missing Employee Name for {0}. Cannot create Sales Person."
+msgstr "Trūksta darbuotojo vardo {0}. Negalima sukurti pardavėjo."
+
+#. Label of the schedule_mode (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:46
+msgid "Mode"
+msgstr "Režimas"
+
+#. Label of the mon (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:57
+msgid "Mon"
+msgstr "Pir"
+
+#: raso_sync/public/js/employee.js:172
+msgid "Name and Surname are both required."
+msgstr "Vardas ir pavardė abu yra privalomi."
+
 #. Description of the 'Default Naming Series' (Data) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:117
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:118
 msgid "Naming series for Sales Invoices created from RASO sales (e.g., EKA-.YYYY.- for EKA-2025-0001)"
 msgstr "Pavadinimų serija pardavimų sąskaitoms, sukurtoms iš RASO pardavimų (pvz., EKA-.YYYY.- skirtas EKA-2025-0001)"
 
@@ -798,11 +1014,15 @@ msgstr "Grynasis apyvartos skirtumas"
 msgid "Never"
 msgstr "Niekada"
 
-#: raso_sync/reconciliation.py:109
+#: raso_sync/public/js/employee.js:237
+msgid "New POS password (replaces the current one)"
+msgstr "Naujas POS slaptažodis (pakeičia dabartinį)"
+
+#: raso_sync/reconciliation.py:98
 msgid "No Z reports yet, so there is nothing to compare against."
 msgstr "Dar nėra Z ataskaitų, tad nėra su kuo palyginti."
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:108
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:109
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:235
 msgid "No pending documents to be sent"
 msgstr "Nėra laukiančių dokumentų, kurie turėtų būti išsiųsti"
@@ -815,6 +1035,13 @@ msgstr "Nėra sukonfigūruoto planuotojo darbo. Išsaugokite nustatymus, kad suk
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:178
 msgid "Non-Fiscal Receipts Count"
 msgstr "Nefiskalinių kvitų skaičius"
+
+#. Label of the section_break_notes (Section Break) field in DocType 'RASO
+#. Group Discount'
+#. Label of the notes (Small Text) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:114
+msgid "Notes"
+msgstr "Pastabos"
 
 #. Description of the 'Deposit Items per Stock UOM' (Int) field in DocType
 #. 'Item'
@@ -841,7 +1068,11 @@ msgstr "POS skyriaus nr."
 msgid "POS No"
 msgstr "POS Nr."
 
-#: raso_sync/data_imports/sales.py:328
+#: raso_sync/public/js/employee.js:225
+msgid "POS Password Change for {0} (RASO user {1})"
+msgstr "POS slaptažodžio keitimas {0} (RASO naudotojas {1})"
+
+#: raso_sync/data_imports/sales.py:327
 msgid "POS Receipt"
 msgstr "POS kvitas"
 
@@ -850,33 +1081,50 @@ msgstr "POS kvitas"
 msgid "POS Section"
 msgstr "POS sekcija"
 
+#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+msgid "POS only"
+msgstr "Tik POS"
+
+#: raso_sync/public/js/employee.js:118
+msgid "POS password"
+msgstr "POS slaptažodis"
+
 #. Label of the deposit_package_item (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:169
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:170
 msgid "Package Deposit Item"
 msgstr "Pakuotės užstato prekė"
 
-#. Label of the root_item_group (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:151
-msgid "Sync Root Item Group"
-msgstr "Sinchronizavimo šakninė prekių grupė"
+#: raso_sync/public/js/employee.js:5
+msgid "Pass to RASO"
+msgstr "Perduoti į RASO"
+
+#: raso_sync/public/js/employee.js:47
+msgid "Pass {0} to RASO"
+msgstr "Perduoti {0} į RASO"
+
+#: raso_sync/public/js/employee.js:122
+msgid "Password"
+msgstr "Slaptažodis"
 
 #. Label of the payment_mappings (Table) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:324
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:332
 msgid "Payment Mappings"
 msgstr "Mokėjimų siejimai"
 
 #. Label of the payment_mapping_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:306
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:314
 msgid "Payment Method Mapping"
 msgstr "Mokėjimo metodų siejimas"
 
-#: raso_sync/data_imports/sales.py:176
+#: raso_sync/data_imports/sales.py:173
 msgid "Payment validation failed"
 msgstr "Mokėjimo patikra nepavyko"
 
-#: raso_sync/data_imports/sales.py:137 raso_sync/data_imports/sales.py:151
+#: raso_sync/data_imports/sales.py:134 raso_sync/data_imports/sales.py:148
 msgid "Payment validation failed: "
 msgstr "Mokėjimo patikra nepavyko: "
 
@@ -889,29 +1137,41 @@ msgstr "Mokėjimo patikra nepavyko: atskirų mokėjimų suma nesutampa su bendra
 msgid "Payments"
 msgstr "Mokėjimai"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:105
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:106
 msgid "Pending Documents (to be sent)"
 msgstr "Dokumentai, laukiantys siuntimo"
 
+#. Description of the 'Discount Percentage' (Percent) field in DocType 'RASO
+#. Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:70
+msgid "Percentage taken off every matching line."
+msgstr "Procentas, kuris bus nuskaičiuotas nuo kiekvienos atitinkančios eilutės."
+
+#. Option for the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:47
+msgid "Period"
+msgstr "Laikotarpis"
+
 #. Description of the 'VAT account' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:92
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:93
 msgid "Please note that when importing, by using actual amount of tax, tax breakup per item table shows misleading values."
 msgstr "Atkreipkite dėmesį, kad importuojant naudojant faktinę mokesčio sumą, mokesčių pasiskirstymo pagal prekę lentelė rodo klaidinančias reikšmes."
 
 #. Label of the port (Int) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:208
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:216
 msgid "Port"
 msgstr "Prievadas"
 
 #. Label of the price_list (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:162
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:163
 msgid "Price List"
 msgstr "Kainoraštis"
 
 #. Description of the 'Invoice Price List' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:124
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:125
 msgid "Price list to use for imported Sales Invoices. If left empty, the Selling Settings price list is used."
 msgstr "Kainoraštis, kuris bus naudojamas importuojamoms pardavimų sąskaitoms. Jei palikta tuščia, bus naudojamas Pardavimo nustatymų kainoraštis."
 
@@ -933,17 +1193,29 @@ msgstr "RASO informacinė suvestinė"
 
 #. Label of the raso_employee_code (Data) field in DocType 'RASO Employee
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:18
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:17
 msgid "RASO Employee Code"
 msgstr "RASO darbuotojo kodas"
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:41
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:35
 msgid "RASO Employee Mapping"
 msgstr "RASO darbuotojo siejimas"
 
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:127
+msgid "RASO Group Discount"
+msgstr "RASO grupės nuolaida"
+
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:147
+msgid "RASO Group Discount Schedule"
+msgstr "RASO grupės nuolaidų tvarkaraštis"
+
 #. Label of the raso_id (Read Only) field in DocType 'Item Group'
+#. Label of the raso_id (Data) field in DocType 'RASO Group Discount Schedule'
 #: raso_sync/fixtures/custom_field.json:446
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:36
 msgid "RASO ID"
 msgstr "RASO ID"
 
@@ -998,7 +1270,7 @@ msgid "RASO Sync Queue Doc"
 msgstr "RASO sinchronizacijos eilės dokumentas"
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:344
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:352
 msgid "RASO Sync Settings"
 msgstr "RASO sinchronizacijos nustatymai"
 
@@ -1018,17 +1290,46 @@ msgstr "RASO apyvarta šiandien"
 msgid "RASO Z Turnover Daily"
 msgstr "RASO Z apyvarta kasdien"
 
-#: raso_sync/data_imports/sales.py:413
+#: raso_sync/employee_mapping.py:97
+msgid "RASO code {0} is already mapped to Sales Person {1}. Pick a different code."
+msgstr "RASO kodas {0} jau yra susietas su pardavėju {1}. Pasirinkite kitą kodą."
+
+#: raso_sync/public/js/employee.js:72
+msgid "RASO code {0} is already mapped to {1}. Sending it would overwrite that POS user."
+msgstr "RASO kodas {0} jau yra susietas su {1}. Jį siunčiant bus perrašytas tas POS vartotojas."
+
+#: raso_sync/data_imports/sales.py:407
 msgid "RASO sale receipt {} Invoice Submission Failed"
 msgstr "RASO pardavimo kvitas {}: sąskaitos pateikimas nepavyko"
+
+#: raso_sync/public/js/employee.js:54
+msgid "RASO user code"
+msgstr "RASO vartotojo kodas"
+
+#: raso_sync/api/pos_users.py:94 raso_sync/public/js/employee.js:152
+msgid "RASO user code must be a positive integer."
+msgstr "RASO vartotojo kodas turi būti teigiamas sveikasis skaičius."
+
+#: raso_sync/public/js/employee.js:260
+msgid "RASO user {0} already exists. Sending again replaces its name, group and password"
+msgstr "RASO vartotojas {0} jau egzistuoja. Siuntimas dar kartą pakeičia jo vardą, grupę ir slaptažodį"
+
+#: raso_sync/public/js/employee.js:199
+msgid "RASO user {0} sent. It appears in the POS after the next RASO import run."
+msgstr "RASO vartotojas {0} išsiųstas. Jis pasirodys POS po kito RASO importo vykdymo."
+
+#: raso_sync/public/js/employee.js:196
+msgid "RASO user {0} updated — its POS password was changed."
+msgstr "RASO vartotojas {0} atnaujintas — jo POS slaptažodis buvo pakeistas."
 
 #: raso_sync/utils/system_notifications.py:30
 msgid "Raso Retail server appears to be offline or unreachable."
 msgstr "RASO Retail serveris atrodo, kad neveikia arba yra nepasiekiamas."
 
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:363
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:371
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:646
 msgid "Raso Sync User"
 msgstr "RASO sinchronizacijos vartotojas"
@@ -1076,6 +1377,11 @@ msgstr "Suderinimo ataskaita"
 #: raso_sync/fixtures/number_card.json:32
 msgid "Refunds Today"
 msgstr "Grąžinimai šiandien"
+
+#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
+msgid "Register Type"
+msgstr "Kasos tipas"
 
 #. Label of the return_amount (Currency) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:381
@@ -1153,20 +1459,104 @@ msgid "Returns & Cancellations"
 msgstr "Grąžinimai ir atšaukimai"
 
 #. Label of the rounding_codes (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:318
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:326
 msgid "Rounding Codes"
 msgstr "Suapvalinimo kodai"
 
+#. Description of the 'RASO ID' (Data) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:33
+msgid "Row ID generated once and never changed."
+msgstr "Eilutės ID sugeneruojamas vieną kartą ir niekada nekeičiamas."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:180
+msgid "Row {0}: From Date must be on or before To Date."
+msgstr "Eilutė {0}: Nuo datos turi būti lygi arba ankstesnė nei Iki data."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:160
+msgid "Row {0}: From Time must be earlier than To Time. A window that crosses midnight has to be split into two rows (for example 20:00-23:59:59 and 00:00-09:59:59)."
+msgstr "Eilutė {0}: Nuo laiko turi būti ankstesnis nei Iki laiko. Laiko langas, kertantis vidurnaktį, turi būti padalintas į dvi eilutes (pvz., 20:00-23:59:59 ir 00:00-09:59:59)."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:57
+msgid "Row {0}: RASO ID {1} is not valid for a current rule."
+msgstr "Eilutė {0}: RASO ID {1} nėra galiojantis dabartinei taisyklei."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:62
+msgid "Row {0}: RASO ID {1} is used twice."
+msgstr "Eilutė {0}: RASO ID {1} naudojamas du kartus."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:178
+msgid "Row {0}: a Period schedule needs both dates."
+msgstr "Eilutė {0}: Laikotarpio tvarkaraščiui reikia abiejų datų."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:169
+msgid "Row {0}: clear the dates for a weekly schedule, or switch the Mode to Period."
+msgstr "Eilutė {0}: išvalykite datas savaitiniam tvarkaraščiui arba perjunkite režimą į Laikotarpis."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:184
+msgid "Row {0}: select at least one weekday."
+msgstr "Eilutė {0}: pasirinkite bent vieną savaitės dieną."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:156
+msgid "Row {0}: set both From Time and To Time, or leave both empty."
+msgstr "Eilutė {0}: nustatykite abu Nuo laiką ir Iki laiką, arba palikite abu tuščius."
+
+#. Label of the rule_name (Data) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:30
+msgid "Rule Name"
+msgstr "Taisyklės pavadinimas"
+
+#. Label of the rule_type (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:41
+msgid "Rule Type"
+msgstr "Taisyklės tipas"
+
+#. Option for the 'Rule Type' (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
+msgid "Sale Prohibition"
+msgstr "Pardavimo draudimas"
+
+#. Description of the 'Rule Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:36
+msgid "Sale Prohibition blocks the whole item group at the till (for example alcohol outside allowed hours)."
+msgstr "Pardavimo draudimas blokuoja visą prekių grupę kasoje (pvz., alkoholis neleistinu laiku)."
+
 #. Label of the sales_person (Link) field in DocType 'RASO Employee Mapping'
 #. Label of the sales_person (Link) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:31
+#: raso_sync/public/js/employee.js:96
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:25
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:143
 msgid "Sales Person"
 msgstr "Pardavėjas"
 
+#: raso_sync/employee_mapping.py:77
+msgid "Sales Person {0} is a group, please select a different Sales Person."
+msgstr "Pardavėjas {0} yra grupė, pasirinkite kitą pardavėją."
+
+#: raso_sync/employee_mapping.py:81
+msgid "Sales Person {0} is already linked to Employee {1}."
+msgstr "Pardavėjas {0} jau yra susijęs su Darbuotoju {1}."
+
+#. Label of the sat (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:102
+msgid "Sat"
+msgstr "Šeš"
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:196
+msgid "Schedule rows that were already sent cannot be removed ({0}). Untick Enabled on the row instead."
+msgstr "Jau išsiųstos tvarkaraščio eilutės negali būti pašalintos ({0}). Vietoj to, atžymėkite Įjungta šioje eilutėje."
+
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:54
 msgid "Scheduled Jobs"
 msgstr "Suplanuotos užduotys"
+
+#. Label of the section_break_schedules (Section Break) field in DocType 'RASO
+#. Group Discount'
+#. Label of the schedules (Table) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:102
+msgid "Schedules"
+msgstr "Tvarkaraščiai"
 
 #. Description of the 'POS Section' (Section Break) field in DocType 'Item
 #. Group'
@@ -1174,20 +1564,20 @@ msgstr "Suplanuotos užduotys"
 msgid "Section for POS related fields"
 msgstr "POS susijusių laukų sekcija"
 
-#. Description of the 'Sync Root Item Group' (Link) field in DocType 'RASO Sync
-#. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:153
-msgid "All item groups below this group are synced to RASO. The group itself is not exported."
-msgstr "Visos prekių grupės žemiau šios grupės sinchronizuojamos su RASO. Pati grupė neeksportuojama."
-
 #. Description of the 'Price List' (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:164
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:165
 msgid "Select the price list to use for syncing item prices to RASO. Only prices from this list will be exported."
 msgstr "Pasirinkite kainoraštį, kurį naudosite sinchronizuodami prekių kainas su RASO. Bus eksportuojamos tik kainos iš šio sąrašo."
 
+#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+msgid "Self-checkout only"
+msgstr "Tik savitarnos kasa"
+
 #. Label of the send_check_interval_minutes (Int) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:277
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:285
 msgid "Send Check Interval (Minutes)"
 msgstr "Siuntimų tikrinimo intervalas (minutės)"
 
@@ -1195,7 +1585,7 @@ msgstr "Siuntimų tikrinimo intervalas (minutės)"
 msgid "Send Data"
 msgstr "Siųsti duomenis"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:84
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:85
 msgid "Send all changes of today"
 msgstr "Siųsti visus šiandienos pakeitimus"
 
@@ -1207,8 +1597,16 @@ msgstr "Siuntimo užklausos įtraukimas į eilę nepavyko: "
 msgid "Send queued successfully"
 msgstr "Siuntimo užklausa sėkmingai įtraukta į eilę"
 
+#: raso_sync/public/js/employee.js:143
+msgid "Send to RASO"
+msgstr "Siųsti į RASO"
+
+#: raso_sync/public/js/employee.js:189
+msgid "Sending to RASO..."
+msgstr "Siunčiama į RASO..."
+
 #. Label of the ip (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:202
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:210
 msgid "Server IP Address"
 msgstr "Serverio IP adresas"
 
@@ -1217,10 +1615,17 @@ msgstr "Serverio IP adresas"
 msgid "Settings"
 msgstr "Nustatymai"
 
+#. Label of the shop_no (Data) field in DocType 'RASO Sync Settings'
 #. Label of the shop_no (Data) field in DocType 'Z Report'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:177
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:120
 msgid "Shop No"
 msgstr "Parduotuvės Nr."
+
+#. Description of the 'Shop No' (Data) field in DocType 'RASO Sync Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:179
+msgid "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
+msgstr "Parduotuvės numeris, siunčiamas į RASO su sinchronizuotomis prekių kainomis (GoodsPrices). Jei palikta tuščia, naudojamas 1."
 
 #. Label of the source_doctype (Link) field in DocType 'RASO Sync Queue Doc'
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:20
@@ -1234,7 +1639,7 @@ msgstr "Pradinis pavadinimas"
 
 #. Description of the 'Working Hours From' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:291
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:299
 msgid "Start time to fetch sales documents when business hours begin"
 msgstr "Pradžios laikas pardavimų dokumentų gavimui, kai prasideda darbo valandos"
 
@@ -1243,13 +1648,36 @@ msgstr "Pradžios laikas pardavimų dokumentų gavimui, kai prasideda darbo vala
 msgid "Status"
 msgstr "Būsena"
 
-#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:73
+#. Label of the store_code (Data) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:83
+msgid "Store Code"
+msgstr "Parduotuvės kodas"
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:139
+msgid "Store Code must be at most {0} characters."
+msgstr "Parduotuvės kodas turi būti ne ilgesnis nei {0} simbolių."
+
+#. Label of the sun (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:111
+msgid "Sun"
+msgstr "Sek"
+
+#: raso_sync/public/js/employee.js:114
+msgid "Surname"
+msgstr "Pavardė"
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:74
 msgid "Sync Mode:"
 msgstr "Sinchronizavimo režimas:"
 
+#. Label of the root_item_group (Link) field in DocType 'RASO Sync Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:152
+msgid "Sync Root Item Group"
+msgstr "Sinchronizavimo šakninė prekių grupė"
+
 #. Label of the sync_status_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:176
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:184
 msgid "Sync Status"
 msgstr "Sinchronizacijos būsena"
 
@@ -1259,7 +1687,7 @@ msgstr "Sinchronizacija yra eilėje. Palaukite, kol ji prasidės."
 
 #. Label of the sql_client_settings_section (Section Break) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:246
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:254
 msgid "Synchronization Settings"
 msgstr "Sinchronizacijos nustatymai"
 
@@ -1269,8 +1697,9 @@ msgstr "Sinchronizacija vykdoma"
 
 # Common terms
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:139
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:70
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:353
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:361
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:636
 msgid "System Manager"
 msgstr "Sistemos administratorius"
@@ -1293,26 +1722,62 @@ msgstr "Testuoti prisijungimą"
 msgid "Testing connection to RASO..."
 msgstr "Testuojamas prisijungimas prie RASO..."
 
+#: raso_sync/public/js/employee.js:42
+msgid "The password is sent once, and never saved on ERPNext."
+msgstr "Slaptažodis siunčiamas vieną kartą ir niekada nesaugomas ERPNext."
+
+#: raso_sync/api/pos_users.py:126
+msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
+msgstr "Vartotojas buvo išsiųstas į RASO, tačiau darbuotojo susiejimas negalėjo būti išsaugotas. Pridėkite RASO kodą {0} į RASO sinchronizacijos nustatymus rankiniu būdu."
+
 #. Description of the 'Synchronization Settings' (Section Break) field in
 #. DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:247
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:255
 msgid "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
 msgstr "Šie nustatymai apibrėžia sinchronizavimo intervalus ir elgseną <b>tik ERPNext pusėje</b>. RASO RETAIL (RR) turi savo nepriklausomus planuotojus.<br>Kitais žodžiais tariant, ERPNext siunčia duomenis į antrinę RR duomenų bazę, o RR atnaujina savo pagrindinę duomenų bazę kas 10 (numatytasis nustatymas) minučių. <br>RR eksportuoja naujus duomenis į antrinę duomenų bazę kas 20 (numatytasis nustatymas) minučių, tai reiškia, kad jei RR buvo atliktas pardavimas, gali praeiti iki 20 minučių, kol jis bus eksportuotas, o tada dar papildomas čia apibrėžtas intervalas, kol jis pasirodys ERPNext."
 
+#: raso_sync/public/js/employee.js:242
+msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next RASO import run."
+msgstr "Tai tampa RASO vartotojo {0} slaptažodžiu. Slaptažodis, naudojamas POS, nustos veikti po kito RASO importo vykdymo."
+
+#: raso_sync/api/pos_users.py:33 raso_sync/public/js/employee.js:164
+msgid "This password is too long for RASO."
+msgstr "Slaptažodis yra per ilgas RASO."
+
+#: raso_sync/public/js/employee.js:35
+msgid "This sends user data to the RASO POS server and creates a POS login. If a RASO user already exists with the same code, its name, password and group are overwritten."
+msgstr "Tai siunčia vartotojo duomenis į RASO POS serverį ir sukuria POS prisijungimą. Jei RASO vartotojas jau egzistuoja su tuo pačiu kodu, jo vardas, slaptažodis ir grupė bus perrašyti."
+
+#. Label of the thu (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:84
+msgid "Thu"
+msgstr "Ket"
+
+#: raso_sync/public/js/employee.js:146
+msgid "Tick the acknowledgement before sending."
+msgstr "Prieš siųsdami pažymėkite patvirtinimą."
+
 #. Description of the 'Full Sync Time' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:254
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:262
 msgid "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off."
 msgstr "Nakties laikas, kada pilnas sinchronizavimas vykdomas su RASO, jei nustatytas 00:00, tada pilnas sinchronizavimas yra išjungtas."
 
+#. Label of the date_to (Date) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:139
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:10
 msgid "To Date"
 msgstr "Iki datos"
 
-#. Text of a header block in Workspace 'RASO Dashboard'
-#: raso_sync/fixtures/workspace.json:14
-msgid "Today"
-msgstr ""
+#. Label of the time_to (Time) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:125
+msgid "To Time"
+msgstr "Iki laiko"
+
+#. Label of the tue (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:66
+msgid "Tue"
+msgstr "Ant"
 
 #. Label of Number Card 'RASO Turnover Today'
 #: raso_sync/fixtures/number_card.json:5
@@ -1343,9 +1808,18 @@ msgstr "Nežinoma klaida"
 msgid "Unsupported DataType"
 msgstr "Nepalaikomas DataType"
 
+#. Description of the 'Enabled' (Check) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:51
+msgid "Unticking this switches the rule off in the POS."
+msgstr "Atžymėjus šį lauką, taisyklė POS bus išjungta."
+
+#: raso_sync/public/js/employee.js:266
+msgid "Update RASO user and change password"
+msgstr "Atnaujinti RASO vartotoją ir pakeisti slaptažodį"
+
 #. Label of the use_shop_no_and_pos_no (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:133
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:134
 msgid "Use ShopNo and PosNo"
 msgstr "Naudoti Parduotuvės numerį ir POS numerį"
 
@@ -1356,7 +1830,7 @@ msgstr "Naudotojo kodas"
 
 #. Description of the 'Database Name' (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:217
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:225
 msgid "Usually MS3_TOPSHOP_IMG"
 msgstr "Paprastai MS3_TOPSHOP_IMG"
 
@@ -1391,30 +1865,51 @@ msgid "VAT Amount 5"
 msgstr "PVM suma 5"
 
 #. Label of the vat_account (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:90
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:91
 msgid "VAT account"
 msgstr "PVM kor. sąskaita"
 
 #. Label of the warehouse_name (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:67
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:68
 msgid "Warehouse"
 msgstr "Sandėlis"
 
+#. Label of the wed (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:75
+msgid "Wed"
+msgstr "Tre"
+
+#. Option for the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:47
+msgid "Weekly"
+msgstr "Savaitinis"
+
+#. Description of the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:42
+msgid "Weekly = recurring weekday/time window. Period = one continuous window between two dates."
+msgstr "Savaitinis = pasikartojantis savaitės dienų/laiko langas. Periodas = vienas nuolatinis langas tarp dviejų datų."
+
 #. Label of the working_hours_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:285
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:293
 msgid "Working Hours"
 msgstr "Darbo valandos"
 
 #. Label of the working_hours_from (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:290
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:298
 msgid "Working Hours From"
 msgstr "Darbo valandos nuo"
 
 #. Label of the working_hours_to (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:300
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:308
 msgid "Working Hours To"
 msgstr "Darbo valandos iki"
+
+#: raso_sync/public/js/employee.js:258
+msgid "You are changing the POS password"
+msgstr "Jūs keičiate POS slaptažodį"
 
 #. Label of Number Card 'Z Discounts 30 Days'
 #. Label of a number_cards row in Workspace 'RASO Dashboard'
@@ -1464,11 +1959,6 @@ msgstr "Z kvitai"
 msgid "Z reports"
 msgstr "Z ataskaitos"
 
-#. Text of a header block in Workspace 'RASO Dashboard'
-#: raso_sync/fixtures/workspace.json:14
-msgid "Z reports (last 30 days)"
-msgstr ""
-
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:44
 msgid "Z turnover"
 msgstr "Z apyvarta"
@@ -1483,23 +1973,31 @@ msgstr "kitas tikrinimas"
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:239
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:247
 msgid "off"
 msgstr "išjungta"
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:239
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:247
 msgid "request"
 msgstr "jei galima"
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:239
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:247
 msgid "require"
 msgstr "tik šifruota"
 
-#: raso_sync/tasks/send.py:336
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:92
+msgid "{0} cleared - not used by a sale prohibition."
+msgstr "{0} išvalyta - nepanaudota pardavimo draudimui."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:220
+msgid "{0} other enabled rule(s) target Item Group {1}."
+msgstr "{0} kitos įjungtos taisyklės (-ių) taikomos prekių grupei {1}."
+
+#: raso_sync/tasks/send.py:348
 msgid "{0} records of {1} were sent to RASO"
 msgstr "Į RASO išsiųsti {0} {1} įrašai"
 
