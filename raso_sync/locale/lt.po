@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  raso_sync\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 10:34+0018\n"
+"POT-Creation-Date: 2026-11-25 10:48+0018\n"
 "PO-Revision-Date: 2025-11-01 00:00+0000\n"
 "Last-Translator: \n"
 "Language: lt\n"
@@ -73,11 +73,13 @@ msgid "Accounting Settings"
 msgstr "Apskaitos nustatymai"
 
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:163
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:655
 msgid "Accounts Manager"
 msgstr ""
 
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:664
 msgid "Accounts User"
 msgstr ""
@@ -204,13 +206,12 @@ msgstr "Papildomas skaitiklis 9"
 msgid "Additional Counters"
 msgstr "Papildomi skaitikliai"
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "All"
 msgstr "Visi"
 
-#. Description of the 'Register Type' (Select) field in DocType 'RASO Group
+#. Description of the 'Till Type' (Select) field in DocType 'RASO Group
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:87
 msgid "All = standard POS and self-checkout."
@@ -663,7 +664,7 @@ msgstr "Vykdyti siuntimą"
 msgid "Failed to connect to RASO database: {0}"
 msgstr "Nepavyko prisijungti prie RASO duomenų bazės: {0}"
 
-#: raso_sync/api/pos_users.py:137
+#: raso_sync/api/pos_users.py:136
 msgid "Failed to send user to RASO. Please check the RASO connection and try again."
 msgstr "Nepavyko išsiųsti naudotojo į RASO. Patikrinkite RASO ryšį ir bandykite dar kartą."
 
@@ -769,7 +770,9 @@ msgstr "Prekės"
 msgid "Group Discount"
 msgstr "Grupės nuolaida"
 
+#. Label of a Sidebar Item
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:71
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:48
 msgid "Group Discounts"
 msgstr "Grupių nuolaidos"
 
@@ -1089,8 +1092,7 @@ msgstr "POS kvitas"
 msgid "POS Section"
 msgstr "POS sekcija"
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "POS only"
 msgstr "Tik POS"
@@ -1268,7 +1270,7 @@ msgid "RASO Retail server is unavailable"
 msgstr "RASO Retail serveris nepasiekiamas"
 
 #. Title of a Sidebar
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:91
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:107
 msgid "RASO Sync"
 msgstr "RASO sinchronizacija"
 
@@ -1335,7 +1337,7 @@ msgid "Raso Retail server appears to be offline or unreachable."
 msgstr "RASO Retail serveris atrodo, kad neveikia arba yra nepasiekiamas."
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:175
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:371
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:646
@@ -1373,7 +1375,7 @@ msgid "Received unsupported DataType. XML Data:"
 msgstr "Gautas nepalaikomas DataType. XML duomenys:"
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:64
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
 msgid "Reconciliation"
 msgstr "Suderinimas"
 
@@ -1385,11 +1387,6 @@ msgstr "Suderinimo ataskaita"
 #: raso_sync/fixtures/number_card.json:32
 msgid "Refunds Today"
 msgstr "Grąžinimai šiandien"
-
-#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
-msgid "Register Type"
-msgstr "Kasos tipas"
 
 #. Label of the return_amount (Currency) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:381
@@ -1577,8 +1574,7 @@ msgstr "POS susijusių laukų sekcija"
 msgid "Select the price list to use for syncing item prices to RASO. Only prices from this list will be exported."
 msgstr "Pasirinkite kainoraštį, kurį naudosite sinchronizuodami prekių kainas su RASO. Bus eksportuojamos tik kainos iš šio sąrašo."
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "Self-checkout only"
 msgstr "Tik savitarnos kasa"
@@ -1619,7 +1615,7 @@ msgid "Server IP Address"
 msgstr "Serverio IP adresas"
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:96
 msgid "Settings"
 msgstr "Nustatymai"
 
@@ -1652,7 +1648,7 @@ msgid "Start time to fetch sales documents when business hours begin"
 msgstr "Pradžios laikas pardavimų dokumentų gavimui, kai prasideda darbo valandos"
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:48
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:64
 msgid "Status"
 msgstr "Būsena"
 
@@ -1738,7 +1734,7 @@ msgstr "RASO serveris nepasiekiamas, todėl vartotojas nebuvo išsiųstas. Nieko
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr "Slaptažodis siunčiamas vieną kartą ir niekada nesaugomas ERPNext."
 
-#: raso_sync/api/pos_users.py:145
+#: raso_sync/api/pos_users.py:143
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr "Vartotojas buvo išsiųstas į RASO, tačiau darbuotojo susiejimas negalėjo būti išsaugotas. Pridėkite RASO kodą {0} į RASO sinchronizacijos nustatymus rankiniu būdu."
 
@@ -1768,6 +1764,11 @@ msgstr "Ket"
 #: raso_sync/public/js/employee.js:146
 msgid "Tick the acknowledgement before sending."
 msgstr "Prieš siųsdami pažymėkite patvirtinimą."
+
+#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
+msgid "Till Type"
+msgstr "Kasos tipas"
 
 #. Description of the 'Full Sync Time' (Time) field in DocType 'RASO Sync
 #. Settings'

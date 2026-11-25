@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RASO Sync VERSION\n"
 "Report-Msgid-Bugs-To: raso@ekranas.info\n"
-"POT-Creation-Date: 2026-11-25 10:34+0018\n"
-"PO-Revision-Date: 2026-11-25 10:34+0018\n"
+"POT-Creation-Date: 2026-11-25 10:48+0018\n"
+"PO-Revision-Date: 2026-11-25 10:48+0018\n"
 "Last-Translator: raso@ekranas.info\n"
 "Language-Team: raso@ekranas.info\n"
 "MIME-Version: 1.0\n"
@@ -75,11 +75,13 @@ msgid "Accounting Settings"
 msgstr ""
 
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:163
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:655
 msgid "Accounts Manager"
 msgstr ""
 
 #. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:664
 msgid "Accounts User"
 msgstr ""
@@ -206,13 +208,12 @@ msgstr ""
 msgid "Additional Counters"
 msgstr ""
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "All"
 msgstr ""
 
-#. Description of the 'Register Type' (Select) field in DocType 'RASO Group
+#. Description of the 'Till Type' (Select) field in DocType 'RASO Group
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:87
 msgid "All = standard POS and self-checkout."
@@ -666,7 +667,7 @@ msgstr ""
 msgid "Failed to connect to RASO database: {0}"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:137
+#: raso_sync/api/pos_users.py:136
 msgid "Failed to send user to RASO. Please check the RASO connection and try again."
 msgstr ""
 
@@ -772,7 +773,9 @@ msgstr ""
 msgid "Group Discount"
 msgstr ""
 
+#. Label of a Sidebar Item
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:71
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:48
 msgid "Group Discounts"
 msgstr ""
 
@@ -1092,8 +1095,7 @@ msgstr ""
 msgid "POS Section"
 msgstr ""
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "POS only"
 msgstr ""
@@ -1271,7 +1273,7 @@ msgid "RASO Retail server is unavailable"
 msgstr ""
 
 #. Title of a Sidebar
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:91
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:107
 msgid "RASO Sync"
 msgstr ""
 
@@ -1338,7 +1340,7 @@ msgid "Raso Retail server appears to be offline or unreachable."
 msgstr ""
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:175
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:371
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:646
@@ -1376,7 +1378,7 @@ msgid "Received unsupported DataType. XML Data:"
 msgstr ""
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:64
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
 msgid "Reconciliation"
 msgstr ""
 
@@ -1387,11 +1389,6 @@ msgstr ""
 #. Label of Number Card 'RASO Refunds Today'
 #: raso_sync/fixtures/number_card.json:32
 msgid "Refunds Today"
-msgstr ""
-
-#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
-msgid "Register Type"
 msgstr ""
 
 #. Label of the return_amount (Currency) field in DocType 'Z Report'
@@ -1580,8 +1577,7 @@ msgstr ""
 msgid "Select the price list to use for syncing item prices to RASO. Only prices from this list will be exported."
 msgstr ""
 
-#. Option for the 'Register Type' (Select) field in DocType 'RASO Group
-#. Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
 msgid "Self-checkout only"
 msgstr ""
@@ -1622,7 +1618,7 @@ msgid "Server IP Address"
 msgstr ""
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:96
 msgid "Settings"
 msgstr ""
 
@@ -1655,7 +1651,7 @@ msgid "Start time to fetch sales documents when business hours begin"
 msgstr ""
 
 #. Label of a Sidebar Item
-#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:48
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:64
 msgid "Status"
 msgstr ""
 
@@ -1740,7 +1736,7 @@ msgstr ""
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:145
+#: raso_sync/api/pos_users.py:143
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr ""
 
@@ -1769,6 +1765,11 @@ msgstr ""
 
 #: raso_sync/public/js/employee.js:146
 msgid "Tick the acknowledgement before sending."
+msgstr ""
+
+#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
+msgid "Till Type"
 msgstr ""
 
 #. Description of the 'Full Sync Time' (Time) field in DocType 'RASO Sync
