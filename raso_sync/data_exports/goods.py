@@ -5,7 +5,7 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 from frappe.utils import flt
 
-from raso_sync.data_exports import add_date
+from raso_sync.data_exports import add_date, system_today
 
 
 class BarcodeUomInfo(NamedTuple):
@@ -57,7 +57,7 @@ def _get_barcode_uom_info(item_names, price_list):
 			AND ib.uom != i.stock_uom
 		GROUP BY ib.parent, ib.uom, ucd.conversion_factor, i.stock_uom
 	""",
-		{"item_names": tuple(item_names), "today": datetime.now().date(), "price_list": price_list or None},
+		{"item_names": tuple(item_names), "today": system_today(), "price_list": price_list or None},
 		as_dict=True,
 	)
 
@@ -179,37 +179,26 @@ def goods(full_sync, date_from, docnames=None):
 			SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
 			SubElement(goods_elem, "PackageContentQty").text = f"{uom_info.conversion_factor:.9g}"
 
-		extra_info_elem = SubElement(goods_elem, "ExtraInfo")
-		refundable_elem = SubElement(goods_elem, "Refundable")
-
-		if row.get("name"):  # item has an item_group
-			extra_info_elem.text = str(row.get("raso_id") or "1")
-			refundable_elem.text = "1" if row.get("is_refundable") else "0"
-			if row.get("pos_department_no") and row.get("pos_department_no") != 0:
-				dep_no_elem = SubElement(goods_elem, "DepNo")
-				dep_no_elem.text = str(row.get("pos_department_no", 1))
-		else:
-			extra_info_elem.text = "1"
-			refundable_elem.text = "0"
+		SubElement(goods_elem, "ExtraInfo").text = str(row.get("raso_id") or "1")
+		SubElement(goods_elem, "Refundable").text = "1" if row.get("is_refundable") else "0"
+		if row.get("pos_department_no") and row.get("pos_department_no") != 0:
+			SubElement(goods_elem, "DepNo").text = str(row.get("pos_department_no", 1))
 
 		deposit_count = row.get("deposit_package_count") or 0
 		if deposit_count > 0 and deposit_barcode:
 			# deposit_package_count is defined per stock UOM,
 			# so a package barcode holds conversion_factor times as many deposits.
 			multiplier = uom_info.conversion_factor if uom_info and uom_info.conversion_factor > 0 else 1
-			extra_qty_elem = SubElement(goods_elem, "ExtraQty")
-			extra_qty_elem.text = f"{deposit_count * multiplier:.9g}"
-			extra_code_elem = SubElement(goods_elem, "ExtraCode")
-			extra_code_elem.text = deposit_barcode
+			SubElement(goods_elem, "ExtraQty").text = f"{deposit_count * multiplier:.9g}"
+			SubElement(goods_elem, "ExtraCode").text = deposit_barcode
 
 		if row.get("description"):
-			text_elem = SubElement(goods_elem, "Text")
-			text_elem.text = row.get("description", "")
+			SubElement(goods_elem, "Text").text = row.get("description", "")
 
 		SubElement(goods_elem, "CommentRequired").text = "0"
 		SubElement(goods_elem, "IsWeighing").text = (
 			"1" if row.get("stock_uom") and "kg" in row.get("stock_uom", "").lower() else "0"
-		)
+		)  # TODO unit setting
 		SubElement(goods_elem, "Enabled").text = "0" if row.get("disabled") else "1"
 		SubElement(goods_elem, "ChangePriceManually").text = "0"
 		add_date(goods_elem, row.get("modified"), "EditDate")

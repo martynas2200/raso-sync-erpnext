@@ -10,11 +10,12 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, flt, get_time, getdate, now_datetime
 
-from raso_sync.data_exports import has_value
-from raso_sync.data_exports.group_discounts import (
+from raso_sync.data_exports import (
 	RULE_TYPE_PROHIBITION,
 	SCHEDULE_MODE_PERIOD,
 	_weekdays_for_schedule,
+	has_value,
+	schedule_window,
 )
 
 SCHEDULE_DOCTYPE = "RASO Group Discount Schedule"
@@ -39,7 +40,7 @@ class RASOGroupDiscount(Document):
 
 	def on_trash(self):
 		# Disable first; deleting is only allowed once the disable has had time to be sent.
-		if self.modified and (getdate() - getdate(self.modified)).days < 1:
+		if (self.modified and (getdate() - getdate(self.modified)).days < 1) or self.enabled == 1:
 			frappe.throw(
 				_(
 					"A RASO group discount can only be deleted a day after it was last changed."

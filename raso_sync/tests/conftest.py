@@ -146,6 +146,7 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 	utils_module.get_time = get_time  # type: ignore[attr-defined]
 	utils_module.get_datetime = get_datetime  # type: ignore[attr-defined]
 	utils_module.now_datetime = datetime.datetime.now  # type: ignore[attr-defined]
+	utils_module.get_system_timezone = lambda: "UTC"  # type: ignore[attr-defined]
 	module.utils = utils_module  # type: ignore[attr-defined]
 
 	model_module = types.ModuleType("frappe.model")

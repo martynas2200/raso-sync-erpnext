@@ -23,7 +23,6 @@ from raso_sync.tasks.send import insert_to_raso
 
 RASO_USER_DATA_TYPE = 9
 MAX_PASSWORD_BYTES = 31
-CODE_PATTERN = re.compile(r"^[1-9]\d*$")
 
 
 def validate_password(password):
@@ -92,8 +91,6 @@ def pass_employee_to_raso(
 		)
 
 	code = str(code or "").strip()
-	if not CODE_PATTERN.match(code):
-		frappe.throw(_("RASO user code must be a positive integer."))
 
 	validate_password(password)
 

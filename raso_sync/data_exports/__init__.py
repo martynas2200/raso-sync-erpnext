@@ -1,10 +1,27 @@
 """Shared helpers for building the RASO XML export documents."""
 
+from datetime import date, datetime
 from xml.etree.ElementTree import SubElement
 from zoneinfo import ZoneInfo
 
-import frappe
-from frappe.utils import flt, get_datetime, get_time, getdate
+from frappe.utils import (
+	flt,
+	get_datetime,
+	get_system_timezone,
+	get_time,
+	getdate,
+	now_datetime,
+)
+
+WEEKDAY_FIELDS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+ALL_WEEKDAYS = "1234567"
+# Dummy dates for a recurring daily window (BasedOnTime = 1)
+WEEKLY_START_DATE = "2000-01-01"
+WEEKLY_END_DATE = "2099-12-31"
+SCHEDULE_MODE_WEEKLY = "Weekly"
+SCHEDULE_MODE_PERIOD = "Period"
+RULE_TYPE_DISCOUNT = "Group Discount"
+RULE_TYPE_PROHIBITION = "Sale Prohibition"
 
 
 def has_value(value) -> bool:
@@ -27,6 +44,21 @@ def format_decimal(value) -> str:
 	return f"{flt(value):g}"
 
 
+def system_timezone() -> ZoneInfo:
+	"""The site's configured timezone (System Settings -> time_zone)."""
+	return ZoneInfo(get_system_timezone())
+
+
+def system_now() -> datetime:
+	"""Current time in the site's timezone, naive - the format Frappe stores."""
+	return now_datetime()
+
+
+def system_today() -> date:
+	"""Today's date in the site's timezone."""
+	return now_datetime().date()
+
+
 def add_date(group_elem, datetime_value, label: str = "RecDate"):
 	"""Append a timestamp element to ``group_elem``."""
 	if not datetime_value:
@@ -34,7 +66,40 @@ def add_date(group_elem, datetime_value, label: str = "RecDate"):
 
 	ts = get_datetime(datetime_value)
 	if ts.tzinfo is not None:
-		ts = ts.astimezone(ZoneInfo(frappe.utils.get_system_timezone())).replace(tzinfo=None)
+		ts = ts.astimezone(system_timezone()).replace(tzinfo=None)
 
 	rec_date_elem = SubElement(group_elem, label)
 	rec_date_elem.text = ts.isoformat(timespec="seconds")
+
+
+def _weekdays_from_flags(row) -> str:
+	"""Compact weekday string from the ``mon``..``sun`` checkboxes (``"123456"``)."""
+	return "".join(
+		str(index) for index, fieldname in enumerate(WEEKDAY_FIELDS, start=1) if row.get(fieldname)
+	)
+
+
+def _weekdays_for_schedule(row) -> str:
+	"""Weekdays to send for one schedule row."""
+	if row.get("schedule_mode") == SCHEDULE_MODE_PERIOD:
+		return ALL_WEEKDAYS
+	return _weekdays_from_flags(row)
+
+
+def schedule_window(row) -> tuple[int, str | None, str | None]:
+	"""Return ``(BasedOnTime, StartsAt, EndsAt)`` for one schedule row."""
+	mode = row.get("schedule_mode") or SCHEDULE_MODE_WEEKLY
+	start_time = format_time(row.get("time_from"))
+	end_time = format_time(row.get("time_to"))
+
+	if mode == SCHEDULE_MODE_PERIOD:
+		start_date = format_date(row.get("date_from"))
+		end_date = format_date(row.get("date_to"))
+		if not (start_date and end_date):
+			return 0, None, None
+		return 0, f"{start_date}T{start_time or '00:00:00'}", f"{end_date}T{end_time or '23:59:59'}"
+
+	if start_time and end_time:
+		return 1, f"{WEEKLY_START_DATE}T{start_time}", f"{WEEKLY_END_DATE}T{end_time}"
+
+	return 0, None, None

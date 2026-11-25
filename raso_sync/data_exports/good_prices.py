@@ -3,6 +3,8 @@ from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
+from raso_sync.data_exports import add_date, system_today
+
 
 def good_prices(full_sync, date_from, docnames=None):
 	"""
@@ -22,7 +24,7 @@ def good_prices(full_sync, date_from, docnames=None):
 
 	"""
 	settings = frappe.get_single("RASO Sync Settings")
-	today = datetime.now().date()
+	today = system_today()
 	shop_no = settings.shop_no or "1"
 
 	where_conditions = [
@@ -173,37 +175,18 @@ def good_prices(full_sync, date_from, docnames=None):
 	return root
 
 
-def _append_price_row(root, shop_no, barcode, qty, price, modified=None):
+def _append_price_row(root, shop_no, barcode, qty, price, modified):
 	price_elem = SubElement(root, "GoodsPrices")
 
-	goods_code_elem = SubElement(price_elem, "GoodsCode")
-	goods_code_elem.text = barcode
-
-	shop_no_elem = SubElement(price_elem, "ShopNo")
-	shop_no_elem.text = shop_no
+	SubElement(price_elem, "GoodsCode").text = barcode
+	SubElement(price_elem, "ShopNo").text = shop_no
 
 	#! Do NOT emit DateFrom/DateTo here.
 	# RASO routes each DataType to exactly one import procedure, so dated rows in a DataType 4 packet are silently dropped.
 	# DataType 7 prices identify a row by goods + shop + qty + DateFrom + DateTo, so changing a validity window inserts a new row and leaves the old one enabled, where overlapping windows resolve to the cheapest price.
 	# ERPNext is the authority instead: it decides which price applies today and that single undated row is what we send.
 
-	qty_elem = SubElement(price_elem, "Qty")
-	qty_elem.text = str(qty)
-
-	price_elem_inner = SubElement(price_elem, "Price")
-	price_elem_inner.text = str(price)
-
-	enabled_elem = SubElement(price_elem, "Enabled")
-	enabled_elem.text = "1"
-
-	change_price_elem = SubElement(price_elem, "ChangePriceManually")
-	change_price_elem.text = "0"
-
-	edit_date_elem = SubElement(price_elem, "EditDate")
-	if modified:
-		modified_dt = modified
-		if isinstance(modified_dt, str):
-			modified_dt = datetime.fromisoformat(modified_dt)
-		edit_date_elem.text = modified_dt.strftime("%Y-%m-%dT%H:%M:%S")
-	else:
-		edit_date_elem.text = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+	SubElement(price_elem, "Qty").text = str(qty)
+	SubElement(price_elem, "Price").text = str(price)
+	SubElement(price_elem, "Enabled").text = "1"
+	add_date(price_elem, modified, "EditDate")

@@ -5,22 +5,15 @@ from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
-from raso_sync.data_exports import add_date, format_date, format_decimal, format_time
+from raso_sync.data_exports import (
+	RULE_TYPE_PROHIBITION,
+	_weekdays_for_schedule,
+	add_date,
+	format_decimal,
+	schedule_window,
+)
 
-WEEKDAY_FIELDS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-ALL_WEEKDAYS = "1234567"
 DEFAULT_SUM_TO = "999999"
-
-# Dummy dates for a recurring daily window (BasedOnTime = 1)
-WEEKLY_START_DATE = "2000-01-01"
-WEEKLY_END_DATE = "2099-12-31"
-
-SCHEDULE_MODE_WEEKLY = "Weekly"
-SCHEDULE_MODE_PERIOD = "Period"
-
-RULE_TYPE_DISCOUNT = "Group Discount"
-RULE_TYPE_PROHIBITION = "Sale Prohibition"
-
 POS_TYPE_ALL = "All"
 POS_TYPE_POS = "POS only"
 POS_TYPE_SCO = "Self-checkout only"
@@ -140,36 +133,3 @@ def _append_row(root, row):
 	SubElement(element, "Enabled").text = "1" if enabled else "0"
 
 	add_date(element, row.get("rule_creation"))
-
-
-def _weekdays_from_flags(row) -> str:
-	"""Compact weekday string from the ``mon``..``sun`` checkboxes (``"123456"``)."""
-	return "".join(
-		str(index) for index, fieldname in enumerate(WEEKDAY_FIELDS, start=1) if row.get(fieldname)
-	)
-
-
-def _weekdays_for_schedule(row) -> str:
-	"""Weekdays to send for one schedule row."""
-	if row.get("schedule_mode") == SCHEDULE_MODE_PERIOD:
-		return ALL_WEEKDAYS
-	return _weekdays_from_flags(row)
-
-
-def schedule_window(row) -> tuple[int, str | None, str | None]:
-	"""Return ``(BasedOnTime, StartsAt, EndsAt)`` for one schedule row."""
-	mode = row.get("schedule_mode") or SCHEDULE_MODE_WEEKLY
-	start_time = format_time(row.get("time_from"))
-	end_time = format_time(row.get("time_to"))
-
-	if mode == SCHEDULE_MODE_PERIOD:
-		start_date = format_date(row.get("date_from"))
-		end_date = format_date(row.get("date_to"))
-		if not (start_date and end_date):
-			return 0, None, None
-		return 0, f"{start_date}T{start_time or '00:00:00'}", f"{end_date}T{end_time or '23:59:59'}"
-
-	if start_time and end_time:
-		return 1, f"{WEEKLY_START_DATE}T{start_time}", f"{WEEKLY_END_DATE}T{end_time}"
-
-	return 0, None, None

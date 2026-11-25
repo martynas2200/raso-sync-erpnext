@@ -55,23 +55,16 @@ def sales_internal(xml_data=None):
 				),
 			}
 
-		# Process each receipt with per-record isolation.
 		response = {"status": "success", "message": "", "results": []}
 
 		for i, sale in enumerate(root.findall("Sales")):
-			savepoint_name = f"sales_import_{i}"
 			try:
-				frappe.db.savepoint(savepoint_name)
 				type = get_sales_type(sale)
 				result = process_sales(sale, type)
 				response["results"].append(result)
-
-				if result["status"] == "error":
-					frappe.db.rollback(save_point=savepoint_name)
-				else:
-					frappe.db.commit()
+				frappe.db.commit()
 			except Exception as e:
-				frappe.db.rollback(save_point=savepoint_name)
+				frappe.db.rollback()
 				frappe.log_error(
 					"RASO Import Record Error",
 					f"Record {i}: {traceback.format_exc()}",
@@ -219,10 +212,6 @@ def submit_invoice(invoice, receipt_no, max_attempts=MAX_SUBMIT_ATTEMPTS):
 				raise
 
 			frappe.db.rollback()
-			frappe.log_error(
-				f"RASO Receipt {receipt_no} Submission Retry",
-				f"Attempt {attempt}/{max_attempts} failed with a retryable DB error: {e!s}",
-			)
 			invoice.reload()
 
 

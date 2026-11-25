@@ -90,13 +90,6 @@ def scan(from_date=None, to_date=None) -> dict:
 	frappe.has_permission(SALES_INVOICE, "read", throw=True)
 
 	start, end = _resolve_window(from_date, to_date)
-	if not start or not end:
-		return {
-			"rows": [],
-			"days_checked": 0,
-			"days_differing": 0,
-			"message": _("No Z reports yet, so there is nothing to compare against."),
-		}
 
 	z_by_day = {row.day: row for row in _z_rows(start, end)}
 	invoices_by_day = {row.day: row for row in _invoice_rows(start, end)}
@@ -117,7 +110,7 @@ def scan(from_date=None, to_date=None) -> dict:
 		turnover_diff = invoiced - z_turnover
 		receipt_diff = invoiced_receipts - z_receipts
 
-		if not abs(turnover_diff) >= TOLERANCE and not receipt_diff:
+		if abs(turnover_diff) < TOLERANCE and not receipt_diff:
 			continue
 
 		rows.append(

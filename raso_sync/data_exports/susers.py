@@ -3,9 +3,7 @@
 import base64
 from xml.etree.ElementTree import Element, SubElement
 
-import frappe
-
-from raso_sync.data_exports import add_date
+from raso_sync.data_exports import add_date, system_now
 
 
 def susers(*, code, name, surname, password, group_code="D1"):
@@ -20,7 +18,7 @@ def susers(*, code, name, surname, password, group_code="D1"):
 	SubElement(user, "Psw").text = base64.b64encode(password.encode("utf-8")).decode("ascii")
 	SubElement(user, "Enabled").text = "1"
 
-	stamp = frappe.utils.now_datetime()
+	stamp = system_now()
 	add_date(user, stamp)
 	add_date(user, stamp, "EditDate")
 
