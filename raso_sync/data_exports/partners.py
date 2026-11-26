@@ -1,22 +1,25 @@
-from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
+from raso_sync.data_exports import parse_date_from
 
-def partners(full_sync, date_from, docnames=None):
+
+def partners(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""
 	Returns XML document of Partners (Clients) - DataType 1
 
 	Parameters:
-	- FullSync: 1 for full sync, 0 for incremental
-	- date_from: Required when FullSync=0, ISO datetime string
+	- full_sync: 1 for full sync, 0 for incremental
+	- date_from: only documents modified at or after this timestamp
+	- docnames: export only these documents
 	"""
 	filters = {"disabled": 0}  # Only enabled customers
 
-	if full_sync == 0 and date_from:
-		modified_date = datetime.fromisoformat(date_from)
-		filters["modified"] = (">", modified_date)
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	if date_from:
+		# Inclusive: ``modified`` has second precision and RASO echoes back the value it was given.
+		filters["modified"] = (">=", date_from.strftime("%Y-%m-%d %H:%M:%S"))
 
 	if docnames:
 		filters["name"] = ("in", docnames)

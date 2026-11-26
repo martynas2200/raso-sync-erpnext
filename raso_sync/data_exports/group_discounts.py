@@ -1,6 +1,5 @@
 """GDiscountsSync - group discounts and sale prohibitions (data type 6)."""
 
-from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
@@ -10,6 +9,7 @@ from raso_sync.data_exports import (
 	_weekdays_for_schedule,
 	add_date,
 	format_decimal,
+	parse_date_from,
 	schedule_window,
 )
 
@@ -21,20 +21,21 @@ POS_TYPE_CODES = {POS_TYPE_ALL: None, POS_TYPE_POS: "0", POS_TYPE_SCO: "1"}
 NAME_MAX_LENGTH = 256
 
 
-def group_discounts(full_sync=1, date_from=None, docnames=None):
+def group_discounts(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""Return the ``GDiscountsSync`` XML root for DataType 6.
 
 	Parameters:
-	- full_sync: accepted for the exporter call convention; the packet is always partial
-	- date_from: ISO datetime string, filters on the parent rule's ``modified``
+	- full_sync: ignored
+	- date_from: only documents modified at or after this timestamp
 	- docnames: exact ``RASO Group Discount`` names to export
 	"""
 	where_conditions = []
 	params = {}
 
-	if full_sync == 0 and date_from:
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	if date_from:
 		where_conditions.append("r.modified >= %(modified)s")
-		params["modified"] = datetime.fromisoformat(date_from)
+		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
 
 	if docnames:
 		where_conditions.append("r.name IN %(docnames)s")

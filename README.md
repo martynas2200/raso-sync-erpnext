@@ -116,12 +116,12 @@ Syncing is using done via direct database access to RASO's SQL Server database u
 However, for advanced setups, the app provides XML API endpoints; In that case, a custom client must be implemented.
 
 ### Export Endpoint
-**URL**: `/api/method/raso_sync.api.exporter.export`
+**URL**: `/api/method/raso_sync.api.exporter.get`
 **Method**: GET/POST
 **Parameters**:
 - `DataType` (required): 1, 2, 3, 4, or 6
 - `FullSync` (optional): 1 for full sync, 0 for incremental
-- `recentModified` (required when FullSync=0): ISO datetime
+- `dateFrom` (required when FullSync=0): ISO datetime; only records whose `modified` is at or after it are exported.
 
 | DataType | Description    | Frappe DocType         |
 |----------|----------------|------------------------|

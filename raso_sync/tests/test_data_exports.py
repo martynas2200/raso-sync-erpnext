@@ -7,6 +7,8 @@ import sys
 from datetime import date, datetime, timezone
 from xml.etree.ElementTree import Element
 
+import pytest
+
 
 def exports_module(fake_frappe, monkeypatch, timezone_name="Europe/Vilnius"):
 	"""Import the helper module with a fixed system timezone."""
@@ -68,3 +70,48 @@ def test_system_today_derives_from_the_system_clock(fake_frappe, monkeypatch):
 	monkeypatch.setattr(exports, "now_datetime", lambda: datetime(2026, 1, 15, 23, 30))
 
 	assert exports.system_today() == date(2026, 1, 15)
+
+
+def test_parse_date_from_converts_offsets_to_the_system_timezone(fake_frappe, monkeypatch):
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+
+	parsed = exports.parse_date_from(datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc))
+
+	assert parsed == datetime(2026, 1, 15, 14, 0)
+	assert parsed.tzinfo is None
+
+
+def test_parse_date_from_keeps_naive_values(fake_frappe, monkeypatch):
+	"""Naive values are already in the site timezone, the same as the stored ``modified``."""
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+
+	assert exports.parse_date_from("2026-01-15 12:00:00") == datetime(2026, 1, 15, 12, 0)
+
+
+def test_parse_date_from_accepts_a_date_only_value(fake_frappe, monkeypatch):
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+
+	assert exports.parse_date_from("2000-01-01") == datetime(2000, 1, 1)
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_parse_date_from_returns_none_when_absent(fake_frappe, monkeypatch, value):
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+
+	assert exports.parse_date_from(value) is None
+
+
+def test_parse_date_from_rejects_unparseable_values(fake_frappe, monkeypatch):
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+
+	with pytest.raises(ValueError):
+		exports.parse_date_from("not-a-date")
+
+
+def test_parse_date_from_rejects_values_frappe_silently_drops(fake_frappe, monkeypatch):
+	"""frappe.utils.get_datetime() returns None instead of raising - that must not become an empty filter."""
+	exports = exports_module(fake_frappe, monkeypatch, "Europe/Vilnius")
+	monkeypatch.setattr(exports, "get_datetime", lambda value: None)
+
+	with pytest.raises(ValueError):
+		exports.parse_date_from("2026-01-15 12:00:00")

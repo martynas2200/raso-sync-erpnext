@@ -306,7 +306,8 @@ def execute_send_task_worker(
 	Args:
 	    export_type (str | int | list[str | int] | None): Type(s) of data to export,
 	        as names or numeric codes, or None for all types
-	    date_from (str, optional): Start date filter (YYYY-MM-DD format)
+		    date_from (str, optional): Only records modified at or after this timestamp
+		        (YYYY-MM-DD or ISO datetime)
 	    queue_marks (dict[str, list[QueueMark]] | None): Queue marks captured before enqueueing
 	    full_sync_doctypes (list[str] | None): Doctypes that require full-sync fallback
 			inform_user (bool): Whether to inform the user via real-time message (default: False)
@@ -385,7 +386,7 @@ def export_and_send_type(
 
 	Args:
 	    export_type (str): Type of data to export RASO_TYPE
-	    date_from (str, optional): Start date filter
+	    date_from (str, optional): Only records modified at or after this timestamp
 
 	Returns the number of records exported
 

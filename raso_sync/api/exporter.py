@@ -28,21 +28,21 @@ def get():
 	Parameters:
 	- DataType: 1 (Partners), 2 (GoodsGroups), 3 (Goods), 4 (GoodsPrices), 6 (GDiscounts)
 	- FullSync: 1 for full sync, 0 for incremental
-	- recentModified: Required when FullSync=0, ISO datetime string
+	- dateFrom: Required when FullSync=0, ISO datetime string
 
 	Returns XML document directly
 	"""
 	# Get parameters
 	data_type = frappe.form_dict.get("DataType")
 	full_sync = int(frappe.form_dict.get("FullSync", 1))
-	date_from = frappe.form_dict.get("recentModified")
+	date_from = frappe.form_dict.get("dateFrom") or frappe.form_dict.get("recentModified")
 
 	# Validate parameters
 	if not data_type:
 		frappe.throw("DataType parameter is required")
 
 	if full_sync == 0 and not date_from:
-		frappe.throw("recentModified parameter is required when FullSync=0")
+		frappe.throw("dateFrom parameter is required when FullSync=0")
 	root = export_for_raso(data_type=data_type, full_sync=full_sync, date_from=date_from)
 	if not list(root):
 		return Response(status=204)

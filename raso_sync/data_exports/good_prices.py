@@ -1,12 +1,11 @@
-from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
-from raso_sync.data_exports import add_date, system_today
+from raso_sync.data_exports import add_date, parse_date_from, system_today
 
 
-def good_prices(full_sync, date_from, docnames=None):
+def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""
 	Returns XML document directly of GoodsPrices (Item Prices) - DataType 4
 	ERPNext is the authority for which price applies right now, so rows are always
@@ -20,7 +19,8 @@ def good_prices(full_sync, date_from, docnames=None):
 
 	Parameters:
 	- full_sync: 1 for full sync, 0 for incremental
-	- date_from: Required when FullSync=0, ISO datetime string
+	- date_from: only documents modified at or after this timestamp
+	- docnames: export only these documents
 
 	"""
 	settings = frappe.get_single("RASO Sync Settings")
@@ -34,9 +34,10 @@ def good_prices(full_sync, date_from, docnames=None):
 	]
 	params = {"today": today, "price_list": settings.price_list or None}
 
-	if full_sync == 0 and date_from:
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	if date_from:
 		where_conditions.append("ip.modified >= %(modified)s")
-		params["modified"] = datetime.fromisoformat(date_from)
+		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
 
 	if docnames:
 		where_conditions.append("ip.name IN %(docnames)s")

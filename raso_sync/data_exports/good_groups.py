@@ -1,18 +1,20 @@
-from datetime import datetime
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 
+from raso_sync.data_exports import parse_date_from
+
 NAME_MAX_LENGTH = 255
 
 
-def good_groups(full_sync=1, date_from=None, docnames=None):
+def good_groups(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""
 	Returns XML document of GoodsGroups - DataType 2 (Item Groups)
 
 	Parameters:
-	- FullSync: 1 for full sync, 0 for incremental
-	- date_from: Required when FullSync=0, ISO datetime string
+	- full_sync: 1 for full sync, 0 for incremental
+	- date_from: only documents modified at or after this timestamp
+	- docnames: export only these documents
 	"""
 	where_conditions = []
 	params = {}
@@ -37,9 +39,10 @@ def good_groups(full_sync=1, date_from=None, docnames=None):
 		level_scope = "AND anc.lft > %(root_lft)s AND anc.rgt < %(root_rgt)s"
 		root_code = str(root_group.raso_id) if root_group.raso_id else None
 
-	if full_sync == 0 and date_from:
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	if date_from:
 		where_conditions.append("ig.modified >= %(modified)s")
-		params["modified"] = datetime.fromisoformat(date_from)
+		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
 
 	if docnames:
 		where_conditions.append("ig.name IN %(docnames)s")

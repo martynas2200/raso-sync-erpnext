@@ -59,6 +59,21 @@ def system_today() -> date:
 	return now_datetime().date()
 
 
+def parse_date_from(value) -> datetime | None:
+	"""Parse a ``dateFrom`` value into a naive datetime in the site's timezone."""
+	if not has_value(value):
+		return None
+
+	parsed = get_datetime(value)
+	if not isinstance(parsed, datetime):
+		raise ValueError(f"date {value!r} is not a valid ISO 8601 datetime.")
+
+	if parsed.tzinfo is not None:
+		parsed = parsed.astimezone(system_timezone()).replace(tzinfo=None)
+
+	return parsed
+
+
 def add_date(group_elem, datetime_value, label: str = "RecDate"):
 	"""Append a timestamp element to ``group_elem``."""
 	if not datetime_value:

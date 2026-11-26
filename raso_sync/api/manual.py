@@ -1,9 +1,8 @@
-from datetime import datetime
-
 import frappe
 from frappe import _
 from frappe.utils.background_jobs import is_job_enqueued
 
+from ..data_exports import system_today
 from ..db.connection import interactive_connection
 from ..tasks.send import DOCTYPE_TO_RASO_TYPE, QUEUE_DOCTYPE
 
@@ -81,7 +80,7 @@ def manual_send(data_type, mode):
 
 		date_from = None
 		if mode == "today":
-			date_from = datetime.now().strftime("%Y-%m-%d 00:00:00")
+			date_from = f"{system_today()} 00:00:00"
 
 		frappe.enqueue(
 			"raso_sync.tasks.send.execute_send_task_worker",

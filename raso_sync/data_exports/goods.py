@@ -1,11 +1,10 @@
-from datetime import datetime
 from typing import NamedTuple
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
 from frappe.utils import flt
 
-from raso_sync.data_exports import add_date, system_today
+from raso_sync.data_exports import add_date, parse_date_from, system_today
 
 
 class BarcodeUomInfo(NamedTuple):
@@ -71,13 +70,14 @@ def _get_barcode_uom_info(item_names, price_list):
 	return info
 
 
-def goods(full_sync, date_from, docnames=None):
+def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""
 	Returns XML document of Goods (Items) - DataType 3
 
 	Parameters:
-	- FullSync: 1 for full sync, 0 for incremental
-	- recentModified: Required when FullSync=0, ISO datetime string
+	- full_sync: 1 for full sync, 0 for incremental
+	- date_from: only documents modified at or after this timestamp
+	- docnames: export only these documents
 
 	"""
 	root = Element("GoodsSync")
@@ -85,10 +85,10 @@ def goods(full_sync, date_from, docnames=None):
 
 	where_conditions = ["`tabItem`.`docstatus` != 2"]
 	params = {}
-	if full_sync == 0 and date_from:
-		modified_date = datetime.fromisoformat(date_from)
-		where_conditions.append("`tabItem`.`modified` > %(modified)s")
-		params["modified"] = modified_date.strftime("%Y-%m-%d %H:%M:%S")
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	if date_from:
+		where_conditions.append("`tabItem`.`modified` >= %(modified)s")
+		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
 
 	if docnames:
 		where_conditions.append("`tabItem`.`name` IN %(docnames)s")
