@@ -179,7 +179,7 @@ def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None =
 def _append_price_row(root, shop_no, barcode, qty, price, modified):
 	price_elem = SubElement(root, "GoodsPrices")
 
-	SubElement(price_elem, "GoodsCode").text = barcode
+	SubElement(price_elem, "GoodsCode").text = barcode.strip()
 	SubElement(price_elem, "ShopNo").text = shop_no
 
 	#! Do NOT emit DateFrom/DateTo here.

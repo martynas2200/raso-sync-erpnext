@@ -157,7 +157,7 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 			and not uom_info.has_active_price
 		)
 
-		SubElement(goods_elem, "Code").text = row.get("barcode")
+		SubElement(goods_elem, "Code").text = (row.get("barcode") or "").strip()
 		SubElement(goods_elem, "VCode").text = row.get("item_code", "")
 
 		# NOTE: requires truncation to 80 characters for RASO compatibility
