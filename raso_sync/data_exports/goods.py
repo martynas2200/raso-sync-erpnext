@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 from frappe.utils import flt
 
-from raso_sync.data_exports import add_date, parse_date_from, system_today
+from raso_sync.data_exports import add_date, format_quantity, parse_date_from, system_today
 
 
 class BarcodeUomInfo(NamedTuple):
@@ -149,12 +149,23 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 			continue
 
 		goods_elem = SubElement(root, "Goods")
+		uom_info = barcode_uom_info.get((row.get("name"), row.get("uom")))
+		is_package = (
+			uom_info
+			and uom_info.base_barcode
+			and uom_info.conversion_factor > 1
+			and not uom_info.has_active_price
+		)
 
 		SubElement(goods_elem, "Code").text = row.get("barcode")
 		SubElement(goods_elem, "VCode").text = row.get("item_code", "")
 
 		# NOTE: requires truncation to 80 characters for RASO compatibility
 		item_name_text = row.get("item_name", "") or row.get("item_code", "")
+
+		if is_package:
+			item_name_text = f"{row.get('uom', '').upper()} {format_quantity(uom_info.conversion_factor)}x {item_name_text}"
+
 		SubElement(goods_elem, "Name").text = item_name_text[:80]
 
 		# determine VAT code from tax template mapping or use default
@@ -168,16 +179,13 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 		SubElement(goods_elem, "VatCode").text = vat_code
 		SubElement(goods_elem, "Unit").text = row.get("uom") or row.get("stock_uom", "")
 
-		uom_info = barcode_uom_info.get((row.get("name"), row.get("uom")))
+		# if is_package:
+		# 	SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
+		# 	SubElement(goods_elem, "PackageContentQty").text = format_quantity(uom_info.conversion_factor)
 
-		if (
-			uom_info
-			and uom_info.base_barcode
-			and uom_info.conversion_factor > 1
-			and not uom_info.has_active_price
-		):
-			SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
-			SubElement(goods_elem, "PackageContentQty").text = f"{uom_info.conversion_factor:.9g}"
+		# ! If the customer buys a package of 4 bottles, and an additional 1 separate nos, upon scanning a single nos, instead of total 5 items, the UI says 20 nos, this is a bug on their side.
+		# Keeping these attributes disabled while config 207 = 1 (ar skanuojant tą pačią vienetinę prekę iš eilės, sumuoti tos prekės kiekį?)
+		# We derive package price anyways as POS complains that no price is set for the package
 
 		SubElement(goods_elem, "ExtraInfo").text = str(row.get("raso_id") or "1")
 		SubElement(goods_elem, "Refundable").text = "1" if row.get("is_refundable") else "0"
@@ -189,7 +197,7 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 			# deposit_package_count is defined per stock UOM,
 			# so a package barcode holds conversion_factor times as many deposits.
 			multiplier = uom_info.conversion_factor if uom_info and uom_info.conversion_factor > 0 else 1
-			SubElement(goods_elem, "ExtraQty").text = f"{deposit_count * multiplier:.9g}"
+			SubElement(goods_elem, "ExtraQty").text = format_quantity(deposit_count * multiplier)
 			SubElement(goods_elem, "ExtraCode").text = deposit_barcode
 
 		if row.get("description"):

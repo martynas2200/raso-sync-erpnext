@@ -44,6 +44,14 @@ def format_decimal(value) -> str:
 	return f"{flt(value):g}"
 
 
+def format_quantity(value) -> str:
+	"""Float quantity without trailing zeros."""
+	number = round(flt(value), 9)
+	if number == int(number):
+		return str(int(number))
+	return f"{number:.9f}".rstrip("0").rstrip(".")
+
+
 def system_timezone() -> ZoneInfo:
 	"""The site's configured timezone (System Settings -> time_zone)."""
 	return ZoneInfo(get_system_timezone())
