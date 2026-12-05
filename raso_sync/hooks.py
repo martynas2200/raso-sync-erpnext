@@ -81,7 +81,16 @@ doc_events = {
 		"after_insert": "raso_sync.tasks.send.mark_doctype_for_sync",
 		"on_update": "raso_sync.tasks.send.mark_doctype_for_sync",
 	},
+	"RASO Product Discount": {
+		"after_insert": "raso_sync.tasks.send.mark_doctype_for_sync",
+		"on_update": "raso_sync.tasks.send.mark_doctype_for_sync",
+	},
 }
 
-scheduler_events = {"daily_maintenance": ["raso_sync.tasks.maintenance.execute_maintenance_task"]}
+scheduler_events = {
+	"daily_maintenance": [
+		"raso_sync.tasks.maintenance.execute_maintenance_task",
+		"raso_sync.tasks.maintenance.cleanup_expired_discounts",
+	]
+}
 # Other tasks scheduled dynamically in RasoSyncSettings.on_update()

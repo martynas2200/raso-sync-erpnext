@@ -1,0 +1,346 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "format:RPD-{#####}",
+ "creation": "2026-12-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "campaign_name",
+  "discount_type",
+  "column_break_main",
+  "enabled",
+  "section_break_validity",
+  "date_from",
+  "date_to",
+  "column_break_validity",
+  "time_from",
+  "time_to",
+  "weekdays",
+  "section_break_conditions",
+  "quantity",
+  "new_price",
+  "discount_percent",
+  "amount_cap",
+  "receipt_text",
+  "column_break_conditions",
+  "card_required",
+  "card_type",
+  "card_group",
+  "store_code",
+  "pos_type",
+  "section_break_items",
+  "items",
+  "section_break_preview",
+  "preview_html",
+  "section_break_sync",
+  "campaign_id",
+  "acode",
+  "last_sent_on",
+  "sent_barcodes",
+  "section_break_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "description": "Printed on the receipt as the discount name.",
+   "fieldname": "campaign_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Campaign Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "discount_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Discount Type",
+   "options": "New Price\nFirst N Units\nEvery Nth Unit\nReceipt Threshold\nBundle\nProduct Set\nGift\nReceipt Text",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Unticking this switches the campaign off in the POS.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Enabled"
+  },
+  {
+   "description": "Generated once. It is the campaign ID (AID) at the till.",
+   "fieldname": "campaign_id",
+   "fieldtype": "Data",
+   "label": "Campaign ID",
+   "no_copy": 1,
+   "hidden": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_validity",
+   "fieldtype": "Section Break",
+   "label": "Validity"
+  },
+  {
+   "fieldname": "date_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "From Date",
+   "no_copy": 1,
+   "read_only_depends_on": "eval:!doc.__islocal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "date_to",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "To Date",
+   "no_copy": 1,
+   "read_only_depends_on": "eval:!doc.__islocal",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_validity",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Optional daily window. Leave both times empty for the whole day.",
+   "fieldname": "time_from",
+   "fieldtype": "Time",
+   "label": "From Time",
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "time_to",
+   "fieldtype": "Time",
+   "label": "To Time",
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "default": "1234567",
+   "description": "1 = Monday ... 7 = Sunday.",
+   "fieldname": "weekdays",
+   "fieldtype": "Data",
+   "label": "Days of Week",
+   "length": 7,
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_conditions",
+   "fieldtype": "Section Break",
+   "label": "Conditions"
+  },
+  {
+   "depends_on": "eval:!['Receipt Text','Product Set'].includes(doc.discount_type)",
+   "description": "Meaning depends on the Discount Type.",
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Product Set'].includes(doc.discount_type)",
+   "description": "Promo unit price. For a Product Set this is the total price of one complete set.",
+   "fieldname": "new_price",
+   "fieldtype": "Currency",
+   "label": "New Price"
+  },
+  {
+   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle'].includes(doc.discount_type)",
+   "description": "Percentage off the base price.",
+   "fieldname": "discount_percent",
+   "fieldtype": "Percent",
+   "label": "Discount Percent"
+  },
+  {
+   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Gift'].includes(doc.discount_type)",
+   "description": "Safety cap (9999 = no limit). For Gift this is the receipt sum step. For Receipt Threshold it is the basket sum that opens the promo.",
+   "fieldname": "amount_cap",
+   "fieldtype": "Currency",
+   "default": "9999",
+   "label": "Amount"
+  },
+  {
+   "depends_on": "eval:doc.discount_type=='Receipt Text'",
+   "description": "Text printed on the receipt. Up to 256 characters.",
+   "fieldname": "receipt_text",
+   "fieldtype": "Data",
+   "label": "Receipt Text",
+   "length": 256
+  },
+  {
+   "fieldname": "column_break_conditions",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "card_required",
+   "fieldtype": "Check",
+   "label": "Card Required",
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "depends_on": "eval:doc.card_required",
+   "fieldname": "card_type",
+   "fieldtype": "Int",
+   "label": "Card Type"
+  },
+  {
+   "depends_on": "eval:doc.card_required",
+   "fieldname": "card_group",
+   "fieldtype": "Data",
+   "label": "Card Group",
+   "length": 40
+  },
+  {
+   "description": "Leave empty to apply to every shop.",
+   "fieldname": "store_code",
+   "fieldtype": "Data",
+   "label": "Store Code",
+   "length": 20,
+   "read_only_depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "default": "All",
+   "description": "All = standard POS and self-checkout.",
+   "fieldname": "pos_type",
+   "fieldtype": "Select",
+   "label": "Till Type",
+   "options": "All\nPOS only\nSelf-checkout only"
+  },
+  {
+   "description": "Optional code copied into the till's reporting row.",
+   "fieldname": "acode",
+   "fieldtype": "Data",
+   "label": "Reporting Code",
+   "length": 80
+  },
+  {
+   "fieldname": "section_break_items",
+   "fieldtype": "Section Break",
+   "label": "Items",
+   "depends_on": "eval:doc.discount_type!='Receipt Text'"
+  },
+  {
+   "depends_on": "eval:doc.discount_type!='Receipt Text'",
+   "description": "Add one row per good. Bundle and Gift use Role; Product Set uses Units per Set; other types need only the Item.",
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "RASO Product Discount Item"
+  },
+  {
+   "fieldname": "section_break_preview",
+   "fieldtype": "Section Break",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML"
+  },
+    {
+   "collapsible": 1,
+   "fieldname": "section_break_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_break_sync",
+   "fieldtype": "Section Break",
+   "label": "Sync"
+  },
+  {
+   "fieldname": "last_sent_on",
+   "fieldtype": "Datetime",
+   "label": "Last Sent On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Every row the last send wrote: ProductCode|Quantity per line. A barcode that disappears from an Item is sent again with Enabled = 0.",
+   "fieldname": "sent_barcodes",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Sent Barcodes",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Raso Sync",
+ "name": "RASO Product Discount",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Raso Sync User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "campaign_name,store_code",
+ "show_title_field_in_link": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "campaign_name",
+ "track_changes": 1
+}

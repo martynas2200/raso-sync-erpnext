@@ -436,3 +436,20 @@ def test_format_decimal_is_invariant_and_compact(helpers):
 	assert helpers.format_decimal("7.50") == "7.5"
 	assert helpers.format_decimal(None) == "0"
 	assert helpers.format_decimal(0.125) == "0.125"
+
+
+def test_format_decimal_never_uses_exponent_notation(helpers):
+	# The KVITAS XSD only accepts a plain xs:decimal; %g would emit 1.23457e+06
+	# and keep only six significant digits (12345.67 -> 12345.7).
+	assert helpers.format_decimal(1234567.89) == "1234567.89"
+	assert helpers.format_decimal(12345.67) == "12345.67"
+	assert helpers.format_decimal(0.000001) == "0.000001"
+	assert helpers.format_decimal("12000000") == "12000000"
+	assert "e" not in helpers.format_decimal(10**12)
+
+
+def test_format_decimal_rounds_to_the_column_scale(helpers):
+	assert helpers.format_decimal(4.9950004) == "4.995"
+	assert helpers.format_decimal("1234567.1234567") == "1234567.123457"
+	assert helpers.format_decimal(float("nan")) == "0"
+	assert helpers.format_decimal(float("inf")) == "0"

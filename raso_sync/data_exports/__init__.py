@@ -1,11 +1,11 @@
 """Shared helpers for building the RASO XML export documents."""
 
 from datetime import date, datetime
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from xml.etree.ElementTree import SubElement
 from zoneinfo import ZoneInfo
 
 from frappe.utils import (
-	flt,
 	get_datetime,
 	get_system_timezone,
 	get_time,
@@ -39,17 +39,36 @@ def format_time(value) -> str | None:
 	return get_time(value).strftime("%H:%M:%S") if has_value(value) else None
 
 
+DECIMAL_PLACES = 6
+_DECIMAL_QUANTUM = Decimal(1).scaleb(-DECIMAL_PLACES)
+
+
+def _as_decimal(value) -> Decimal:
+	"""Parse a form/SQL value without going through a binary float."""
+	if value is None or value == "":
+		return Decimal(0)
+	try:
+		return Decimal(str(value).strip())
+	except (InvalidOperation, ValueError):
+		return Decimal(0)
+
+
 def format_decimal(value) -> str:
-	"""Percentage as an invariant XML decimal (``10``, ``7.5``)."""
-	return f"{flt(value):g}"
+	"""Plain decimal for an XML numeric element; ``%g`` would emit ``1e+06``."""
+	number = _as_decimal(value)
+	if not number.is_finite():
+		return "0"
 
+	try:
+		number = number.quantize(_DECIMAL_QUANTUM, rounding=ROUND_HALF_UP)
+	except InvalidOperation:
+		pass
 
-def format_quantity(value) -> str:
-	"""Float quantity without trailing zeros."""
-	number = round(flt(value), 9)
-	if number == int(number):
-		return str(int(number))
-	return f"{number:.9f}".rstrip("0").rstrip(".")
+	text = format(number, "f")
+	if "." in text:
+		text = text.rstrip("0").rstrip(".")
+
+	return text if text not in ("", "-0") else "0"
 
 
 def system_timezone() -> ZoneInfo:

@@ -3,7 +3,7 @@
 Each document is one rule; every schedule row becomes one row in the exported packet.
 """
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import frappe
 from frappe import _
@@ -17,15 +17,13 @@ from raso_sync.data_exports import (
 	has_value,
 	schedule_window,
 )
+from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
+from raso_sync.utils.raso_ids import available_raso_ids
 
+PARENT_DOCTYPE = "RASO Group Discount"
 SCHEDULE_DOCTYPE = "RASO Group Discount Schedule"
 MIN_RASO_ID = 20200101000000000
 STORE_CODE_MAX_LENGTH = 20
-
-
-def format_raso_id(value: datetime) -> str:
-	"""``yyyyMMddHHmmssfff`` - the timestamp-shaped ID the POS expects."""
-	return value.strftime("%Y%m%d%H%M%S") + f"{value.microsecond // 1000:03d}"
 
 
 class RASOGroupDiscount(Document):
@@ -63,21 +61,10 @@ class RASOGroupDiscount(Document):
 					frappe.throw(_("Row {0}: RASO ID {1} is used twice.").format(row.idx, row.raso_id))
 				seen.add(row.raso_id)
 
-		candidate = now_datetime()
-		candidate = candidate.replace(microsecond=(candidate.microsecond // 1000) * 1000)
-
+		fresh = available_raso_ids(SCHEDULE_DOCTYPE, "raso_id", taken=seen)
 		for row in self.schedules:
-			if row.raso_id:
-				continue
-
-			candidate += timedelta(milliseconds=1)
-			value = format_raso_id(candidate)
-			while value in seen or _raso_id_in_use(value):
-				candidate += timedelta(milliseconds=1)
-				value = format_raso_id(candidate)
-
-			row.raso_id = value
-			seen.add(value)
+			if not row.raso_id:
+				row.raso_id = next(fresh)
 
 	def _validate_rule_type(self):
 		if self.rule_type == RULE_TYPE_PROHIBITION:
@@ -224,9 +211,51 @@ class RASOGroupDiscount(Document):
 		)
 
 
-def _raso_id_in_use(value: str) -> bool:
-	"""True when another schedule row already owns this GDiscounts ID."""
-	return bool(frappe.db.exists(SCHEDULE_DOCTYPE, {"raso_id": value}))
+def ended_rule_names(cutoff):
+	"""Names of rules whose every schedule row is a period that ended before ``cutoff``.
+
+	A recurring (``Weekly``) row, or a period without an end date, keeps the rule alive:
+	the till would go on applying those rows forever, so they are never removed here.
+	"""
+	return [
+		row["parent"]
+		for row in frappe.db.sql(
+			"""
+			SELECT s.parent
+			FROM `tabRASO Group Discount Schedule` s
+			GROUP BY s.parent
+			HAVING SUM(CASE WHEN s.schedule_mode = %(period)s THEN 0 ELSE 1 END) = 0
+				AND SUM(CASE WHEN s.date_to IS NULL OR s.date_to >= %(cutoff)s THEN 1 ELSE 0 END) = 0
+			""",
+			{"period": SCHEDULE_MODE_PERIOD, "cutoff": getdate(cutoff).isoformat()},
+			as_dict=True,
+		)
+	]
+
+
+def cleanup_expired_group_discounts(days=None):
+	"""Remove rules that ended more than N days ago.
+
+	Only rules built from ``Period`` schedules are eligible, so nothing is removed
+	while a schedule can still fire at the till - no disable-first dance is needed.
+	"""
+	limit = cint(days if days is not None else RASOSyncSettings.get_cleanup_days())
+	if limit <= 0:
+		return 0
+
+	cutoff = getdate(now_datetime()) - timedelta(days=limit)
+	names = ended_rule_names(cutoff)
+
+	for name in names:
+		frappe.db.delete(SCHEDULE_DOCTYPE, {"parent": name})
+		frappe.db.delete(PARENT_DOCTYPE, {"name": name})
+
+	if names:
+		frappe.logger("raso_sync").info(
+			"Removed %d group discount rule(s) that ended before %s", len(names), cutoff
+		)
+
+	return len(names)
 
 
 __all__ = ["RASOGroupDiscount"]

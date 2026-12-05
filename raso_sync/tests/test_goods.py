@@ -71,15 +71,19 @@ def install_db(fake_frappe, goods_rows, package_rows, deposit_barcode=None):
 	return calls
 
 
-def test_package_barcode_gets_base_barcode_and_content_qty(fake_frappe):
+def test_package_barcode_gets_a_prefixed_name_without_package_content(fake_frappe):
+	# Config 207 makes the POS multiply a package barcode on top of the base barcode,
+	# so PackageContent* stays disabled (9ef510d); the name prefix is the package
+	# marker that is sent instead.
 	mod = import_goods_module(fake_frappe)
 	calls = install_db(fake_frappe, [goods_row()], [package_row()])
 
 	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("Unit") == "Pack"
-	assert goods.findtext("PackageContentBarcode") == "7540940854305"
-	assert goods.findtext("PackageContentQty") == "6"
+	assert goods.findtext("Name") == "PACK 6x Item 1"
+	assert goods.find("PackageContentBarcode") is None
+	assert goods.find("PackageContentQty") is None
 	assert calls["package"]["price_list"] == "Retail"
 
 
@@ -184,10 +188,14 @@ def test_deposit_qty_not_zeroed_without_conversion(fake_frappe):
 	assert goods.findtext("ExtraQty") == "2"
 
 
-def test_short_package_content_barcode_is_zero_padded(fake_frappe):
+def test_short_base_barcode_is_not_padded_into_package_content(fake_frappe):
+	# The old zfill(13) path went away with PackageContent*, so a short base barcode
+	# must not leak a padded value either.
 	mod = import_goods_module(fake_frappe)
 	install_db(fake_frappe, [goods_row()], [package_row(base_barcode="12345678")])
 
 	goods = mod.goods(1, None).find("Goods")
 
-	assert goods.findtext("PackageContentBarcode") == "0000012345678"
+	assert goods.findtext("Name") == "PACK 6x Item 1"
+	assert goods.find("PackageContentBarcode") is None
+	assert goods.find("PackageContentQty") is None

@@ -4,7 +4,7 @@ from xml.etree.ElementTree import Element, SubElement
 import frappe
 from frappe.utils import flt
 
-from raso_sync.data_exports import add_date, format_quantity, parse_date_from, system_today
+from raso_sync.data_exports import add_date, format_decimal, parse_date_from, system_today
 
 
 class BarcodeUomInfo(NamedTuple):
@@ -164,7 +164,9 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 		item_name_text = row.get("item_name", "") or row.get("item_code", "")
 
 		if is_package:
-			item_name_text = f"{row.get('uom', '').upper()} {format_quantity(uom_info.conversion_factor)}x {item_name_text}"
+			item_name_text = (
+				f"{row.get('uom', '').upper()} {format_decimal(uom_info.conversion_factor)}x {item_name_text}"
+			)
 
 		SubElement(goods_elem, "Name").text = item_name_text[:80]
 
@@ -181,7 +183,7 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 
 		# if is_package:
 		# 	SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
-		# 	SubElement(goods_elem, "PackageContentQty").text = format_quantity(uom_info.conversion_factor)
+		# 	SubElement(goods_elem, "PackageContentQty").text = format_decimal(uom_info.conversion_factor)
 
 		# ! If the customer buys a package of 4 bottles, and an additional 1 separate nos, upon scanning a single nos, instead of total 5 items, the UI says 20 nos, this is a bug on their side.
 		# Keeping these attributes disabled while config 207 = 1 (ar skanuojant tą pačią vienetinę prekę iš eilės, sumuoti tos prekės kiekį?)
@@ -197,7 +199,7 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 			# deposit_package_count is defined per stock UOM,
 			# so a package barcode holds conversion_factor times as many deposits.
 			multiplier = uom_info.conversion_factor if uom_info and uom_info.conversion_factor > 0 else 1
-			SubElement(goods_elem, "ExtraQty").text = format_quantity(deposit_count * multiplier)
+			SubElement(goods_elem, "ExtraQty").text = format_decimal(deposit_count * multiplier)
 			SubElement(goods_elem, "ExtraCode").text = deposit_barcode
 
 		if row.get("description"):

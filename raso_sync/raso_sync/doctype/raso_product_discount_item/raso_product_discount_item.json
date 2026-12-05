@@ -1,0 +1,98 @@
+{
+ "actions": [],
+ "creation": "2026-12-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "item_code",
+  "item_name",
+  "uom",
+  "role",
+  "set_group",
+  "quantity_override"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "default": "1",
+   "description": "Untick to switch this item off at the till.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "columns": 3,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "read_only_depends_on": "eval:!parent.__islocal",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Name",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "description": "Leave empty to send every barcode of the item. Pick a UOM to send only the barcodes sold in it.",
+   "fieldname": "uom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "UOM",
+   "options": "UOM",
+   "read_only_depends_on": "eval:!parent.__islocal"
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:['Bundle','Gift'].includes(parent.discount_type)",
+   "description": "Trigger Good = counts towards the campaign. Discounted Good = gets the promo price or is the gift. Trigger & Discount = both.",
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "\nTrigger Good\nDiscounted Good\nTrigger & Discount",
+   "read_only_depends_on": "eval:!parent.__islocal"
+  },
+  {
+   "columns": 1,
+   "depends_on": "eval:parent.discount_type=='Product Set'",
+   "description": "Assigned automatically: the slot this good fills in the set. Each row is one component and gets its own number.",
+   "fieldname": "set_group",
+   "fieldtype": "Int",
+   "label": "Set Slot",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "depends_on": "eval:parent.discount_type=='Product Set'",
+   "description": "Units of this good in one set.",
+   "fieldname": "quantity_override",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Units per Set",
+   "read_only_depends_on": "eval:!parent.__islocal"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Raso Sync",
+ "name": "RASO Product Discount Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

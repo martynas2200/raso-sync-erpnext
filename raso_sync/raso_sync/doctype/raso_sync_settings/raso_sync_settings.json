@@ -26,6 +26,8 @@
     "deposit_package_item",
     "price_list",
     "shop_no",
+    "discount_section",
+    "discount_cleanup_days",
     "sync_status_section",
     "last_sale_import",
     "column_break_6",
@@ -177,6 +179,18 @@
       "label": "Shop No",
       "default": "1",
       "description": "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
+    },
+    {
+      "fieldname": "discount_section",
+      "fieldtype": "Section Break",
+      "label": "Discount Sync Settings"
+    },
+    {
+      "fieldname": "discount_cleanup_days",
+      "fieldtype": "Int",
+      "label": "Remove Ended Discounts After (Days)",
+      "default": "7",
+      "description": "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
     },
     {
       "fieldname": "sync_status_section",
@@ -346,7 +360,7 @@
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2026-09-28 12:00:00.000000",
+  "modified": "2026-12-05 12:00:00.000000",
   "modified_by": "Administrator",
   "module": "Raso Sync",
   "name": "RASO Sync Settings",

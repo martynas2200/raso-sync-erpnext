@@ -141,11 +141,21 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 			return datetime.datetime.combine(value, datetime.time())
 		return datetime.datetime.fromisoformat(str(value).strip())
 
+	def strip(value, chars=None):
+		return (value or "").replace("\ufeff", "").replace("\u200b", "").strip(chars)
+
+	def unique(values):
+		seen = set()
+		return [value for value in values if not (value in seen or seen.add(value))]
+
 	utils_module.cint = cint  # type: ignore[attr-defined]
 	utils_module.getdate = getdate  # type: ignore[attr-defined]
 	utils_module.get_time = get_time  # type: ignore[attr-defined]
 	utils_module.get_datetime = get_datetime  # type: ignore[attr-defined]
+	utils_module.strip = strip  # type: ignore[attr-defined]
+	utils_module.unique = unique  # type: ignore[attr-defined]
 	utils_module.now_datetime = datetime.datetime.now  # type: ignore[attr-defined]
+	utils_module.now = datetime.datetime.now  # type: ignore[attr-defined]
 	utils_module.get_system_timezone = lambda: "UTC"  # type: ignore[attr-defined]
 	module.utils = utils_module  # type: ignore[attr-defined]
 

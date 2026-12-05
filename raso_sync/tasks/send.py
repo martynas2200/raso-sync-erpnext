@@ -35,6 +35,7 @@ RASO_TYPES = {
 	"good_groups": 2,
 	"goods": 3,
 	"good_prices": 4,
+	"product_discounts": 5,
 	"group_discounts": 6,
 }
 
@@ -48,6 +49,7 @@ DOCTYPE_TO_RASO_TYPE = {
 	"Item": RASO_TYPES["goods"],
 	"Item Price": RASO_TYPES["good_prices"],
 	"RASO Group Discount": RASO_TYPES["group_discounts"],
+	"RASO Product Discount": RASO_TYPES["product_discounts"],
 }
 
 # Reverse mapping: export code -> DocType
@@ -343,6 +345,8 @@ def execute_send_task_worker(
 						doctype,
 						(queue_marks or {}).get(doctype, []),
 					)
+					if record_count:
+						_mark_sent(doctype, target_docnames)
 				frappe.publish_realtime(
 					event="msgprint",
 					message={
@@ -376,6 +380,21 @@ def execute_send_task_worker(
 	except Exception:
 		logger.exception("Fatal error")
 		raise
+
+
+def _mark_sent(doctype: str, docnames: list[str]) -> None:
+	"""Remember which product discount rows went out."""
+	if doctype != "RASO Product Discount":
+		return
+
+	try:
+		from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
+			mark_sent,
+		)
+
+		mark_sent(docnames)
+	except Exception:
+		logger.warning("Could not record the sent product discount rows", exc_info=True)
 
 
 def export_and_send_type(
