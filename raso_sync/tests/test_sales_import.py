@@ -183,3 +183,314 @@ def test_add_item_to_invoice_uses_default_item_when_lookup_fails(fake_frappe, mo
 	assert item["conversion_factor"] == 1.0
 	assert invoice._import_errors == ["Item not found with a barcode 0000002201100, kodu P0001"]
 	assert fake_frappe.logged_errors[0][0] == "RASO Import - No item"
+
+
+# Type 1 payload: same `SalesSync` root, with the client repeated as root attributes and the
+# invoice number carried on the root instead of on the receipt.
+PARTNER_ROOT = """<?xml version="1.0" encoding="utf-8"?>
+<SalesSync ShopNo="48" PosNo="" InvoiceNo="SF-POS-000127" PartnerCode="300512345" PartnerName="UAB Nemuno maistas" PartnerVATCode="LT300512345" PartnerAddress="Vilniaus g. 12-3, Kaunas" LASTZ="Z123">
+  <Sales SaleDate="2026-01-06" SaleTime="08:34:44" InvoiceDate="2026-01-06" InvoiceTime="09:12:03" UserId="55" ShopNo="48" PosNo="2" ReceiptNo="228105">
+    <Sale>
+      <CODE>2000000000015</CODE>
+      <VCODE />
+      <NAME>PIENAS 2,5% 1L</NAME>
+      <QTY>2.000</QTY>
+      <AMOUNT>1.90</AMOUNT>
+      <VATSUM>0.33</VATSUM>
+      <QTYMANUAL>0</QTYMANUAL>
+      <AMOUNTMANUAL>0</AMOUNTMANUAL>
+      <VATSUMMANUAL>0</VATSUMMANUAL>
+      <DISCOUNT>0</DISCOUNT>
+      <LOYALTYCARDNO />
+    </Sale>
+    <Payment>
+      <CODE>0</CODE>
+      <AMOUNT>1.900</AMOUNT>
+      <PAYMETHOD>0</PAYMETHOD>
+    </Payment>
+  </Sales>
+</SalesSync>
+"""
+
+
+class CustomerDbSpy:
+	def __init__(self, business_code_customer=None, tax_id_customer=None):
+		self.business_code_customer = business_code_customer
+		self.tax_id_customer = tax_id_customer
+		self.queries = []
+
+	def get_value(self, doctype, filters, fieldname):
+		assert doctype == "Customer"
+		assert fieldname == "name"
+		self.queries.append(filters)
+		if "business_code" in filters:
+			return self.business_code_customer
+		return self.tax_id_customer
+
+	def get_single_value(self, doctype, fieldname):
+		return None
+
+
+class CustomerSpy:
+	def __init__(self, name="CUST-NEW"):
+		self.name = name
+		self.inserted = None
+		self.raises = False
+		self.on_insert = None
+
+	def insert(self, ignore_permissions=False):
+		if self.on_insert:
+			self.on_insert()
+		if self.raises:
+			raise RuntimeError("duplicate business code")
+		self.inserted = ignore_permissions
+		return self
+
+
+def stub_sales_pipeline(monkeypatch, mod):
+	"""Replace the parts of ``sales_internal`` that need a real site."""
+	captured = []
+
+	def process_sales(sale, type, partner):
+		captured.append(partner)
+		return {"receipt_no": sale.get("ReceiptNo"), "status": "success", "message": "ok"}
+
+	monkeypatch.setattr(mod, "process_sales", process_sales)
+	monkeypatch.setattr(
+		mod.RASOSyncSettings, "update_last_sale_import", staticmethod(lambda: None), raising=False
+	)
+	mod.frappe.db = SimpleNamespace(commit=lambda: None, rollback=lambda: None)
+	return captured
+
+
+def test_get_partner_reads_type_1_root_attributes(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+
+	assert mod.get_partner(ET.fromstring(PARTNER_ROOT)) == {
+		"code": "300512345",
+		"name": "UAB Nemuno maistas",
+		"vat": "LT300512345",
+		"address": "Vilniaus g. 12-3, Kaunas",
+		"invoice_no": "SF-POS-000127",
+	}
+
+
+def test_get_partner_is_none_for_anonymous_receipts(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+
+	assert mod.get_partner(load_sales_fixture()) is None
+
+
+def test_find_customer_prefers_business_code(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	db = CustomerDbSpy(business_code_customer="CUST-1", tax_id_customer="CUST-2")
+	fake_frappe.db = db
+
+	customer = mod.find_customer({"code": "300512345", "vat": "LT300512345"})
+
+	assert customer == "CUST-1"
+	assert db.queries == [{"business_code": "300512345"}]
+
+
+def test_find_customer_falls_back_to_an_exact_vat_number(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	db = CustomerDbSpy()
+	fake_frappe.db = db
+
+	assert mod.find_customer({"code": "300512345", "vat": "LT300512345"}) is None
+	assert db.queries == [
+		{"business_code": "300512345"},
+		{"tax_id": "LT300512345"},
+	]
+
+
+def test_find_customer_does_not_query_without_identifiers(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	db = CustomerDbSpy()
+	fake_frappe.db = db
+
+	assert mod.find_customer({"code": "", "vat": ""}) is None
+	assert db.queries == []
+
+
+def test_resolve_customer_creates_a_missing_customer(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	created = CustomerSpy()
+	fake_frappe.db = CustomerDbSpy()
+	fake_frappe.new_doc = lambda doctype: created
+
+	customer = mod.resolve_customer(
+		{
+			"code": "300512345",
+			"name": "UAB Nemuno maistas",
+			"vat": "LT300512345",
+			"address": "Vilniaus g. 12-3, Kaunas",
+			"invoice_no": "SF-POS-000127",
+		}
+	)
+
+	assert customer == "CUST-NEW"
+	assert created.customer_name == "UAB Nemuno maistas"
+	assert created.customer_type == "Company"
+	assert created.business_code == "300512345"
+	assert created.tax_id == "LT300512345"
+	assert created.customer_group == "All Customer Groups"
+	assert created.territory == "All Territories"
+	assert created.inserted is True
+
+
+def test_resolve_customer_reuses_the_winner_of_an_insert_race(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	created = CustomerSpy()
+	db = CustomerDbSpy()
+	created.raises = True
+	created.on_insert = lambda: setattr(db, "tax_id_customer", "CUST-WINNER")
+	fake_frappe.db = db
+	fake_frappe.new_doc = lambda doctype: created
+
+	customer = mod.resolve_customer({"code": "300512345", "vat": "LT300512345"})
+
+	assert customer == "CUST-WINNER"
+
+
+def test_resolve_customer_does_not_create_a_known_customer(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	fake_frappe.db = CustomerDbSpy(business_code_customer="CUST-1")
+
+	def unexpected(doctype):
+		raise AssertionError("no Customer should be created")
+
+	fake_frappe.new_doc = unexpected
+
+	assert mod.resolve_customer({"code": "300512345", "vat": "LT300512345"}) == "CUST-1"
+
+
+def test_get_existing_invoice_ignores_cancelled_amendments(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	calls = {}
+
+	def get_all(doctype, **kwargs):
+		calls["doctype"] = doctype
+		calls.update(kwargs)
+		return [{"name": "SF-POS-000127", "docstatus": 1, "customer": "CUST-1"}]
+
+	fake_frappe.get_all = get_all
+
+	result = mod.get_existing_invoice("48-2-228105")
+
+	assert calls["doctype"] == "Sales Invoice"
+	assert calls["filters"] == {"raso_receipt_no": "48-2-228105", "docstatus": ("<", 2)}
+	assert calls["limit_page_length"] == 1
+	assert result["customer"] == "CUST-1"
+
+
+def test_get_existing_invoice_returns_none_when_the_receipt_is_new(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	fake_frappe.get_all = lambda doctype, **kwargs: []
+
+	assert mod.get_existing_invoice("48-2-228105") is None
+
+
+@pytest.mark.parametrize(
+	("existing", "customer", "expected_plan"),
+	[
+		(None, "CUST-1", "create"),
+		(SimpleNamespace(docstatus=1, customer="CUST-1"), "CUST-1", "skip"),
+		(SimpleNamespace(docstatus=0, customer="CUST-1"), "CUST-1", "skip"),
+		(SimpleNamespace(docstatus=0, customer="DEFAULT"), "CUST-1", "replace"),
+		(SimpleNamespace(docstatus=1, customer="DEFAULT"), "CUST-1", "amend"),
+	],
+)
+def test_plan_for_existing_invoice(fake_frappe, monkeypatch, existing, customer, expected_plan):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+
+	assert mod.plan_for_existing_invoice(existing, customer) == expected_plan
+
+
+def test_set_issued_invoice_type_marks_returns_as_credit_invoices(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	fake_frappe.get_meta = lambda doctype: SimpleNamespace(has_field=lambda fieldname: True)
+	invoice = SimpleNamespace(is_return=1)
+
+	mod.set_issued_invoice_type(invoice)
+
+	assert invoice.invoice_type_lt == "Issued KS: Credit VAT invoice"
+
+
+def test_set_issued_invoice_type_marks_sales_as_standard_invoices(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	fake_frappe.get_meta = lambda doctype: SimpleNamespace(has_field=lambda fieldname: True)
+	invoice = SimpleNamespace(is_return=0)
+
+	mod.set_issued_invoice_type(invoice)
+
+	assert invoice.invoice_type_lt == "Issued SF: Standard VAT invoice"
+
+
+def test_set_issued_invoice_type_does_nothing_without_lithuania_compliance(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	fake_frappe.get_meta = lambda doctype: SimpleNamespace(has_field=lambda fieldname: False)
+	invoice = SimpleNamespace(is_return=0)
+
+	mod.set_issued_invoice_type(invoice)
+
+	assert not hasattr(invoice, "invoice_type_lt")
+
+
+def test_partner_payload_without_root_totals_skips_payment_validation(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	root = ET.fromstring(PARTNER_ROOT)
+
+	# The root carries no <Payments> totals, so the per-Sale payments cannot be reconciled.
+	assert mod.validate_sales_payments(root)["valid"] is False
+
+	stub_sales_pipeline(monkeypatch, mod)
+
+	result = mod.sales_internal(xml_data=PARTNER_ROOT)
+
+	assert result["status"] == "success"
+	assert result["results"] == [{"receipt_no": "228105", "status": "success", "message": "ok"}]
+
+
+def test_partner_is_passed_to_every_record_in_the_file(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	captured = stub_sales_pipeline(monkeypatch, mod)
+
+	mod.sales_internal(xml_data=PARTNER_ROOT)
+
+	assert captured == [
+		{
+			"code": "300512345",
+			"name": "UAB Nemuno maistas",
+			"vat": "LT300512345",
+			"address": "Vilniaus g. 12-3, Kaunas",
+			"invoice_no": "SF-POS-000127",
+		}
+	]
+
+
+def test_partner_payload_with_several_records_is_rejected(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	captured = stub_sales_pipeline(monkeypatch, mod)
+	root = ET.fromstring(PARTNER_ROOT)
+	root.append(ET.fromstring(ET.tostring(root.find("Sales"))))
+
+	result = mod.sales_internal(xml_data=ET.tostring(root, encoding="unicode"))
+
+	assert result["status"] == "error"
+	assert "exactly one Sales record" in result["message"]
+	assert captured == []
+
+
+def test_anonymous_payload_still_validates_payments(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	stub_sales_pipeline(monkeypatch, mod)
+	root = ET.fromstring(PARTNER_ROOT)
+	del root.attrib["PartnerCode"]
+	del root.attrib["PartnerName"]
+	del root.attrib["PartnerVATCode"]
+
+	result = mod.sales_internal(xml_data=ET.tostring(root, encoding="unicode"))
+
+	assert result["status"] == "error"
+	assert "Payment validation failed" in result["message"]

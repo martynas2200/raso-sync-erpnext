@@ -42,25 +42,34 @@ def sales_internal(xml_data=None):
 			"message": "Invalid root element. Expected 'SalesSync'",
 		}
 
+	sales_nodes = root.findall("Sales")
+	partner = get_partner(root)  # type 1 payloads carry the client on the root
+	if partner and len(sales_nodes) != 1:  # InvoiceNo cannot be shared by several records.
+		return {
+			"status": "error",
+			"message": "A partner invoice payload must contain exactly one Sales record.",
+		}
+
 	try:
-		validation_result = validate_sales_payments(root)
-		if not validation_result["valid"]:
-			frappe.log_error(
-				"RASO Payment Validation Error", f"Payment validation failed: {validation_result}"
-			)
-			return {
-				"status": "error",
-				"message": _(
-					"Payment validation failed: The sum of individual payments does not match the total payments in the document."
-				),
-			}
+		if partner is None or root.findall("Payments"):
+			validation_result = validate_sales_payments(root)
+			if not validation_result["valid"]:
+				frappe.log_error(
+					"RASO Payment Validation Error", f"Payment validation failed: {validation_result}"
+				)
+				return {
+					"status": "error",
+					"message": _(
+						"Payment validation failed: The sum of individual payments does not match the total payments in the document."
+					),
+				}
 
 		response = {"status": "success", "message": "", "results": []}
 
-		for i, sale in enumerate(root.findall("Sales")):
+		for i, sale in enumerate(sales_nodes):
 			try:
 				type = get_sales_type(sale)
-				result = process_sales(sale, type)
+				result = process_sales(sale, type, partner)
 				response["results"].append(result)
 				frappe.db.commit()
 			except Exception as e:
@@ -88,6 +97,77 @@ def sales_internal(xml_data=None):
 	except Exception as e:
 		frappe.log_error("RASO Import Error", traceback.format_exc())
 		return {"status": "error", "message": str(e)[:50] if str(e) else "An unknown error occurred."}
+
+
+def get_partner(root):
+	"""Read the partner attributes. Anonymous POS receipts (type 0) have no partner attributes and return ``None``.
+
+	Returns:
+	    dict|None: ``code`` (PartnerCode), ``name`` (PartnerName), ``vat`` (PartnerVATCode),
+	    ``address`` (PartnerAddress) and ``invoice_no`` (root InvoiceNo).
+	"""
+	code = (root.get("PartnerCode") or "").strip()
+	name = (root.get("PartnerName") or "").strip()
+	vat = (root.get("PartnerVATCode") or "").strip()
+	if not (code or name or vat):
+		return None
+
+	return {
+		"code": code,
+		"name": name,
+		"vat": vat,
+		"address": (root.get("PartnerAddress") or "").strip(),
+		"invoice_no": (root.get("InvoiceNo") or "").strip(),
+	}
+
+
+def find_customer(partner):
+	"""Return the existing Customer for ``partner``, matching on business code then VAT number."""
+	code = partner.get("code")
+	if code:
+		name = frappe.db.get_value("Customer", {"business_code": code}, "name")
+		if name:
+			return name
+
+	vat = partner.get("vat")
+	if vat:
+		return frappe.db.get_value("Customer", {"tax_id": vat}, "name")
+
+	return None
+
+
+def create_customer(partner):
+	"""Create the Customer for a partner that has not been seen before."""
+	customer = frappe.new_doc("Customer")
+	customer.customer_name = partner.get("name") or partner.get("code")
+	customer.customer_type = "Company"
+	customer.customer_group = (
+		frappe.db.get_single_value("Selling Settings", "customer_group") or "All Customer Groups"
+	)
+	customer.territory = frappe.db.get_single_value("Selling Settings", "territory") or "All Territories"
+	if partner.get("code"):
+		customer.business_code = partner["code"]
+	if partner.get("vat"):
+		customer.tax_id = partner["vat"]
+
+	try:
+		customer.insert(ignore_permissions=True)
+	except Exception:
+		# `business_code` is unique: a concurrent import may have created the same customer.
+		existing = find_customer(partner)
+		if existing:
+			return existing
+		raise
+
+	return customer.name
+
+
+def resolve_customer(partner):
+	"""Return the Customer for a partner, creating it on first sight."""
+	existing = find_customer(partner)
+	if existing:
+		return existing
+	return create_customer(partner)
 
 
 def get_payment_code(payment_node):
@@ -227,12 +307,48 @@ def get_receipt_number(receipt_no, shop_no, pos_no, settings=None):
 	return f"{receipt_no}"
 
 
-def check_existing_invoice(receipt):
+def get_existing_invoice(receipt):
+	"""Return the live invoice already booked for ``receipt``, otherwise None."""
+	rows = frappe.get_all(
+		"Sales Invoice",
+		filters={"raso_receipt_no": receipt, "docstatus": ("<", 2)},
+		fields=["name", "docstatus", "customer"],
+		order_by="docstatus desc, modified desc",
+		limit_page_length=1,
+	)
+	return rows[0] if rows else None
+
+
+def plan_for_existing_invoice(existing_invoice, customer):
+	"""Decide what an import has to do when the receipt is already booked.
+
+	Returns:
+	    str: ``create`` (nothing booked yet), ``skip`` (already booked for the same client),
+	    ``replace`` (a draft, discarded and rebuilt) or ``amend`` (a submitted invoice, which has
+	    to be cancelled and re-booked as an amendment).
+
+	A late type 0 payload must never move a correctly attributed invoice back to the default
+	customer, so the stored invoice always wins over the freshly resolved one.
 	"""
-	Check if a Sales Invoice with the given receipt number already exists.
-	Returns the name of the invoice if it exists, otherwise None.
-	"""
-	return frappe.db.get_value("Sales Invoice", {"raso_receipt_no": receipt}, "name")
+	if not existing_invoice:
+		return "create"
+	if existing_invoice.customer == customer:
+		return "skip"
+	if existing_invoice.docstatus == 1:
+		return "amend"
+	return "replace"
+
+
+ISSUED_STANDARD_VAT = "Issued SF: Standard VAT invoice"
+ISSUED_CREDIT_VAT = "Issued KS: Credit VAT invoice"
+
+
+def set_issued_invoice_type(invoice):
+	"""Mark a partner invoice for i.SAF, when the lithuania_compliance fields are installed."""
+	if not frappe.get_meta("Sales Invoice").has_field("invoice_type_lt"):
+		return
+
+	invoice.invoice_type_lt = ISSUED_CREDIT_VAT if invoice.is_return else ISSUED_STANDARD_VAT
 
 
 def get_invoice_price_list():
@@ -253,13 +369,14 @@ def get_invoice_price_list():
 	raise ValueError("No enabled selling price list is configured.")
 
 
-def process_sales(sales_node, type=0):
+def process_sales(sales_node, type=0, partner=None):
 	"""
 	Process a single sales receipt or return
 
 	Args:
 	    sales_node: ElementTree node for Sales element
 	    type (int): DataType - 0 for Sales, 3 for Returns
+	    partner (dict|None): client carried by a type 1 root element, None for anonymous receipts
 	"""
 	try:
 		receipt_no = sales_node.get("ReceiptNo")
@@ -282,14 +399,33 @@ def process_sales(sales_node, type=0):
 
 		receipt = get_receipt_number(receipt_no, shop_no, pos_no, settings)
 
-		# Check for existing invoice with the same raso_receipt_no
-		existing_invoice = check_existing_invoice(receipt)
-		if existing_invoice:
+		customer = settings.default_customer
+		if partner:
+			customer = resolve_customer(partner) or settings.default_customer
+
+		# Check for an invoice already booked for this receipt
+		existing_invoice = get_existing_invoice(receipt)
+		plan = plan_for_existing_invoice(existing_invoice, customer)
+		if plan == "skip":
 			return {
 				"receipt_no": receipt_no,
 				"status": "skipped",
 				"message": f"Invoice {receipt} already exists",
 			}
+
+		# The type 1 payload names the invoice; ERPNext's document name has to match it.
+		invoice_no = (partner or {}).get("invoice_no") or None
+		if invoice_no and frappe.db.exists("Sales Invoice", invoice_no):
+			own_draft = plan == "replace" and existing_invoice.name == invoice_no
+			if not own_draft:
+				return {
+					"receipt_no": receipt_no,
+					"status": "error",
+					"message": _("Invoice number {0} is already used by another Sales Invoice").format(
+						invoice_no
+					),
+				}
+
 		# Prepare Sales Invoice document
 		invoice = frappe.new_doc("Sales Invoice")
 		invoice.posting_date = posting_date
@@ -300,7 +436,7 @@ def process_sales(sales_node, type=0):
 			if (type == 3 and settings.debit_to_account_returns)
 			else settings.debit_to_account
 		)
-		invoice.customer = settings.default_customer
+		invoice.customer = customer
 		invoice.ignore_pricing_rule = 1
 		invoice.is_pos = 1
 		invoice.flags.ignore_pos_profile = 1
@@ -347,7 +483,19 @@ def process_sales(sales_node, type=0):
 			elif settings.add_payments_to_invoices and type == 0:
 				add_payment_to_invoice(settings, invoice, payment, code)
 
-		invoice.save()
+		if plan == "amend":
+			frappe.get_doc("Sales Invoice", existing_invoice.name).cancel()
+			invoice.amended_from = (
+				existing_invoice.name
+			)  # Technically not needed, but makes the amendment chain more obvious in the UI.
+		elif plan == "replace":
+			frappe.delete_doc("Sales Invoice", existing_invoice.name, ignore_permissions=True, force=True)
+
+		# Set while still a draft: a partner may report this invoice in i.SAF
+		if partner:
+			set_issued_invoice_type(invoice)
+
+		invoice.insert(set_name=invoice_no)
 		frappe.db.commit()
 
 		# Checks before submission
@@ -379,6 +527,7 @@ def process_sales(sales_node, type=0):
 				"status": "success",
 				"message": _("Invoice created (not submitted as per settings)"),
 			}
+
 		try:
 			submit_invoice(invoice, receipt_no)
 			frappe.db.commit()

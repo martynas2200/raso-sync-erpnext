@@ -30,7 +30,7 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
 ## Installation
 
 - Scheduler must be enabled in Frappe setup to run background jobs.
-- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`. Each task writes to its own file under site logs directory, e.g. `logs/raso_sync.fetch.log`.
+- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
 - Precision of Field `Rate` in `Sales Invoice Item` doctype must be increased to at least 3 decimal places to avoid rounding issues.
 - Consider enabling `Allow Negative Stock` if auto submit of Sales Invoices is desired.
 - Consider making `uom` field in `Item Barcode` doctype mandatory, otherwise item prices might not be sent.
@@ -119,7 +119,7 @@ However, for advanced setups, the app provides XML API endpoints; In that case, 
 **URL**: `/api/method/raso_sync.api.exporter.get`
 **Method**: GET/POST
 **Parameters**:
-- `DataType` (required): 1, 2, 3, 4, or 6
+- `DataType` (required): 1, 2, 3, 4, 5, or 6
 - `FullSync` (optional): 1 for full sync, 0 for incremental
 - `dateFrom` (required when FullSync=0): ISO datetime; only records whose `modified` is at or after it are exported.
 
@@ -129,6 +129,7 @@ However, for advanced setups, the app provides XML API endpoints; In that case, 
 | 2        | GoodsGroups    | `Item Group`           |
 | 3        | Goods          | `Item`                 |
 | 4        | GoodsPrices    | `Item Price`           |
+| 5        | Discounts      | `RASO Product Discount`|
 | 6        | GDiscounts     | `RASO Group Discount`  |
 
 
@@ -138,18 +139,15 @@ However, for advanced setups, the app provides XML API endpoints; In that case, 
 **Method**: POST
 **Content-Type**: application/xml
 **Request Body**: XML payload (raw body)
-**Type Detection**: inferred from XML root element (request `DataType` is not used by this endpoint)
-- `SalesSync` → processed by sales importer (sales/returns are inferred later per record)
+**Type Detection**: the root element of the payload decides what it is; there is no `DataType` parameter to pass
+- `SalesSync` → processed by sales importer (sales/returns are inferred later per record; a root carrying partner attributes is a client invoice)
 - `SalesZReportsDataSync` → processed by Z-report importer
-**Supported Internal Types**:
-- Type 0: SalesSync payload route
-- Type 3: Return records (handled within sales import flow)
-- Type 5: SalesZReportsDataSync payload route
+- Any other root element → rejected as unsupported
 **Validation / Request Errors**:
 - Rejects request if `Content-Type` is not exactly `application/xml`
 - Rejects request if body is empty
 - Rejects request if XML is malformed
-- Rejects request if type cannot be inferred from XML root
+- Rejects request if the root element is not one of the two supported payloads
 **Response**: JSON Object
 ```json
 {
