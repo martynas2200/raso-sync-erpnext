@@ -47,8 +47,8 @@ def group_discounts(full_sync: int = 1, date_from=None, docnames: list[str] | No
 		f"""
         SELECT
             r.name AS rule,
-            r.rule_name,
-            r.rule_type,
+            r.campaign_name,
+            r.discount_type,
             r.discount_percentage,
             r.store_code,
             r.pos_type,
@@ -100,7 +100,7 @@ def _append_row(root, row):
 	if row.get("schedule_mode") == "Period" and not starts_at:
 		return
 
-	is_prohibition = row.get("rule_type") == RULE_TYPE_PROHIBITION
+	is_prohibition = row.get("discount_type") == RULE_TYPE_PROHIBITION
 	discount = "0" if is_prohibition else format_decimal(row.get("discount_percentage"))
 
 	element = SubElement(root, "GDiscounts")
@@ -112,7 +112,7 @@ def _append_row(root, row):
 	SubElement(element, "SumFrom").text = "0"
 	SubElement(element, "SumTo").text = DEFAULT_SUM_TO
 	# TODO: dig deeper how till gets rows added up
-	SubElement(element, "Name").text = (row.get("rule_name") or "")[:NAME_MAX_LENGTH]
+	SubElement(element, "Name").text = (row.get("campaign_name") or "")[:NAME_MAX_LENGTH]
 	SubElement(element, "Discount").text = discount
 	# Every rule here is scoped to an Item Group. 0 would make it a whole-receipt rule instead - for a prohibition that would block any sales or we get "5% off the receipt over 50 €" style rules
 	SubElement(element, "DiscountForGroups").text = "1"

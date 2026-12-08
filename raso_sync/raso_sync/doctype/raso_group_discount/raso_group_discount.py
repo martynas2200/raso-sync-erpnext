@@ -29,22 +29,12 @@ STORE_CODE_MAX_LENGTH = 20
 class RASOGroupDiscount(Document):
 	def validate(self):
 		self._assign_raso_ids()
-		self._validate_rule_type()
+		self._validate_discount_type()
 		self._validate_item_group()
 		self._validate_store_code()
 		self._validate_schedule_removal()
 		self._validate_schedules()
 		self._warn_on_conflicting_rules()
-
-	def on_trash(self):
-		# Disable first; deleting is only allowed once the disable has had time to be sent.
-		if (self.modified and (getdate() - getdate(self.modified)).days < 1) or self.enabled == 1:
-			frappe.throw(
-				_(
-					"A RASO group discount can only be deleted a day after it was last changed."
-					" Untick Enabled first to switch the rule off in the POS."
-				)
-			)
 
 	def _assign_raso_ids(self):
 		"""Give every new schedule row a stable, unique ``yyyyMMddHHmmssfff`` ID."""
@@ -66,8 +56,8 @@ class RASOGroupDiscount(Document):
 			if not row.raso_id:
 				row.raso_id = next(fresh)
 
-	def _validate_rule_type(self):
-		if self.rule_type == RULE_TYPE_PROHIBITION:
+	def _validate_discount_type(self):
+		if self.discount_type == RULE_TYPE_PROHIBITION:
 			cleared = []
 			if flt(self.discount_percentage):
 				self.discount_percentage = 0
@@ -198,7 +188,7 @@ class RASOGroupDiscount(Document):
 		others = frappe.get_all(
 			"RASO Group Discount",
 			filters=filters,
-			fields=["name", "rule_type"],
+			fields=["name", "discount_type"],
 			limit_page_length=0,
 		)
 		if not others:

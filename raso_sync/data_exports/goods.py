@@ -16,9 +16,9 @@ class BarcodeUomInfo(NamedTuple):
 def _get_barcode_uom_info(item_names, price_list):
 	"""Conversion details per (item, uom) for barcode UOMs that differ from the stock UOM.
 
-	The conversion factor drives both the package content and the deposit quantity of a barcode sold in a larger UOM.
-	Base barcode and active price only decide whether package
-	content is emitted as an existing package price is custom and must not be overridden by multiplication.
+	The conversion factor scales the derived price and the deposit quantity of a barcode
+	sold in a larger UOM. The base barcode and active price only decide whether the goods
+	name is marked as a multi-unit pack.
 	"""
 	if not item_names:
 		return {}

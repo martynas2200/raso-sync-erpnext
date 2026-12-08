@@ -76,10 +76,6 @@ msgstr ""
 msgid "A Product Set needs a total set price greater than 0."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:39
-msgid "A RASO group discount can only be deleted a day after it was last changed. Untick Enabled first to switch the rule off in the POS."
-msgstr ""
-
 #: raso_sync/api/pos_users.py:99
 msgid "A RASO user group code is required."
 msgstr ""
@@ -393,7 +389,9 @@ msgid "Campaign ID"
 msgstr ""
 
 #. Label of the campaign_name (Data) field in DocType 'RASO Product Discount'
+#. Label of the campaign_name (Data) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:51
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:30
 msgid "Campaign Name"
 msgstr ""
 
@@ -735,7 +733,9 @@ msgid "Discount Sync Settings"
 msgstr ""
 
 #. Label of the discount_type (Select) field in DocType 'RASO Product Discount'
+#. Label of the discount_type (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:60
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:41
 msgid "Discount Type"
 msgstr ""
 
@@ -1025,7 +1025,7 @@ msgstr ""
 msgid "Goods (Items)"
 msgstr ""
 
-#. Option for the 'Rule Type' (Select) field in DocType 'RASO Group Discount'
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
 msgid "Group Discount"
 msgstr ""
@@ -2018,28 +2018,18 @@ msgstr ""
 msgid "Row {0}: set both From Time and To Time, or leave both empty."
 msgstr ""
 
-#. Label of the rule_name (Data) field in DocType 'RASO Group Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:30
-msgid "Rule Name"
-msgstr ""
-
-#. Label of the rule_type (Select) field in DocType 'RASO Group Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:41
-msgid "Rule Type"
-msgstr ""
-
 #. Description of the 'Amount' (Currency) field in DocType 'RASO Product
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:164
 msgid "Safety cap (9999 = no limit). For Gift this is the receipt sum step. For Receipt Threshold it is the basket sum that opens the promo."
 msgstr ""
 
-#. Option for the 'Rule Type' (Select) field in DocType 'RASO Group Discount'
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
 msgid "Sale Prohibition"
 msgstr ""
 
-#. Description of the 'Rule Type' (Select) field in DocType 'RASO Group
+#. Description of the 'Discount Type' (Select) field in DocType 'RASO Group
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:36
 msgid "Sale Prohibition blocks the whole item group at the till (for example alcohol outside allowed hours)."
@@ -2369,7 +2359,7 @@ msgstr ""
 #. Description of the 'Full Sync Time' (Time) field in DocType 'RASO Sync
 #. Settings'
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:276
-msgid "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off."
+msgid "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
 msgstr ""
 
 #. Label of the date_to (Date) field in DocType 'RASO Group Discount Schedule'

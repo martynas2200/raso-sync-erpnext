@@ -11,11 +11,9 @@ def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None =
 	ERPNext is the authority for which price applies right now, so rows are always
 	sent undated and only prices valid on the current date are exported.
 
-	Barcodes whose price is derived from package content are sent with
-	the stock-UOM price multiplied by the conversion factor.
-	This is a safety net as RASO checks a barcode's price before
-	its package attributes, while the POS recalculates the amount
-	from the package content itself.
+	Barcodes whose UOM has no price of its own are sent with the stock-UOM
+	price multiplied by the conversion factor; a barcode keeping its own
+	active price is never recomputed.
 
 	Parameters:
 	- full_sync: 1 for full sync, 0 for incremental

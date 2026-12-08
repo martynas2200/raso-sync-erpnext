@@ -30,10 +30,11 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
 ## Installation
 
 - Scheduler must be enabled in Frappe setup to run background jobs.
-- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
-- Precision of Field `Rate` in `Sales Invoice Item` doctype must be increased to at least 3 decimal places to avoid rounding issues.
 - Consider enabling `Allow Negative Stock` if auto submit of Sales Invoices is desired.
-- Consider making `uom` field in `Item Barcode` doctype mandatory, otherwise item prices might not be sent.
+- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
+- The two ERPNext-side requirements are applied by the app as `Property Setter` records tagged with the `Raso Sync` module, created on install and re-checked on every migrate (an existing setter is never overwritten):
+  - **`Sales Invoice Item` → `rate` → `precision` = 4** — rates imported from RASO carry more decimals than ERPNext's currency default of 2, so the extra digits would be rounded away.
+  - **`Item Barcode` → `uom` → `reqd` = 1** — prices are matched on the barcode's UOM, so a barcode without one never gets a price sent.
 
 Python dependencies are installed by bench itself. A custom image (see [Frappe Docker documentation](https://github.com/frappe/frappe_docker)) is only required when pip cannot find a wheel for the target platform.
 
@@ -60,23 +61,21 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 ## Constraints
 
 - Items are not sent to RASO if they do not have a barcode and the UOM for that barcode set.
-- `ExtraQty` (usually deposit packages) is `deposit_package_count` multiplied by that same conversion factor when the barcode is sold in a non-stock UOM.
+- `ExtraQty` (usually deposit packages) is `deposit_package_count` multiplied by the barcode UOM's conversion factor when the barcode is sold in a non-stock UOM.
 - Item names are cut off after 80 characters so they fit in two lines on the receipt.
 - When picking the price, if multiple valid prices exist for the same item and price list, the one with the most recent `valid_from` date is selected; if there are ties, the most recently modified price is used (ordered by `ip.valid_from DESC, ip.modified DESC`).
 - Item prices are always sent without `DateFrom`/`DateTo` (DataType 4). ERPNext resolves which price is effective on the current date and RASO receives that single price, so the POS never has to interpret validity windows. Dated rows belong to DataType 7, where the dates are part of the row identity; a packet mixing both date classes is discarded by RASO.
-- A barcode whose `UOM` differs from the item's stock UOM is exported as a package, which tells the POS to price that barcode as *base barcode price × quantity*. The POS therefore calculates the package price from the base barcode. Package content attributes are omitted when the item has no stock-UOM barcode, when the conversion factor is not greater than 1, or when an active selling price exists for the package UOM - in that case the custom package price is authoritative.
-- A barcode exported with package content is also sent in GoodsPrices with `stock-UOM price × conversion factor`, rounded to 2 decimals. This row is a safety net, as RASO checks a barcode's price before its package attributes, so the row is what makes the barcode look priced at all, while the POS still recalculates the amount from the package content once the attributes are applied. The value is deliberately identical to what the POS computes, so both paths charges the same amount. A barcode with its own active price is does not get recomputed and we don't send item attributes in that case, and the POS uses the price row directly.
+- A barcode sold in a non-stock UOM is priced from its own active `Item Price` if one exists, otherwise from a derived `stock-UOM price × conversion factor` row rounded to 2 decimals. Package attributes (`PackageContentBarcode`/`PackageContentQty`) are never sent, because RASO over-counts when the same item is scanned in mixed UOMs (the bug needs to be reported); the goods `Name` instead carries a `UOM {factor}x` prefix, within the 80-character cut.
 - A price change takes effect at the next send. Editing an `Item Price` queues it immediately, but a price that changes purely because a `valid_from`/`valid_upto` window opened or closed fires no document event, so the nightly full sync is what propagates it. Keep `full_sync_time` enabled when using validity windows, otherwise an expiring `valid_upto` never reaches RASO and the discount price stays on the till.
 - Item groups: only the subtree below the configured `Sync Root Item Group` is exported (at any depth), and the root group itself is never sent. Its direct children are sent as `Level` 1 without `ParentCode`, so they become top-level groups in RASO.
 - Keep the item group tree shallow — three levels below the sync root is the practical UI limit. The POS resolves ancestry by walking `ParentCode` upward with a hard 10-hop guard (it logs "loop detected" and stops), while `ms.v_GoodsGroups` is a fixed three-level self-join: `G1/G2/G3` always mean me/parent/grandparent, so deeper groups only shift that window, and only levels 1–3 get a composite `ExtraInfo` when config `28 = 1`. Deeper groups still take part in group-based discount membership, but drop out of level filters and the composite-code modes.
-- Group sums (`SumFrom`/`SumTo` on a group discount) are not hierarchy-aware: RASO tests `good_code.Contains(rule_group_code)`, so a parent-level sum rule only accumulates turnover when the parent's code is a **prefix** of its children's codes. `raso_id`s are sequential integers, so keep sum-based rules on the leaf group (percentage rules are unaffected).
 
 ## Group Discounts and Sale Prohibitions (DataType 6)
 
 `RASO Group Discount` defines group discounts and sale prohibitions for the POS.
 
-- `Rule Type = Sale Prohibition` blocks the item group, including every group below it, while any enabled window matches. This is the usual alcohol time-restriction path.
-- `Rule Type = Group Discount` applies the percentage to every matching line.
+- `Discount Type = Sale Prohibition` blocks the item group, including every group below it, while any enabled window matches. This is the usual alcohol time-restriction path.
+- `Discount Type = Group Discount` applies the percentage to every matching line.
 - `Schedule Mode = Weekly` repeats on the selected days. Fill both times for a daily window, or leave them empty for the whole day.
 - `Schedule Mode = Period` is one continuous window between two dates - it does not mean "every day between those dates".
 

@@ -273,7 +273,7 @@
       "fieldtype": "Time",
       "label": "Full Sync Time",
       "default": "06:23",
-      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off."
+      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
     },
     {
       "fieldname": "fetch_sales_interval_minutes",
@@ -360,7 +360,7 @@
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2026-12-05 12:00:00.000000",
+  "modified": "2026-12-08 12:00:00.000000",
   "modified_by": "Administrator",
   "module": "Raso Sync",
   "name": "RASO Sync Settings",

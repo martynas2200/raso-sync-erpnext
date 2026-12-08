@@ -34,9 +34,10 @@ fixtures = [
 	{"dt": "Workspace", "filters": [["module", "=", "Raso Sync"]]},
 ]
 
+after_install = "raso_sync.migrations.ensure_property_setters"
 after_sync = "raso_sync.migrations.fill_missing_raso_ids"
 after_migrate = "raso_sync.migrations.run_migrations"
-before_uninstall = "raso_sync.migrations.remove_custom_fields"
+before_uninstall = "raso_sync.migrations.remove_app_customizations"
 
 required_apps = ["erpnext"]
 

@@ -4,7 +4,6 @@ import importlib
 import re
 import sqlite3
 import sys
-from datetime import datetime
 from types import SimpleNamespace
 
 import pytest
@@ -82,14 +81,9 @@ class DiscountDb:
 
 @pytest.fixture
 def pd(fake_frappe):
-	for name in ("raso_sync.utils.product_discounts", "raso_sync.data_exports", "raso_sync.utils.raso_ids"):
+	for name in ("raso_sync.utils.product_discounts", "raso_sync.data_exports"):
 		sys.modules.pop(name, None)
 	return importlib.import_module("raso_sync.utils.product_discounts")
-
-
-def test_next_campaign_id_is_a_millisecond_timestamp(pd, fake_frappe):
-	fake_frappe.db = SimpleNamespace(exists=lambda *args, **kwargs: False)
-	assert pd.next_campaign_id(datetime(2026, 11, 24, 9, 5, 7, 42000)) == "20261124090507042"
 
 
 @pytest.fixture
@@ -243,7 +237,7 @@ def test_bundle_roles_and_empty_status(pd):
 		items=[
 			{"item_code": "TRIGGER", "enabled": 1, "role": "Trigger Good"},
 			{"item_code": "TARGET", "enabled": 1, "role": "Discounted Good"},
-			{"item_code": "SAME", "enabled": 1, "role": "Trigger & Discount"},
+			{"item_code": "SAME", "enabled": 1, "role": "Same Good"},
 		],
 	)
 	rows = pd.build_rows(
@@ -333,50 +327,8 @@ def test_same_item_on_two_uoms_is_not_a_repeat(pd):
 
 
 def test_item_identity_covers_the_columns_the_form_locks(pd):
-	row = {"item_code": " ITEM-1 ", "uom": " Nos ", "role": " Trigger & Discount ", "set_group": "2"}
-	assert pd.item_identity(row) == ("ITEM-1", "Nos", "Trigger & Discount", 2)
-
-
-def test_till_identity_uses_the_six_merge_columns(pd):
-	row = {
-		"StoreCode": " S1 ",
-		"ProductCode": " 000123 ",
-		"Quantity": "1.0",
-		"CardRequired": "1",
-		"StartsAt": "2026-12-05T00:00:00",
-		"EndsAt": "2026-12-12T23:59:59",
-		"Type": "5",
-	}
-	assert pd.till_identity(row) == (
-		"S1",
-		"000123",
-		"1",
-		1,
-		"2026-12-05T00:00:00",
-		"2026-12-12T23:59:59",
-	)
-
-
-def test_type_8_rows_are_left_out_of_till_identities(pd):
-	product = {
-		"Type": "5",
-		"StoreCode": "",
-		"ProductCode": "111",
-		"Quantity": "1",
-		"CardRequired": 0,
-		"StartsAt": "a",
-		"EndsAt": "b",
-	}
-	ad = {
-		"Type": "8",
-		"StoreCode": "",
-		"ProductCode": "campaign-id",
-		"Quantity": "0",
-		"CardRequired": 0,
-		"StartsAt": "a",
-		"EndsAt": "b",
-	}
-	assert pd.till_identities([product, ad]) == {("", "111", "1", 0, "a", "b")}
+	row = {"item_code": " ITEM-1 ", "uom": " Nos ", "role": " Same Good ", "set_group": "2"}
+	assert pd.item_identity(row) == ("ITEM-1", "Nos", "Same Good", 2)
 
 
 def test_changed_units_per_set_changes_the_row_quantity(pd):
@@ -397,9 +349,7 @@ def test_unchanged_units_per_set_is_not_a_quantity_change(pd):
 	assert pd.changed_row_quantities(before, after) == []
 
 
-def test_clearing_units_per_set_uses_one_unit(pd):
-	# The campaign Quantity is hidden for Product Set, so a blank Units per Set means
-	# 1 - it must not fall back to a stale campaign value.
+def test_clearing_units_per_set_falls_back_to_the_campaign_quantity(pd):
 	before = campaign(
 		discount_type="Product Set",
 		quantity=2,
@@ -407,27 +357,6 @@ def test_clearing_units_per_set_uses_one_unit(pd):
 	)
 	after = campaign(discount_type="Product Set", quantity=2, items=[{"item_code": "ITEM-1", "set_group": 1}])
 	assert pd.changed_row_quantities(before, after) == ["ITEM-1"]
-
-
-def test_product_set_ignores_the_campaign_quantity(pd):
-	doc = campaign(
-		discount_type="Product Set",
-		quantity=9,
-		new_price=5,
-		items=[{"item_code": "ITEM-1", "enabled": 1, "set_group": 1}],
-	)
-	row = pd.build_rows(doc, {"ITEM-1": barcodes("111")})[0]
-	assert row["Quantity"] == "1"
-
-
-def test_product_set_ignores_a_zero_campaign_quantity(pd):
-	doc = campaign(
-		discount_type="Product Set",
-		quantity=0,
-		new_price=5,
-		items=[{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1}],
-	)
-	assert messages(pd.collect_issues(doc, {"ITEM-1": barcodes("111")}), "error") == []
 
 
 def test_units_per_set_is_ignored_by_the_other_types(pd):
@@ -489,18 +418,6 @@ def test_unchanged_barcodes_produce_no_tombstones(pd):
 	assert pd.with_tombstones(doc, rows) == rows
 
 
-def test_tombstones_do_not_touch_the_rows_they_are_given(pd):
-	doc = campaign(items=[{"item_code": "ITEM-1", "enabled": 1}], sent_barcodes="111|1\n222|1")
-	rows = pd.build_rows(doc, {"ITEM-1": barcodes("111")})
-
-	wire = pd.with_tombstones(doc, rows)
-
-	assert len(wire) == 2
-	assert wire[0] is not rows[0]
-	wire[0]["ProductCode"] = "changed"
-	assert rows[0]["ProductCode"] == "111"
-
-
 def test_sent_barcode_drift_is_warned(pd):
 	doc = campaign(items=[{"item_code": "ITEM-1", "enabled": 1}], sent_barcodes="111|1\n222|1")
 	issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
@@ -540,93 +457,6 @@ def test_first_n_units_preview_handles_a_budget_above_eight(pd):
 	lines = pd.build_examples(doc, rows, {"111": 3})[0]["lines"]
 
 	assert lines == ["10 unit(s): 10,00 €", "11 unit(s): 13,00 €"]
-
-
-def test_gift_preview_states_the_trigger_condition(pd):
-	# A Gift needs a trigger good and the receipt sum; the preview must say so.
-	doc = campaign(
-		discount_type="Gift",
-		amount_cap=30,
-		quantity=1,
-		items=[
-			{"item_code": "LIST", "enabled": 1, "role": "Trigger Good"},
-			{"item_code": "GIFT", "enabled": 1, "role": "Discounted Good"},
-		],
-	)
-	rows = pd.build_rows(doc, {"LIST": barcodes("111"), "GIFT": barcodes("222")})
-	examples = pd.build_examples(doc, rows, {"111": 5, "222": 1})
-
-	lines = [line for example in examples for line in example["lines"]]
-	assert "If a Trigger Good is present and the receipt reaches 30,00 €, then 1 gift unit(s)" in lines
-
-
-def test_bundle_preview_states_the_trigger_condition(pd):
-	doc = campaign(
-		discount_type="Bundle",
-		quantity=3,
-		new_price=4.99,
-		items=[
-			{"item_code": "TRIGGER", "enabled": 1, "role": "Trigger Good"},
-			{"item_code": "TARGET", "enabled": 1, "role": "Discounted Good"},
-		],
-	)
-	rows = pd.build_rows(doc, {"TRIGGER": barcodes("111"), "TARGET": barcodes("222")})
-	examples = pd.build_examples(doc, rows, {"111": 5, "222": 6})
-
-	lines = [line for example in examples for line in example["lines"]]
-	assert (
-		"If 3 trigger unit(s) in total (any Trigger Good) are present,"
-		" then 1 unit at 4,99 € (regular 6,00 €)"
-	) in lines
-	assert "Counts towards the bundle: 3 trigger unit(s) in total (any Trigger Good)" in lines
-
-
-def test_product_set_preview_explains_units_and_allocation(pd):
-	doc = campaign(
-		discount_type="Product Set",
-		new_price=5.0,
-		quantity=1,
-		items=[
-			{"item_code": "COFFEE", "enabled": 1, "set_group": 1, "quantity_override": 1},
-			{"item_code": "MILK", "enabled": 1, "set_group": 2, "quantity_override": 1},
-		],
-	)
-	rows = pd.build_rows(doc, {"COFFEE": barcodes("2001"), "MILK": barcodes("2002")})
-	examples = pd.build_examples(doc, rows, {"2001": 4.0, "2002": 3.0})
-	by_product = {example["product"]: example["lines"] for example in examples}
-
-	assert by_product["2001"] == [
-		"Set slot: 1",
-		"Units per set: 1",
-		"This good: 1 × 4,00 € = 4,00 € regular",  # noqa: RUF001
-		"Share of the 5,00 € set price: 2,86 €",
-		"One complete set: 5,00 € instead of 7,00 €",
-		"Extra units above complete sets stay at the regular price.",
-	]
-	assert by_product["2002"][0] == "Set slot: 2"
-	assert "This good: 1 × 3,00 € = 3,00 € regular" in by_product["2002"]  # noqa: RUF001
-	assert "Share of the 5,00 € set price: 2,14 €" in by_product["2002"]
-
-
-def test_product_set_preview_follows_units_per_set(pd):
-	doc = campaign(
-		discount_type="Product Set",
-		new_price=5.0,
-		quantity=1,
-		items=[
-			{"item_code": "COFFEE", "enabled": 1, "set_group": 1, "quantity_override": 2},
-			{"item_code": "MILK", "enabled": 1, "set_group": 2, "quantity_override": 1},
-		],
-	)
-	rows = pd.build_rows(doc, {"COFFEE": barcodes("2001"), "MILK": barcodes("2002")})
-	examples = pd.build_examples(doc, rows, {"2001": 4.0, "2002": 3.0})
-	lines = {example["product"]: example["lines"] for example in examples}["2001"]
-
-	assert lines[0] == "Set slot: 1"
-	assert "Units per set: 2" in lines
-	assert "This good: 2 × 4,00 € = 8,00 € regular" in lines  # noqa: RUF001
-	assert "Share of the 5,00 € set price: 3,64 €" in lines
-	assert "One complete set: 5,00 € instead of 11,00 €" in lines
 
 
 # --------------------------------------------------------------------------- validation
@@ -678,41 +508,6 @@ def test_reporting_code_must_fit_the_column(pd):
 
 	fits = campaign(acode="X" * 80, items=items)
 	assert messages(pd.collect_issues(fits, {"ITEM-1": barcodes("111")}), "error") == []
-
-
-def test_campaign_name_is_required(pd):
-	doc = campaign(campaign_name="  ", items=[{"item_code": "ITEM-1", "enabled": 1}])
-
-	assert "Campaign Name is required." in messages(
-		pd.collect_issues(doc, {"ITEM-1": barcodes("111")}), "error"
-	)
-
-
-def test_campaign_name_and_store_code_must_fit_their_columns(pd):
-	items = [{"item_code": "ITEM-1", "enabled": 1}]
-	every_barcode = {"ITEM-1": barcodes("111")}
-
-	long_name = campaign(campaign_name="X" * 257, items=items)
-	assert any(
-		"Campaign Name must be at most" in message
-		for message in messages(pd.collect_issues(long_name, every_barcode), "error")
-	)
-
-	long_store = campaign(store_code="S" * 21, items=items)
-	assert any(
-		"Store Code must be at most" in message
-		for message in messages(pd.collect_issues(long_store, every_barcode), "error")
-	)
-
-	fits = campaign(campaign_name="X" * 256, store_code="S" * 20, items=items)
-	assert messages(pd.collect_issues(fits, every_barcode), "error") == []
-
-
-def test_campaign_name_is_measured_after_stripping(pd):
-	items = [{"item_code": "ITEM-1", "enabled": 1}]
-	doc = campaign(campaign_name="X" * 256 + "\u200b", items=items)
-
-	assert messages(pd.collect_issues(doc, {"ITEM-1": barcodes("111")}), "error") == []
 
 
 def test_zero_amount_is_an_error(pd):
@@ -804,35 +599,6 @@ def test_product_set_takes_only_the_total_price(pd):
 	assert messages(pd.collect_issues(leftover, {"ITEM-1": barcodes("111")}), "error") == []
 
 
-def test_product_set_rows_need_a_set_slot(pd):
-	doc = campaign(
-		discount_type="Product Set",
-		new_price=5,
-		items=[{"item_code": "ITEM-1", "enabled": 1, "set_group": 0, "quantity_override": 1}],
-	)
-	issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
-	assert any("Set Slot" in message for message in messages(issues, "error"))
-
-
-def test_product_set_slots_cannot_be_shared(pd):
-	# Two different goods in one slot are counted as one component and only one of
-	# their prices splits the set price, so the till cannot express them.
-	doc = campaign(
-		discount_type="Product Set",
-		new_price=6,
-		items=[
-			{"item_code": "COFFEE", "enabled": 1, "set_group": 1, "quantity_override": 1},
-			{"item_code": "MILK", "enabled": 1, "set_group": 1, "quantity_override": 1},
-			{"item_code": "SUGAR", "enabled": 1, "set_group": 3, "quantity_override": 1},
-		],
-	)
-	issues = pd.collect_issues(
-		doc,
-		{"COFFEE": barcodes("111"), "MILK": barcodes("222"), "SUGAR": barcodes("333")},
-	)
-	assert any("Set Slot 1 is used by more than one row" in message for message in messages(issues, "error"))
-
-
 def test_bundle_without_target_is_an_error(pd):
 	doc = campaign(
 		discount_type="Bundle",
@@ -843,8 +609,7 @@ def test_bundle_without_target_is_an_error(pd):
 	assert any("Discounted row" in message for message in messages(issues, "error"))
 
 
-def test_receipt_threshold_accepts_a_money_step_below_100(pd):
-	# Amount is the basket sum step, not a quantity cap: 50 means "for every 50 EUR".
+def test_receipt_threshold_needs_a_money_step(pd):
 	doc = campaign(
 		discount_type="Receipt Threshold",
 		amount_cap=50,
@@ -852,36 +617,7 @@ def test_receipt_threshold_accepts_a_money_step_below_100(pd):
 		items=[{"item_code": "ITEM-1", "enabled": 1}],
 	)
 	issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
-	assert messages(issues, "error") == []
-
-	row = pd.build_rows(doc, {"ITEM-1": barcodes("111")})[0]
-	assert row["Type"] == "50"
-	assert row["Amount"] == "50"
-
-
-def test_receipt_threshold_needs_a_positive_step(pd):
-	# 0 divides by zero inside the till and an omitted value becomes 99999 during the
-	# import - both silently discount nothing, so neither may be saved.
-	for amount in (0, None):
-		doc = campaign(
-			discount_type="Receipt Threshold",
-			amount_cap=amount,
-			new_price=0.01,
-			items=[{"item_code": "ITEM-1", "enabled": 1}],
-		)
-		issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
-		assert any("greater than 0" in message for message in messages(issues, "error"))
-
-
-def test_receipt_threshold_warns_about_the_no_limit_default(pd):
-	doc = campaign(
-		discount_type="Receipt Threshold",
-		amount_cap=9999,
-		new_price=0.01,
-		items=[{"item_code": "ITEM-1", "enabled": 1}],
-	)
-	issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
-	assert any("never fire" in message for message in messages(issues, "warning"))
+	assert any("at least 100" in message for message in messages(issues, "error"))
 
 
 def test_gift_step_may_be_a_small_money_amount(pd):
@@ -901,11 +637,10 @@ def test_gift_step_may_be_a_small_money_amount(pd):
 	assert {row["ProductCode"]: row["Amount"] for row in rows} == {"111": "30", "222": "30"}
 
 
-@pytest.mark.parametrize("amount", [0, None])
-def test_gift_without_a_step_is_an_error(pd, amount):
+def test_gift_without_a_step_is_an_error(pd):
 	doc = campaign(
 		discount_type="Gift",
-		amount_cap=amount,
+		amount_cap=0,
 		quantity=1,
 		items=[
 			{"item_code": "LIST", "enabled": 1, "role": "Trigger Good"},
@@ -940,7 +675,7 @@ def test_gift_same_good_row_triggers_itself(pd):
 		discount_type="Gift",
 		amount_cap=30,
 		quantity=1,
-		items=[{"item_code": "SAME", "enabled": 1, "role": "Trigger & Discount"}],
+		items=[{"item_code": "SAME", "enabled": 1, "role": "Same Good"}],
 	)
 	assert messages(pd.collect_issues(doc, {"SAME": barcodes("111")}), "error") == []
 

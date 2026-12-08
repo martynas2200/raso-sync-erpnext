@@ -17,8 +17,8 @@ MIN_RASO_ID = 20200101000000000
 SCHEMA = """
 CREATE TABLE "tabRASO Group Discount" (
 	name TEXT PRIMARY KEY,
-	rule_name TEXT,
-	rule_type TEXT,
+	campaign_name TEXT,
+	discount_type TEXT,
 	discount_percentage REAL,
 	store_code TEXT,
 	pos_type TEXT,
@@ -116,8 +116,8 @@ def add_group(db, name, raso_id, lft=1, rgt=2):
 def add_rule(db, name, item_group, **overrides):
 	values = {
 		"name": name,
-		"rule_name": name,
-		"rule_type": "Group Discount",
+		"campaign_name": name,
+		"discount_type": "Group Discount",
 		"discount_percentage": 0,
 		"store_code": "",
 		"pos_type": "All",
@@ -174,7 +174,9 @@ def test_prohibition_and_discount_rows_are_rendered(discount_module):
 	add_group(db, "Alkoholiniai", "365")
 	add_group(db, "Saldumynai", "101")
 
-	add_rule(db, "RGD-00001", "Alkoholiniai", rule_name="Alkoholio draudimas", rule_type="Sale Prohibition")
+	add_rule(
+		db, "RGD-00001", "Alkoholiniai", campaign_name="Alkoholio draudimas", discount_type="Sale Prohibition"
+	)
 	add_schedule(
 		db,
 		"RGD-00001",
@@ -286,7 +288,7 @@ def test_pos_type_is_omitted_for_all_and_mapped_otherwise(discount_module):
 def test_period_schedule_sends_exact_bounds_and_all_weekdays(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", rule_type="Sale Prohibition")
+	add_rule(db, "RGD-00001", "G1", discount_type="Sale Prohibition")
 	# Tuesday 2026-12-01 .. Thursday 2026-12-03
 	add_schedule(
 		db,
