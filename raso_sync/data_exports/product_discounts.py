@@ -16,7 +16,7 @@ logger = frappe.logger("raso_sync")
 
 CAMPAIGN_FIELDS = (
 	"campaign_id",
-	"campaign_name",
+	"promotion_name",
 	"discount_type",
 	"store_code",
 	"pos_type",
@@ -62,7 +62,7 @@ def product_discounts(full_sync: int = 1, date_from=None, docnames: list[str] | 
 		SELECT
 			c.name AS campaign,
 			c.campaign_id,
-			c.campaign_name,
+			c.promotion_name,
 			c.discount_type,
 			c.store_code,
 			c.pos_type,
@@ -125,12 +125,12 @@ def product_discounts(full_sync: int = 1, date_from=None, docnames: list[str] | 
 	)
 
 	wire_rows = []
-	for campaign_name, campaign in campaigns.items():
+	for promotion_name, campaign in campaigns.items():
 		try:
 			wire_rows.extend(with_tombstones(campaign, build_rows(campaign, barcodes)))
 		except ValueError as error:
 			# Never let one broken campaign stop the rest of the packet.
-			logger.warning("Skipping %s: %s", campaign_name, error)
+			logger.warning("Skipping %s: %s", promotion_name, error)
 
 	root = Element("DiscountsSync")
 	root.set("FullSync", "0")

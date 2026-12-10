@@ -121,7 +121,7 @@ def _weekdays_from_flags(row) -> str:
 	)
 
 
-def _weekdays_for_schedule(row) -> str:
+def weekdays_for_schedule(row) -> str:
 	"""Weekdays to send for one schedule row."""
 	if row.get("schedule_mode") == SCHEDULE_MODE_PERIOD:
 		return ALL_WEEKDAYS

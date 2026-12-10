@@ -11,7 +11,7 @@ from frappe.utils import flt, get_time, getdate
 
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 
-from .utils import summarize_import_results
+from . import summarize_import_results
 
 
 def sales_internal(xml_data=None):
@@ -124,10 +124,8 @@ def get_partner(root):
 def find_customer(partner):
 	"""Return the existing Customer for ``partner``, matching on business code then VAT number."""
 	code = partner.get("code")
-	if code:
-		name = frappe.db.get_value("Customer", {"business_code": code}, "name")
-		if name:
-			return name
+	if code and (name := frappe.db.get_value("Customer", {"business_code": code}, "name")):
+		return name
 
 	vat = partner.get("vat")
 	if vat:

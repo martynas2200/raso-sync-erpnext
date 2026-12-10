@@ -42,7 +42,7 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 
 - The TOP server must use data provider `KVITAS` (config `63`) with imports enabled (config `61 = 1`).
 - Consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
-- Leave config `28` ("composite group code") at `0` and keep terminal setting `ExtraInfoIsJointed` off. This app sends each good's own group code (`raso_id`) in `ExtraInfo` and lets the POS resolve ancestry by walking `ParentCode`.
+- Disable the composite group code setting (config `28 = 0`).
 
 
 ### Bench Commands for local development

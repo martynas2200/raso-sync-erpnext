@@ -7,7 +7,7 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "campaign_name",
+  "promotion_name",
   "discount_type",
   "column_break_main",
   "enabled",
@@ -45,10 +45,10 @@
  "fields": [
   {
    "description": "Printed on the receipt as the discount name.",
-   "fieldname": "campaign_name",
+   "fieldname": "promotion_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Campaign Name",
+   "label": "Promotion Name",
    "reqd": 1,
    "unique": 1
   },
@@ -280,7 +280,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-04 10:00:00.000000",
+ "modified": "2026-12-08 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Raso Sync",
  "name": "RASO Product Discount",
@@ -336,11 +336,11 @@
    "write": 1
   }
  ],
- "search_fields": "campaign_name,store_code",
+ "search_fields": "promotion_name,store_code",
  "show_title_field_in_link": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "campaign_name",
+ "title_field": "promotion_name",
  "track_changes": 1
 }

@@ -137,6 +137,27 @@ function render_preview(frm) {
     });
 }
 
+// A campaign started from the Item or Item Price form arrives with the item already on it, because the item is what the user was looking at.
+function apply_prefilled_item(frm) {
+    const item_code = frappe.raso_prefill_item;
+    if (!item_code || !frm.is_new()) {
+        return;
+    }
+
+    frappe.raso_prefill_item = null;
+    if ((frm.doc.items || []).some((row) => row.item_code === item_code)) {
+        return;
+    }
+
+    frm.add_child("items", { item_code });
+    frm.refresh_field("items");
+    frappe.show_alert({
+        message: __("Added {0}. Choose the type and the dates.", [item_code]),
+        indicator: "blue",
+        duration: 20,
+    });
+}
+
 frappe.ui.form.on("RASO Product Discount", {
     // The first save makes the campaign live, so the consequence is spelled out here.
     // TODO: Add a checkbox to save a setting into localStorage for power users.
@@ -148,7 +169,7 @@ frappe.ui.form.on("RASO Product Discount", {
         frappe.validated = await new Promise((resolve) => {
             frappe.confirm(
                 __(
-                    "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign on other dates later, use New Period."
+                    "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
                 ),
                 () => resolve(true),
                 () => resolve(false)
@@ -156,6 +177,7 @@ frappe.ui.form.on("RASO Product Discount", {
         });
     },
     refresh(frm) {
+        apply_prefilled_item(frm);
         set_hints(frm);
         render_preview(frm);
 

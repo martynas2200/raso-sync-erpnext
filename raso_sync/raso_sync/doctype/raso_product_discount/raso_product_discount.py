@@ -70,7 +70,7 @@ class RASOProductDiscount(Document):
 			next_slot += 1
 
 	def validate(self):
-		self.campaign_name = clean_string(self.get("campaign_name"))
+		self.promotion_name = clean_string(self.get("promotion_name"))
 		self.store_code = clean_string(self.get("store_code"))
 
 		self._validate_issues()
@@ -117,8 +117,8 @@ class RASOProductDiscount(Document):
 		frappe.throw(
 			_(
 				"{0} is locked: the campaign went live when it was first saved, and these fields"
-				' are the till\'s identity for its rows. Untick Enabled and use "New Period" to'
-				" continue with other dates or conditions."
+				" are the till's identity for its rows. Duplicate the campaign to run it with"
+				" other dates or conditions."
 			).format(labels)
 		)
 
@@ -141,7 +141,7 @@ class RASOProductDiscount(Document):
 		rows = frappe.db.sql(
 			"""
 			SELECT
-				c.name, c.campaign_id, c.campaign_name, c.discount_type, c.store_code,
+				c.name, c.campaign_id, c.promotion_name, c.discount_type, c.store_code,
 				c.date_from, c.date_to, c.time_from, c.time_to, c.weekdays,
 				c.card_required, c.card_type, c.card_group, c.pos_type, c.acode,
 				c.quantity, c.creation, c.enabled AS campaign_enabled,
@@ -170,7 +170,7 @@ class RASOProductDiscount(Document):
 			if campaign is None:
 				campaign = {
 					"campaign_id": row.get("campaign_id"),
-					"campaign_name": row.get("campaign_name"),
+					"promotion_name": row.get("promotion_name"),
 					"discount_type": row.get("discount_type"),
 					"store_code": row.get("store_code"),
 					"date_from": row.get("date_from"),
@@ -212,7 +212,7 @@ class RASOProductDiscount(Document):
 				continue
 			if shared:
 				codes = sorted({key[1] for key in shared})
-				collisions.append(f"{campaign.get('campaign_name') or name} ({', '.join(codes[:3])})")
+				collisions.append(f"{campaign.get('promotion_name') or name} ({', '.join(codes[:3])})")
 
 		if collisions:
 			frappe.throw(
@@ -246,8 +246,7 @@ class RASOProductDiscount(Document):
 				_(
 					"The row Quantity cannot change once the campaign is saved ({0}): the till"
 					" merges on it, so a new value inserts a second campaign instead of updating"
-					' this one. Untick Enabled and use "New Period" to continue with another set'
-					" size."
+					" this one. Duplicate the campaign to run it with another set size."
 				).format(", ".join(requantified))
 			)
 

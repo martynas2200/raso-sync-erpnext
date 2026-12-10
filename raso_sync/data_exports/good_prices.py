@@ -5,6 +5,171 @@ import frappe
 from raso_sync.data_exports import add_date, parse_date_from, system_today
 
 
+def barcode_prices(
+	price_list,
+	item_codes=None,
+	barcodes=None,
+	price_docnames=None,
+	modified_since=None,
+	today=None,
+):
+	"""The price the till receives for every barcode right now.
+
+	One row per barcode: the UOM's own active price when it has one, otherwise the
+	stock-UOM price multiplied by that UOM's conversion factor. A barcode whose UOM
+	has neither gets no row, because the till cannot charge it either.
+
+	:param  price_list: is required as only one list is ever exported, so
+	an empty value yields no rows instead of every selling list's prices.
+
+	Returns rows of ``item_code, barcode, uom, qty, price, modified``.
+	"""
+	today = today or system_today()
+
+	if not price_list:
+		return []
+
+	params = {"today": today, "price_list": price_list}
+
+	direct_filters = [
+		"ip.selling = 1",
+		"ip.price_list = %(price_list)s",
+		"(ip.valid_from IS NULL OR ip.valid_from <= %(today)s)",
+		"(ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)",
+		"ib.barcode IS NOT NULL",
+	]
+	# The derived half is driven by the barcode, so its filters are its own.
+	derived_filters = []
+
+	if item_codes:
+		direct_filters.append("ib.parent IN %(item_codes)s")
+		derived_filters.append("AND ib.parent IN %(item_codes)s")
+		params["item_codes"] = tuple(item_codes)
+
+	if barcodes:
+		direct_filters.append("ib.barcode IN %(barcodes)s")
+		derived_filters.append("AND ib.barcode IN %(barcodes)s")
+		params["barcodes"] = tuple(barcodes)
+
+	if modified_since:
+		direct_filters.append("ip.modified >= %(modified)s")
+		params["modified"] = modified_since.strftime("%Y-%m-%d %H:%M:%S")
+
+	if price_docnames:
+		direct_filters.append("ip.name IN %(price_docnames)s")
+		derived_filters.append(
+			"""AND ib.parent IN (
+						SELECT ip2.item_code
+						FROM `tabItem Price` ip2
+						WHERE ip2.name IN %(price_docnames)s
+					)"""
+		)
+		params["price_docnames"] = tuple(price_docnames)
+
+	# NOTE: The first subquery is needed in case of multiple valid prices per item/barcode to get the latest one.
+	return frappe.db.sql(
+		f"""
+		SELECT
+			item_code,
+			barcode,
+			uom,
+			qty,
+			price,
+			modified
+		FROM (
+			SELECT
+				u.*,
+				ROW_NUMBER() OVER (
+					PARTITION BY u.barcode
+					ORDER BY u.is_derived, u.valid_from DESC, u.modified DESC
+				) AS rn
+			FROM (
+				SELECT
+					ip.price_list_rate AS price,
+					ip.item_code,
+					ip.packing_unit AS qty,
+					ip.modified,
+					ip.valid_from,
+					ib.uom,
+					ib.barcode,
+					0 AS is_derived
+				FROM `tabItem Price` ip
+				INNER JOIN `tabItem Barcode` ib ON ip.item_code = ib.parent AND ip.uom = ib.uom
+				WHERE {" AND ".join(direct_filters)}
+
+				UNION ALL
+
+				SELECT
+					ROUND(
+						(
+							SELECT ip.price_list_rate
+							FROM `tabItem Price` ip
+							WHERE ip.item_code = ib.parent
+								AND ip.uom = i.stock_uom
+								AND ip.selling = 1
+								AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
+								AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
+								AND ip.price_list = %(price_list)s
+							ORDER BY ip.valid_from DESC, ip.modified DESC
+							LIMIT 1
+						) * ucd.conversion_factor,
+						2
+					) AS price,
+					ib.parent AS item_code,
+					0 AS qty,
+					NULL AS modified,
+					NULL AS valid_from,
+					ib.uom,
+					ib.barcode,
+					1 AS is_derived
+				FROM `tabItem Barcode` ib
+				INNER JOIN `tabItem` i ON i.name = ib.parent
+				LEFT JOIN `tabUOM Conversion Detail` ucd
+					ON ucd.parent = ib.parent AND ucd.uom = ib.uom
+				WHERE ib.barcode IS NOT NULL
+					AND ib.barcode != ''
+					AND ib.uom IS NOT NULL
+					AND ib.uom != ''
+					AND ib.uom != i.stock_uom
+					AND ucd.conversion_factor > 1
+					{" ".join(derived_filters)}
+					AND EXISTS (
+						SELECT 1
+						FROM `tabItem Barcode` base
+						WHERE base.parent = ib.parent
+							AND base.uom = i.stock_uom
+							AND base.barcode IS NOT NULL
+							AND base.barcode != ''
+					)
+					AND NOT EXISTS (
+						SELECT 1
+						FROM `tabItem Price` ip
+						WHERE ip.item_code = ib.parent
+							AND ip.uom = ib.uom
+							AND ip.selling = 1
+							AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
+							AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
+							AND ip.price_list = %(price_list)s
+					)
+					AND EXISTS (
+						SELECT 1
+						FROM `tabItem Price` ip
+						WHERE ip.item_code = ib.parent
+							AND ip.uom = i.stock_uom
+							AND ip.selling = 1
+							AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
+							AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
+							AND ip.price_list = %(price_list)s
+					)
+			) u
+		) ranked
+		WHERE rn = 1
+	""",
+		params,
+		as_dict=True,
+	)
+
+
 def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""
 	Returns XML document directly of GoodsPrices (Item Prices) - DataType 4
@@ -22,153 +187,25 @@ def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None =
 
 	"""
 	settings = frappe.get_single("RASO Sync Settings")
-	today = system_today()
 	shop_no = settings.shop_no or "1"
 
-	where_conditions = [
-		"ip.selling = 1",
-		"(ip.valid_from IS NULL OR ip.valid_from <= %(today)s)",
-		"(ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)",
-	]
-	params = {"today": today, "price_list": settings.price_list or None}
-
 	date_from = parse_date_from(date_from) if full_sync == 0 else None
-	if date_from:
-		where_conditions.append("ip.modified >= %(modified)s")
-		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
-
-	if docnames:
-		where_conditions.append("ip.name IN %(docnames)s")
-		params["docnames"] = tuple(docnames)
-
-	if settings.price_list:
-		where_conditions.append("ip.price_list = %(price_list)s")
-
-	where_clause = " AND ".join(where_conditions)
-
-	derived_scope = ""
-	if docnames:
-		derived_scope = """
-					AND ib.parent IN (
-						SELECT ip2.item_code
-						FROM `tabItem Price` ip2
-						WHERE ip2.name IN %(docnames)s
-					)"""
-
-	# NOTE: The first subquery is needed in case of multiple valid prices per item/barcode to get the latest one.
-	item_prices = frappe.db.sql(
-		f"""
-		SELECT
-			price_list_rate,
-			item_code,
-			packing_unit,
-			modified,
-			valid_from,
-			valid_upto,
-			barcode
-		FROM (
-			SELECT
-				u.*,
-				ROW_NUMBER() OVER (
-					PARTITION BY u.barcode
-					ORDER BY u.is_derived, u.valid_from DESC, u.modified DESC
-				) AS rn
-			FROM (
-				SELECT
-					ip.price_list_rate,
-					ip.item_code,
-					ip.packing_unit,
-					ip.modified,
-					ip.valid_from,
-					ip.valid_upto,
-					ib.barcode,
-					0 AS is_derived
-				FROM `tabItem Price` ip
-				INNER JOIN `tabItem Barcode` ib ON ip.item_code = ib.parent AND ip.uom = ib.uom
-				WHERE {where_clause} AND ib.barcode IS NOT NULL
-
-				UNION ALL
-
-				SELECT
-					ROUND(
-						(
-							SELECT ip.price_list_rate
-							FROM `tabItem Price` ip
-							WHERE ip.item_code = ib.parent
-								AND ip.uom = i.stock_uom
-								AND ip.selling = 1
-								AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
-								AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-								AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
-							ORDER BY ip.valid_from DESC, ip.modified DESC
-							LIMIT 1
-						) * ucd.conversion_factor,
-						2
-					) AS price_list_rate,
-					ib.parent AS item_code,
-					0 AS packing_unit,
-					NULL AS modified,
-					NULL AS valid_from,
-					NULL AS valid_upto,
-					ib.barcode,
-					1 AS is_derived
-				FROM `tabItem Barcode` ib
-				INNER JOIN `tabItem` i ON i.name = ib.parent
-				LEFT JOIN `tabUOM Conversion Detail` ucd
-					ON ucd.parent = ib.parent AND ucd.uom = ib.uom
-				WHERE ib.barcode IS NOT NULL
-					AND ib.barcode != ''
-					AND ib.uom IS NOT NULL
-					AND ib.uom != ''
-					AND ib.uom != i.stock_uom
-					AND ucd.conversion_factor > 1{derived_scope}
-					AND EXISTS (
-						SELECT 1
-						FROM `tabItem Barcode` base
-						WHERE base.parent = ib.parent
-							AND base.uom = i.stock_uom
-							AND base.barcode IS NOT NULL
-							AND base.barcode != ''
-					)
-					AND NOT EXISTS (
-						SELECT 1
-						FROM `tabItem Price` ip
-						WHERE ip.item_code = ib.parent
-							AND ip.uom = ib.uom
-							AND ip.selling = 1
-							AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
-							AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-							AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
-					)
-					AND EXISTS (
-						SELECT 1
-						FROM `tabItem Price` ip
-						WHERE ip.item_code = ib.parent
-							AND ip.uom = i.stock_uom
-							AND ip.selling = 1
-							AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
-							AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-							AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
-					)
-			) u
-		) ranked
-		WHERE rn = 1
-	""",
-		params,
-		as_dict=True,
-	)
 
 	root = Element("GoodsPricesSync")
 	root.set("FullSync", str(full_sync))
 
-	for item_price in item_prices:
+	for price in barcode_prices(
+		price_docnames=docnames,
+		modified_since=date_from,
+		price_list=settings.price_list,
+	):
 		_append_price_row(
 			root,
 			shop_no=shop_no,
-			barcode=item_price.get("barcode", ""),
-			qty=item_price.get("packing_unit", 0),
-			price=item_price.get("price_list_rate", 0.0),
-			modified=item_price.get("modified"),
+			barcode=price.get("barcode", ""),
+			qty=price.get("qty", 0),
+			price=price.get("price", 0.0),
+			modified=price.get("modified"),
 		)
 
 	return root

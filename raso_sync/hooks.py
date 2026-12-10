@@ -54,7 +54,11 @@ add_to_apps_screen = [
 
 # app_include_icons = "raso_sync/public/icons.svg"
 
-doctype_js = {"Employee": "public/js/employee.js"}
+doctype_js = {
+	"Employee": "public/js/employee.js",
+	"Item": "public/js/discount_campaigns.js",
+	"Item Price": "public/js/discount_campaigns.js",
+}
 
 doc_events = {
 	"Item": {

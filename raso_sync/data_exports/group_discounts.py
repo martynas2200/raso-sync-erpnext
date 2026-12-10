@@ -6,11 +6,11 @@ import frappe
 
 from raso_sync.data_exports import (
 	RULE_TYPE_PROHIBITION,
-	_weekdays_for_schedule,
 	add_date,
 	format_decimal,
 	parse_date_from,
 	schedule_window,
+	weekdays_for_schedule,
 )
 
 DEFAULT_SUM_TO = "999999"
@@ -47,9 +47,9 @@ def group_discounts(full_sync: int = 1, date_from=None, docnames: list[str] | No
 		f"""
         SELECT
             r.name AS rule,
-            r.campaign_name,
+            r.promotion_name,
             r.discount_type,
-            r.discount_percentage,
+            r.discount_percent,
             r.store_code,
             r.pos_type,
             r.card_required,
@@ -91,7 +91,7 @@ def _append_row(root, row):
 		return
 	# TODO: check if the rule is a child of a group under the setting root. Otherwise, the rule is not usable.
 
-	weekdays = _weekdays_for_schedule(row)
+	weekdays = weekdays_for_schedule(row)
 	if not weekdays:
 		# Weekdays is mandatory for a usable rule.
 		return
@@ -101,7 +101,7 @@ def _append_row(root, row):
 		return
 
 	is_prohibition = row.get("discount_type") == RULE_TYPE_PROHIBITION
-	discount = "0" if is_prohibition else format_decimal(row.get("discount_percentage"))
+	discount = "0" if is_prohibition else format_decimal(row.get("discount_percent"))
 
 	element = SubElement(root, "GDiscounts")
 
@@ -112,7 +112,7 @@ def _append_row(root, row):
 	SubElement(element, "SumFrom").text = "0"
 	SubElement(element, "SumTo").text = DEFAULT_SUM_TO
 	# TODO: dig deeper how till gets rows added up
-	SubElement(element, "Name").text = (row.get("campaign_name") or "")[:NAME_MAX_LENGTH]
+	SubElement(element, "Name").text = (row.get("promotion_name") or "")[:NAME_MAX_LENGTH]
 	SubElement(element, "Discount").text = discount
 	# Every rule here is scoped to an Item Group. 0 would make it a whole-receipt rule instead - for a prohibition that would block any sales or we get "5% off the receipt over 50 €" style rules
 	SubElement(element, "DiscountForGroups").text = "1"

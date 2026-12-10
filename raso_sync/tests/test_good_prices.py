@@ -275,7 +275,16 @@ def test_good_prices_falls_back_to_01_when_shop_no_empty(fake_frappe, monkeypatc
 	assert root.findtext("GoodsPrices/ShopNo") == "1"
 
 
-def import_good_prices_module(fake_frappe, price_list=None, shop_no="1"):
+@pytest.mark.parametrize("price_list", [None, ""])
+def test_no_price_list_exports_nothing(fake_frappe, monkeypatch, price_list):
+	mod = import_good_prices_module(fake_frappe, price_list=price_list)
+
+	root = mod.good_prices(full_sync=1, date_from=None)
+
+	assert root.findall("GoodsPrices") == []
+
+
+def import_good_prices_module(fake_frappe, price_list="Retail", shop_no="1"):
 	sys.modules.pop("raso_sync.data_exports.good_prices", None)
 	fake_frappe.get_single = lambda doctype: SimpleNamespace(price_list=price_list, shop_no=shop_no)
 	fake_frappe.db = SimpleNamespace(

@@ -84,6 +84,18 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 
 	module.msgprint = msgprint  # type: ignore[attr-defined]
 
+	# Decorators used by the whitelisted API modules; both return the function as-is.
+	def whitelist(*args, **kwargs):
+		if args and callable(args[0]) and len(args) == 1 and not kwargs:
+			return args[0]
+		return lambda fn: fn
+
+	def validate_and_sanitize_search_inputs(fn):
+		return fn
+
+	module.whitelist = whitelist  # type: ignore[attr-defined]
+	module.validate_and_sanitize_search_inputs = validate_and_sanitize_search_inputs  # type: ignore[attr-defined]
+
 	def publish_realtime(*args, **kwargs):
 		module.published_realtime.append((args, kwargs))
 

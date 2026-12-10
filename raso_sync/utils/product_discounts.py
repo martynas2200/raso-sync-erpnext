@@ -18,6 +18,7 @@ from raso_sync.data_exports import (
 	format_time,
 	has_value,
 )
+from raso_sync.data_exports.good_prices import barcode_prices
 from raso_sync.utils.raso_ids import available_raso_ids
 
 NEW_PRICE = "New Price"
@@ -258,7 +259,7 @@ def _receipt_text_row(campaign, common):
 	row.update(
 		{
 			"ProductCode": common["AID"],
-			"Name": (campaign.get("receipt_text") or campaign.get("campaign_name") or "")[
+			"Name": (campaign.get("receipt_text") or campaign.get("promotion_name") or "")[
 				:RECEIPT_TEXT_MAX_LENGTH
 			],
 			"Status": "P",
@@ -284,7 +285,7 @@ def _item_row(campaign, item, barcode, common, spec):
 	row.update(
 		{
 			"ProductCode": clean_string(barcode.get("barcode")),
-			"Name": (campaign.get("campaign_name") or "")[:NAME_MAX_LENGTH],
+			"Name": (campaign.get("promotion_name") or "")[:NAME_MAX_LENGTH],
 			# Type 7 reads Status to pick the bundle formula; an empty (but present)
 			# value selects the normal mode. NULL would select the legacy multiplier.
 			"Status": "",
@@ -539,11 +540,11 @@ def _validate_repeated_rows(campaign, items, type_code, barcodes_by_item, error)
 
 def _validate_text_columns(campaign, error):
 	"""Text copied verbatim into fixed-width staging columns."""
-	name = clean_string(campaign.get("campaign_name"))
+	name = clean_string(campaign.get("promotion_name"))
 	if not name:
-		error(_("Campaign Name is required."))
+		error(_("Promotion Name is required."))
 	if len(name) > NAME_MAX_LENGTH:
-		error(_("Campaign Name must be at most {0} characters.").format(NAME_MAX_LENGTH))
+		error(_("Promotion Name must be at most {0} characters.").format(NAME_MAX_LENGTH))
 
 	store_code = clean_string(campaign.get("store_code"))
 	if len(store_code) > STORE_CODE_MAX_LENGTH:
@@ -744,50 +745,12 @@ def barcode_base_prices(barcodes):
 	if not barcodes:
 		return {}
 
-	price_list = frappe.db.get_single_value("RASO Sync Settings", "price_list") or None
-	today = getdate(now_datetime()).isoformat()
-
-	rows = frappe.db.sql(
-		"""
-		SELECT
-			ib.barcode,
-			COALESCE(
-				(
-					SELECT ip.price_list_rate
-					FROM `tabItem Price` ip
-					WHERE ip.item_code = ib.parent
-						AND ip.selling = 1
-						AND ip.uom = ib.uom
-						AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
-						AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-						AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
-					ORDER BY ip.valid_from DESC, ip.modified DESC
-					LIMIT 1
-				),
-				(
-					SELECT ip.price_list_rate * COALESCE(ucd.conversion_factor, 1)
-					FROM `tabItem Price` ip
-					LEFT JOIN `tabUOM Conversion Detail` ucd
-						ON ucd.parent = ip.item_code AND ucd.uom = ib.uom
-					WHERE ip.item_code = ib.parent
-						AND ip.selling = 1
-						AND ip.uom = i.stock_uom
-						AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
-						AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-						AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
-					ORDER BY ip.valid_from DESC, ip.modified DESC
-					LIMIT 1
-				)
-			) AS base_price
-		FROM `tabItem Barcode` ib
-		INNER JOIN `tabItem` i ON i.name = ib.parent
-		WHERE ib.barcode IN %(barcodes)s
-	""",
-		{"barcodes": tuple(barcodes), "today": today, "price_list": price_list},
-		as_dict=1,
-	)
-
-	return {row["barcode"]: flt(row.get("base_price")) for row in rows if row.get("base_price")}
+	price_list = frappe.db.get_single_value("RASO Sync Settings", "price_list")
+	return {
+		row["barcode"]: flt(row.get("price"))
+		for row in barcode_prices(barcodes=barcodes, price_list=price_list)
+		if row.get("price")
+	}
 
 
 def build_examples(campaign, rows, prices):
@@ -861,12 +824,8 @@ def _example_lines(campaign, row, base_price, set_totals=None):
 				)
 			)
 
-		if set_totals and set_totals["regular_total"]:
-			group = set_totals["groups"].get(slot)
-			if group:
-				lines.append(
-					_("Share of the {0} set price: {1}").format(money(price), money(group["allocated"]))
-				)
+		if set_totals and set_totals["regular_total"] and (group := set_totals["groups"].get(slot)):
+			lines.append(_("Share of the {0} set price: {1}").format(money(price), money(group["allocated"])))
 			if set_totals["set_price"] < set_totals["regular_total"]:
 				lines.append(
 					_("One complete set: {0} instead of {1}").format(

@@ -17,9 +17,9 @@ MIN_RASO_ID = 20200101000000000
 SCHEMA = """
 CREATE TABLE "tabRASO Group Discount" (
 	name TEXT PRIMARY KEY,
-	campaign_name TEXT,
+	promotion_name TEXT,
 	discount_type TEXT,
-	discount_percentage REAL,
+	discount_percent REAL,
 	store_code TEXT,
 	pos_type TEXT,
 	card_required INTEGER DEFAULT 0,
@@ -116,9 +116,9 @@ def add_group(db, name, raso_id, lft=1, rgt=2):
 def add_rule(db, name, item_group, **overrides):
 	values = {
 		"name": name,
-		"campaign_name": name,
+		"promotion_name": name,
 		"discount_type": "Group Discount",
-		"discount_percentage": 0,
+		"discount_percent": 0,
 		"store_code": "",
 		"pos_type": "All",
 		"card_required": 0,
@@ -175,7 +175,11 @@ def test_prohibition_and_discount_rows_are_rendered(discount_module):
 	add_group(db, "Saldumynai", "101")
 
 	add_rule(
-		db, "RGD-00001", "Alkoholiniai", campaign_name="Alkoholio draudimas", discount_type="Sale Prohibition"
+		db,
+		"RGD-00001",
+		"Alkoholiniai",
+		promotion_name="Alkoholio draudimas",
+		discount_type="Sale Prohibition",
 	)
 	add_schedule(
 		db,
@@ -187,7 +191,7 @@ def test_prohibition_and_discount_rows_are_rendered(discount_module):
 	)
 	add_schedule(db, "RGD-00001", 2, **weekday_flags("7"))
 
-	add_rule(db, "RGD-00002", "Saldumynai", discount_percentage=10)
+	add_rule(db, "RGD-00002", "Saldumynai", discount_percent=10)
 	add_schedule(
 		db,
 		"RGD-00002",
@@ -236,7 +240,7 @@ def test_prohibition_and_discount_rows_are_rendered(discount_module):
 def test_root_is_always_partial_even_when_full_sync_is_requested(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	add_schedule(db, "RGD-00001", 1, **weekday_flags("1234567"))
 
 	assert mod.group_discounts(full_sync=1).get("FullSync") == "0"
@@ -246,7 +250,7 @@ def test_root_is_always_partial_even_when_full_sync_is_requested(discount_module
 def test_disabled_rule_still_travels_as_enabled_zero(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5, enabled=0)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5, enabled=0)
 	add_schedule(db, "RGD-00001", 1, **weekday_flags("1234567"))
 
 	root = mod.group_discounts(full_sync=1)
@@ -258,7 +262,7 @@ def test_disabled_rule_still_travels_as_enabled_zero(discount_module):
 def test_disabled_schedule_row_is_enabled_zero(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	add_schedule(db, "RGD-00001", 1, **weekday_flags("1"))
 	add_schedule(db, "RGD-00001", 2, enabled=0, **weekday_flags("2"))
 
@@ -272,9 +276,9 @@ def test_pos_type_is_omitted_for_all_and_mapped_otherwise(discount_module):
 	add_group(db, "G1", "10")
 	add_group(db, "G2", "11")
 	add_group(db, "G3", "12")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5, pos_type="All")
-	add_rule(db, "RGD-00002", "G2", discount_percentage=5, pos_type="POS only")
-	add_rule(db, "RGD-00003", "G3", discount_percentage=5, pos_type="Self-checkout only")
+	add_rule(db, "RGD-00001", "G1", discount_percent=5, pos_type="All")
+	add_rule(db, "RGD-00002", "G2", discount_percent=5, pos_type="POS only")
+	add_rule(db, "RGD-00003", "G3", discount_percent=5, pos_type="Self-checkout only")
 	for name, idx in (("RGD-00001", 1), ("RGD-00002", 2), ("RGD-00003", 3)):
 		add_schedule(db, name, idx, raso_id=f"2026112410000000{idx}", **weekday_flags("1"))
 
@@ -310,7 +314,7 @@ def test_period_schedule_sends_exact_bounds_and_all_weekdays(discount_module):
 def test_group_without_raso_id_is_skipped(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", None)
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	add_schedule(db, "RGD-00001", 1, **weekday_flags("1"))
 
 	assert len(mod.group_discounts(full_sync=1).findall("GDiscounts")) == 0
@@ -319,7 +323,7 @@ def test_group_without_raso_id_is_skipped(discount_module):
 def test_row_without_weekdays_is_skipped(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	add_schedule(db, "RGD-00001", 1)  # no weekday flags at all
 
 	assert len(mod.group_discounts(full_sync=1).findall("GDiscounts")) == 0
@@ -329,8 +333,8 @@ def test_docnames_filter_limits_the_packet(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
 	add_group(db, "G2", "11")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
-	add_rule(db, "RGD-00002", "G2", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
+	add_rule(db, "RGD-00002", "G2", discount_percent=5)
 	add_schedule(db, "RGD-00001", 1, raso_id="20261124100000001", **weekday_flags("1"))
 	add_schedule(db, "RGD-00002", 1, raso_id="20261124100000002", **weekday_flags("2"))
 
@@ -341,7 +345,7 @@ def test_docnames_filter_limits_the_packet(discount_module):
 def test_ids_are_timestamp_shaped_and_unique(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	for idx in range(1, 4):
 		add_schedule(db, "RGD-00001", idx, raso_id=f"2026112410000000{idx}", **weekday_flags("1"))
 
@@ -354,7 +358,7 @@ def test_ids_are_timestamp_shaped_and_unique(discount_module):
 def test_element_order_matches_the_contract(discount_module):
 	db, mod = discount_module
 	add_group(db, "G1", "10")
-	add_rule(db, "RGD-00001", "G1", discount_percentage=5)
+	add_rule(db, "RGD-00001", "G1", discount_percent=5)
 	add_schedule(
 		db,
 		"RGD-00001",

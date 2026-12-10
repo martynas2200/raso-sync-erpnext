@@ -13,9 +13,9 @@ from frappe.utils import cint, flt, get_time, getdate, now_datetime
 from raso_sync.data_exports import (
 	RULE_TYPE_PROHIBITION,
 	SCHEDULE_MODE_PERIOD,
-	_weekdays_for_schedule,
 	has_value,
 	schedule_window,
+	weekdays_for_schedule,
 )
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 from raso_sync.utils.raso_ids import available_raso_ids
@@ -59,9 +59,9 @@ class RASOGroupDiscount(Document):
 	def _validate_discount_type(self):
 		if self.discount_type == RULE_TYPE_PROHIBITION:
 			cleared = []
-			if flt(self.discount_percentage):
-				self.discount_percentage = 0
-				cleared.append(_("Discount Percentage"))
+			if flt(self.discount_percent):
+				self.discount_percent = 0
+				cleared.append(_("Discount Percent"))
 			if cint(self.card_required):
 				self.card_required = 0
 				cleared.append(_("Card Required"))
@@ -73,11 +73,9 @@ class RASOGroupDiscount(Document):
 				)
 			return
 
-		percentage = flt(self.discount_percentage)
+		percentage = flt(self.discount_percent)
 		if not 0 < percentage <= 100:
-			frappe.throw(
-				_("Discount Percentage must be greater than 0 and at most 100 for a group discount.")
-			)
+			frappe.throw(_("Discount Percent must be greater than 0 and at most 100 for a group discount."))
 
 	def _validate_item_group(self):
 		group = frappe.db.get_value(
@@ -158,7 +156,7 @@ class RASOGroupDiscount(Document):
 			frappe.throw(_("Row {0}: From Date must be on or before To Date.").format(row.idx))
 
 	def _validate_schedule_weekdays(self, row):
-		if not _weekdays_for_schedule(row):
+		if not weekdays_for_schedule(row):
 			frappe.throw(_("Row {0}: select at least one weekday.").format(row.idx))
 
 	def _validate_schedule_removal(self):

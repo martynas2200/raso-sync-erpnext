@@ -14,7 +14,7 @@ SCHEMA = """
 CREATE TABLE "tabRASO Product Discount" (
 	name TEXT PRIMARY KEY,
 	campaign_id TEXT,
-	campaign_name TEXT,
+	promotion_name TEXT,
 	discount_type TEXT,
 	store_code TEXT,
 	pos_type TEXT,
@@ -102,7 +102,7 @@ def exporter_module(fake_frappe):
 def campaign(**overrides):
 	values = {
 		"campaign_id": "20261204120000001",
-		"campaign_name": "Nuolaida",
+		"promotion_name": "Nuolaida",
 		"discount_type": "New Price",
 		"enabled": 1,
 		"store_code": "",
@@ -687,7 +687,7 @@ def add_campaign(db, name, **overrides):
 	values = {
 		"name": name,
 		"campaign_id": "20261204120000001",
-		"campaign_name": name,
+		"promotion_name": name,
 		"discount_type": "New Price",
 		"store_code": "",
 		"pos_type": "All",
