@@ -33,14 +33,14 @@ const SHORT_DATE_FORMAT = frappe.datetime
 
 frappe.raso.discount_campaigns = {
     render(frm) {
-        const $section = ensure_section(frm);
-        if (!$section) {
+        const item_code = frm.doc.item_code;
+        if (!item_code || !DOCTYPES.some((doctype) => frappe.model.can_read(doctype))) {
+            remove_section(frm);
             return;
         }
 
-        const item_code = frm.doc.item_code;
-        if (!item_code || !DOCTYPES.some((doctype) => frappe.model.can_read(doctype))) {
-            $section.remove();
+        const $section = ensure_section(frm);
+        if (!$section) {
             return;
         }
 
@@ -50,23 +50,38 @@ frappe.raso.discount_campaigns = {
         });
 
         overview.then((data) => {
-            render_base_price($section.find(".raso-base-price"), data.base_price);
+            if (is_mounted($section)) {
+                render_base_price($section.find(".raso-base-price"), data.base_price);
+            }
         });
 
         frappe.require("embedded_list.bundle.js", () => {
-            build_list($section.find(".raso-campaigns-list"), item_code, overview);
+            if (is_mounted($section)) {
+                build_list($section.find(".raso-campaigns-list"), item_code, overview);
+            }
         });
     },
 };
 
-function ensure_section(frm) {
+function section_pane(frm) {
     const anchor_name = SECTION_ANCHORS[frm.doctype];
     const anchor = anchor_name && frm.fields_dict[anchor_name];
-    if (!anchor) {
+    return anchor ? $(anchor.$wrapper).closest(".form-section").parent() : null;
+}
+
+function remove_section(frm) {
+    const $pane = section_pane(frm);
+    if ($pane) {
+        $pane.children(".raso-campaigns-section").remove();
+    }
+}
+
+function ensure_section(frm) {
+    const $pane = section_pane(frm);
+    if (!$pane) {
         return null;
     }
 
-    const $pane = $(anchor.$wrapper).closest(".form-section").parent();
     // Every refresh re-renders the layout, so a section left over from the
     // previous render is dropped instead of stacking a second copy.
     $pane.children(".raso-campaigns-section").remove();
@@ -82,6 +97,9 @@ function ensure_section(frm) {
 			</div>
 		</div>`
     ).appendTo($pane);
+}
+function is_mounted($section) {
+    return Boolean($section && $section[0] && document.contains($section[0]));
 }
 
 function render_base_price($wrapper, data) {
@@ -227,6 +245,8 @@ frappe.ui.form.on("Item Price", {
     refresh(frm) {
         if (frm.doc.selling) {
             frappe.raso.discount_campaigns.render(frm);
+        } else {
+            remove_section(frm);
         }
     },
 });
