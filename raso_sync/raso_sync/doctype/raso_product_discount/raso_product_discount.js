@@ -8,6 +8,30 @@ const QUANTITY_HINTS = {
     "Receipt Threshold": __("Maximum units the spend unlocks; blank sends 1, 0 means no cap."),
     Bundle: __("Units of the goods that make one bundle."),
     Gift: __("Gifts given at each Amount step."),
+    "Receipt Text": __(
+        "Minimum units of the selected goods before the text prints. Remove the items to print on every receipt."
+    ),
+};
+
+const AMOUNT_CAP_HINT = __(
+    "Caps how much of these goods one receipt can discount. Below 100 it counts units, 100 and above it counts money (base price times units). Set 9999 for no limit."
+);
+
+// Amount is a unit cap for most types, but a money step for Threshold and Gift.
+const AMOUNT_HINTS = {
+    "New Price": AMOUNT_CAP_HINT,
+    "First N Units": AMOUNT_CAP_HINT,
+    "Every Nth Unit": AMOUNT_CAP_HINT,
+    Bundle: AMOUNT_CAP_HINT,
+    "Receipt Threshold": __(
+        "Basket sum that opens the promo: 50 gives one promo unit for every 50 EUR in the basket. Must be greater than 0."
+    ),
+    Gift: __(
+        "Receipt sum step that gives a gift: one gift unit for every step the basket reaches. Below 100 the same number also stops the gift when the receipt holds more units of the gift good. Must be greater than 0."
+    ),
+    "Receipt Text": __(
+        "Minimum value of the selected goods before the text prints. 0 = no minimum."
+    ),
 };
 
 const TYPE_HINTS = {
@@ -28,12 +52,15 @@ const TYPE_HINTS = {
     Gift: __(
         "Gives the goods as a gift when a Trigger Good is in the basket and the receipt reaches the Amount."
     ),
-    "Receipt Text": __("Prints text on the receipt. No items are needed."),
+    "Receipt Text": __(
+        "Prints text on the receipt. Add items to print it only when those goods are in the basket; without items it prints on every receipt in the window."
+    ),
 };
 
-// Both hints answer "what does this type mean", so they are always set together.
+// The hints answer "what does this type mean", so they are always set together.
 function set_hints(frm) {
     const type = frm.doc.discount_type;
+    const generic = __("Meaning depends on the Discount Type.");
 
     frm.set_df_property(
         "discount_type",
@@ -43,11 +70,8 @@ function set_hints(frm) {
                 "What the campaign gives the customer - it decides how Quantity and Amount are read."
             )
     );
-    frm.set_df_property(
-        "quantity",
-        "description",
-        QUANTITY_HINTS[type] || __("Meaning depends on the Discount Type.")
-    );
+    frm.set_df_property("quantity", "description", QUANTITY_HINTS[type] || generic);
+    frm.set_df_property("amount_cap", "description", AMOUNT_HINTS[type] || generic);
 }
 
 function assign_set_slots(frm) {

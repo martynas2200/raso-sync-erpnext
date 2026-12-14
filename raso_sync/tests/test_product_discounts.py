@@ -292,6 +292,143 @@ def test_receipt_text_has_no_items_and_keeps_its_own_identity(pd):
 	assert row["Quantity"] == "0"
 
 
+def test_receipt_text_without_items_ignores_the_minimums(pd):
+	# Nothing is bound, so the till would measure the minimums against the whole
+	# basket: send no gate at all and let the text print on every receipt.
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija", quantity=3, amount_cap=50, items=[])
+	row = pd.build_rows(doc, {})[0]
+
+	assert row["ProductCode"] == doc["campaign_id"]
+	assert row["Quantity"] == "0"
+	assert row["Price"] == "0"
+
+
+def test_receipt_text_binds_goods_as_a_print_condition(pd):
+	# One row per barcode, all sharing the AID: the till sums the bound goods and
+	# prints the text only when both minimums are reached.
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija -20 %",
+		quantity=2,
+		amount_cap=10,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+	)
+	rows = pd.build_rows(doc, {"COFFEE": barcodes("2001", "2002")})
+
+	assert [row["ProductCode"] for row in rows] == ["2001", "2002"]
+	assert {row["AID"] for row in rows} == {doc["campaign_id"]}
+	assert all(row["Type"] == "8" for row in rows)
+	assert all(row["Status"] == "P" for row in rows)
+	assert all(row["Name"] == "Akcija -20 %" for row in rows)
+	assert all(row["Quantity"] == "2" for row in rows)
+	assert all(row["Price"] == "10" for row in rows)
+	assert all(row["Amount"] == "9999" for row in rows)
+	assert len({row["ID"] for row in rows}) == len(rows)
+
+
+def test_receipt_text_disabled_item_drops_out_of_the_gate(pd):
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=2,
+		items=[{"item_code": "COFFEE", "enabled": 0}],
+	)
+	assert pd.build_rows(doc, {"COFFEE": barcodes("2001")})[0]["Enabled"] == 0
+
+
+def test_receipt_text_item_without_a_barcode_prints_nothing(pd):
+	# Falling back to the ungated row would print the text everywhere.
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija", items=[{"item_code": "COFFEE"}])
+	assert pd.build_rows(doc, {"COFFEE": []}) == []
+
+
+def test_receipt_text_no_limit_amount_is_no_minimum(pd):
+	# 9999 is the shared "no limit" sentinel; as a print condition it would be a
+	# gate no basket ever reaches.
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=0,
+		amount_cap=9999,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+	)
+	row = pd.build_rows(doc, {"COFFEE": barcodes("2001")})[0]
+	assert row["Price"] == "0"
+	# No units either, but a gated advert still waits for one unit of the goods.
+	assert row["Quantity"] == "1"
+
+
+def test_receipt_text_warns_about_unused_minimums(pd):
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija", quantity=5, items=[])
+	issues = pd.collect_issues(doc, {})
+
+	assert messages(issues, "error") == []
+	assert any("prints on every receipt" in message for message in messages(issues, "warning"))
+
+
+def test_receipt_text_hash_is_reported_as_truncating(pd):
+	# The printer drops everything from the first '#', so the text would be cut.
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija #1", items=[])
+	issues = pd.collect_issues(doc, {})
+
+	assert messages(issues, "error") == []
+	assert any("drops everything" in message for message in messages(issues, "warning"))
+
+
+def test_receipt_text_goods_default_to_one_unit(pd):
+	# A gated advert never goes out ungated: without a Quantity it waits for one unit, so binding goods always means "only when they are in the basket".
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=0,
+		amount_cap=0,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+	)
+	row = pd.build_rows(doc, {"COFFEE": barcodes("2001")})[0]
+
+	assert row["Quantity"] == "1"
+	assert row["Price"] == "0"
+	assert pd.collect_issues(doc, {"COFFEE": barcodes("2001")}) == []
+
+
+def test_receipt_text_with_goods_and_a_minimum_is_quiet(pd):
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=2,
+		amount_cap=0,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+	)
+	assert pd.collect_issues(doc, {"COFFEE": barcodes("2001")}) == []
+
+
+def test_adding_goods_switches_the_ungated_advert_off(pd):
+	# The campaign first went out as one ungated row keyed on the campaign id; once
+	# goods gate it that row has to be disabled, or the till may pick it as the
+	# representative row and print the text everywhere.
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=2,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+		sent_barcodes=f"{campaign()['campaign_id']}|0",
+	)
+	wire = pd.with_tombstones(doc, pd.build_rows(doc, {"COFFEE": barcodes("2001")}))
+
+	retired = [row for row in wire if row["ProductCode"] == doc["campaign_id"]]
+	assert len(retired) == 1
+	assert retired[0]["Enabled"] == 0
+	assert [row["ProductCode"] for row in wire if row["Enabled"]] == ["2001"]
+
+
+def test_ungated_advert_records_its_own_row(pd):
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija", items=[])
+	rows = pd.build_rows(doc, {})
+
+	assert pd.format_sent_rows(rows) == f"{doc['campaign_id']}|0"
+	assert pd.with_tombstones(doc, rows) == rows
+
+
 def test_disabled_item_is_still_emitted(pd):
 	doc = campaign(items=[{"item_code": "ITEM-1", "enabled": 0}])
 	row = pd.build_rows(doc, {"ITEM-1": barcodes("111")})[0]
@@ -669,15 +806,31 @@ def test_gift_takes_exactly_one_gift_row(pd):
 	assert any("exactly one Discounted row" in message for message in messages(issues, "error"))
 
 
-def test_gift_same_good_row_triggers_itself(pd):
-	# "Buy 3, get 1 of the same good": one row, both roles.
+def test_gift_with_the_default_amount_never_fires(pd):
+	doc = campaign(
+		discount_type="Gift",
+		amount_cap=9999,
+		quantity=1,
+		items=[
+			{"item_code": "LIST", "enabled": 1, "role": "Trigger Good"},
+			{"item_code": "GIFT", "enabled": 1, "role": "Discounted Good"},
+		],
+	)
+	issues = pd.collect_issues(doc, {"LIST": barcodes("111"), "GIFT": barcodes("222")})
+
+	assert messages(issues, "error") == []
+	assert any("never fire" in message for message in messages(issues, "warning"))
+
+
+def test_gift_cannot_share_one_row_with_its_trigger(pd):
 	doc = campaign(
 		discount_type="Gift",
 		amount_cap=30,
 		quantity=1,
-		items=[{"item_code": "SAME", "enabled": 1, "role": "Same Good"}],
+		items=[{"item_code": "SAME", "enabled": 1, "role": "Trigger & Discount"}],
 	)
-	assert messages(pd.collect_issues(doc, {"SAME": barcodes("111")}), "error") == []
+	issues = pd.collect_issues(doc, {"SAME": barcodes("111")})
+	assert any("fewer than two rows" in message for message in messages(issues, "error"))
 
 
 # --------------------------------------------------------------------------- exporter

@@ -266,7 +266,7 @@
       "fieldname": "sql_client_settings_section",
       "fieldtype": "Section Break",
       "label": "Synchronization Settings",
-      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
+      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers, the delay in each direction is described on the interval fields below."
     },
     {
       "fieldname": "full_sync_time",
@@ -280,7 +280,7 @@
       "fieldtype": "Int",
       "label": "Fetch Sales Interval (Minutes)",
       "default": "0",
-      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.",
+      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config <b>73</b> (<i>IMPORTAS/EKSPORTAS: trečiųjų šalių periodinio duomenų eksporto intervalas (sekundėmis)</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext.",
       "non_negative": 1
     },
     {
@@ -298,7 +298,7 @@
       "fieldtype": "Int",
       "label": "Send Check Interval (Minutes)",
       "default": "0",
-      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.",
+      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is <b>GetDataPeriod</b> in RR's <i>settings.xml</i>, in <b>minutes</b> (shipped value GetDataPeriod=15, default 30).",
       "non_negative": 1
     },
     {

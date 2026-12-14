@@ -146,8 +146,8 @@ def till_identity(row):
 
 
 def till_identities(rows):
-	"""Till merge keys of the product rows; type 8 is skipped (its code is the AID)."""
-	return {till_identity(row) for row in rows or [] if row.get("Type") != "8"}
+	"""Till merge keys of the product rows. A type 8 advert without goods is keyed on the campaign id."""
+	return {till_identity(row) for row in rows or []}
 
 
 def changed_row_quantities(before, after):
@@ -193,7 +193,7 @@ def build_rows(campaign, barcodes_by_item):
 	common = _common_fields(campaign, type_code)
 
 	if type_code == "8":
-		return _numbered_rows([_receipt_text_row(campaign, common)])
+		return _numbered_rows(_receipt_text_rows(campaign, common, barcodes_by_item))
 
 	rows = []
 	for item in campaign.get("items") or []:
@@ -252,28 +252,59 @@ def _row_id(campaign_id, index):
 	return str(int(base) // ID_ROW_SPACE * ID_ROW_SPACE + index % ID_ROW_SPACE)
 
 
-def _receipt_text_row(campaign, common):
-	"""Type 8: no goods. ``ProductCode`` is still NOT NULL and part of the till key,
-	so it carries the campaign id to keep two ad texts from overwriting each other."""
-	row = dict(common)
-	row.update(
-		{
-			"ProductCode": common["AID"],
-			"Name": (campaign.get("receipt_text") or campaign.get("promotion_name") or "")[
-				:RECEIPT_TEXT_MAX_LENGTH
-			],
-			"Status": "P",
-			"Quantity": "0",
-			"Price": "0",
-			"DiscountAmount": "0",
-			"Amount": format_decimal(DEFAULT_AMOUNT),
-			"AppliesToProduct": 0,
-			"DiscountFromProduct": 0,
-			"Group": None,
-			"Enabled": 1 if cint(campaign.get("enabled")) else 0,
-		}
-	)
-	return row
+def _receipt_text_rows(campaign, common, barcodes_by_item):
+	"""Type 8: one advert row, plus one row per barcode of the goods that gate it.
+
+	With no items the advert is ungated and prints on every receipt. ``ProductCode``
+	is NOT NULL and part of the till key, so it carries the campaign id.
+	"""
+	items = [row for row in campaign.get("items") or [] if clean_string(row.get("item_code"))]
+	if not items:
+		return [_receipt_text_row(campaign, common)]
+
+	return [
+		_receipt_text_row(campaign, common, item, barcode)
+		for item in items
+		for barcode in row_barcodes(item, barcodes_by_item)
+	]
+
+
+def _receipt_text_row(campaign, common, item=None, barcode=None):
+	"""One type 8 row: the advert itself, or one of the goods that gate it."""
+	enabled = cint(campaign.get("enabled")) and (barcode is None or cint(item.get("enabled")))
+	return {
+		**common,
+		"ProductCode": clean_string((barcode or {}).get("barcode")) or common["AID"],
+		"Name": (campaign.get("receipt_text") or campaign.get("promotion_name") or "")[
+			:RECEIPT_TEXT_MAX_LENGTH
+		],
+		# Status "P" makes the till print Name; any other value prints itself.
+		"Status": "P",
+		"Quantity": _quantity(campaign, item, "8") if barcode else "0",
+		"Price": format_decimal(_advert_gate_value(campaign)) if barcode else "0",
+		"DiscountAmount": "0",
+		# Type 8 never reads Amount; 9999 keeps it off the "0 disables the row" trap.
+		"Amount": format_decimal(DEFAULT_AMOUNT),
+		"AppliesToProduct": 0,
+		"DiscountFromProduct": 0,
+		"Group": None,
+		"Enabled": 1 if enabled else 0,
+	}
+
+
+def _advert_gate_value(campaign):
+	"""Goods value a receipt text waits for; 0 = no minimum.
+
+	9999 is the shared "no limit" default and no basket reaches it, so it reads as 0
+	instead of a gate that would block the advert forever.
+	"""
+	value = flt(campaign.get("amount_cap"))
+	return 0 if value >= DEFAULT_AMOUNT else max(value, 0)
+
+
+def advert_quantity(campaign):
+	"""Units a gated receipt text waits for; it never goes below one unit."""
+	return max(flt(campaign.get("quantity")), 1)
 
 
 def _item_row(campaign, item, barcode, common, spec):
@@ -339,6 +370,10 @@ def _quantity(campaign, item, type_code):
 		return format_decimal(value if has_value(value) else 1)
 
 	value = campaign.get("quantity")
+	# A gated advert always waits for at least one unit.
+	if type_code == "8":
+		return format_decimal(advert_quantity(campaign))
+
 	return format_decimal(value if has_value(value) else 1)
 
 
@@ -364,11 +399,10 @@ def format_sent_rows(rows):
 
 	``Quantity`` is recorded because it is the only merge-key column that cannot be
 	derived from the (frozen) campaign header, so a tombstone can address exactly
-	the row the till stored. Type 8 has no goods and is left out.
+	the row the till stored. A type 8 advert without goods records the campaign-id
+	row it writes, so adding goods later switches that ungated row off.
 	"""
-	return SENT_ROW_SEPARATOR.join(
-		f"{row['ProductCode']}|{row['Quantity']}" for row in rows if row["Type"] != "8"
-	)
+	return SENT_ROW_SEPARATOR.join(f"{row['ProductCode']}|{row['Quantity']}" for row in rows)
 
 
 def parse_sent_rows(text):
@@ -441,14 +475,12 @@ def collect_issues(campaign, barcodes_by_item):
 	_validate_pricing(campaign, spec, error)
 
 	if type_code == "8":
-		text = clean_string(campaign.get("receipt_text"))
-		if not text:
-			error(_("Receipt Text is required for a receipt text campaign."))
-		elif len(text) > RECEIPT_TEXT_MAX_LENGTH:
-			error(_("Receipt Text must be at most {0} characters.").format(RECEIPT_TEXT_MAX_LENGTH))
-		return issues
-
-	if not items:
+		_validate_receipt_text(campaign, error, warning)
+		if not items:
+			# Nothing is bound, so the text prints everywhere and the minimums are idle.
+			_warn_unused_minimums(campaign, warning)
+			return issues
+	elif not items:
 		error(_("Add at least one item."))
 		return issues
 
@@ -456,21 +488,15 @@ def collect_issues(campaign, barcodes_by_item):
 	if not enabled_items:
 		warning(_("No item is enabled - the campaign will only switch rows off at the till."))
 
-	for row in items:
-		if row_barcodes(row, barcodes_by_item):
-			continue
-		uom = clean_string(row.get("uom"))
-		if uom:
-			error(_("Item {0} has no barcode in UOM {1}.").format(row.get("item_code"), uom))
-		else:
-			error(
-				_("Item {0} has no barcode. RASO identifies goods by barcode.").format(row.get("item_code"))
-			)
-
+	_validate_item_rows(items, barcodes_by_item, error)
 	_warn_sent_drift(campaign, items, type_code, barcodes_by_item, warning)
 	_validate_repeated_rows(campaign, items, type_code, barcodes_by_item, error)
 	_validate_quantity(campaign, type_code, error)
 	_validate_amount(campaign, type_code, error, warning)
+
+	if type_code == "8":
+		return issues
+
 	_validate_roles(campaign, type_code, enabled_items, error)
 	_validate_set(type_code, enabled_items, error)
 
@@ -493,6 +519,48 @@ def collect_issues(campaign, barcodes_by_item):
 	return issues
 
 
+def _validate_item_rows(items, barcodes_by_item, error):
+	"""Every row needs a barcode: RASO identifies goods by barcode."""
+	for row in items:
+		if row_barcodes(row, barcodes_by_item):
+			continue
+		uom = clean_string(row.get("uom"))
+		if uom:
+			error(_("Item {0} has no barcode in UOM {1}.").format(row.get("item_code"), uom))
+		else:
+			error(
+				_("Item {0} has no barcode. RASO identifies goods by barcode.").format(row.get("item_code"))
+			)
+
+
+def _validate_receipt_text(campaign, error, warning):
+	text = clean_string(campaign.get("receipt_text"))
+	if not text:
+		error(_("Receipt Text is required for a receipt text campaign."))
+	elif len(text) > RECEIPT_TEXT_MAX_LENGTH:
+		error(_("Receipt Text must be at most {0} characters.").format(RECEIPT_TEXT_MAX_LENGTH))
+	elif "#" in text:
+		# The printer drops everything from the first '#' - it is not a line break.
+		warning(
+			_(
+				"Receipt Text contains '#' and the till drops everything after it, so the printed"
+				" text will be cut short. Remove the '#'."
+			)
+		)
+
+
+def _warn_unused_minimums(campaign, warning):
+	"""A receipt text with no items prints everywhere, so its minimums measure nothing."""
+	if not (flt(campaign.get("quantity")) or _advert_gate_value(campaign)):
+		return
+	warning(
+		_(
+			"Quantity and Amount measure the items on the campaign, and this one has none, so the"
+			" text prints on every receipt. You may add items to print it only sometimes."
+		)
+	)
+
+
 def _warn_sent_drift(campaign, items, type_code, barcodes_by_item, warning):
 	"""Warn when a sent campaign would switch already-sent barcodes off."""
 	sent = [entry for entry in parse_sent_rows(campaign.get("sent_barcodes")) if entry[1]]
@@ -504,6 +572,9 @@ def _warn_sent_drift(campaign, items, type_code, barcodes_by_item, warning):
 		for row in items
 		for barcode in row_barcodes(row, barcodes_by_item)
 	}
+	if type_code == "8" and not current:
+		# The ungated advert is a single row keyed on the campaign id.
+		current.add((str(campaign.get("campaign_id") or ""), "0"))
 	gone = [entry for entry in sent if entry not in current]
 	if gone:
 		warning(
@@ -630,7 +701,8 @@ def _validate_quantity(campaign, type_code, error):
 	# Type 9 reads Units per Set on each row; the campaign Quantity is hidden.
 	if type_code in {"1", "6", "7", "10"} and quantity <= 0:
 		error(_("Quantity must be greater than 0 for this discount type."))
-	elif type_code == "5" and quantity < 0:
+	elif type_code in {"5", "8"} and quantity < 0:
+		# A receipt text counts blank or 0 as one unit, so only negatives are wrong.
 		error(_("Quantity cannot be negative."))
 
 
@@ -664,9 +736,23 @@ def _validate_amount(campaign, type_code, error, warning):
 		# The gift step is a money amount and may legitimately be small (e.g. 30).
 		if not has_value(value) or amount <= 0:
 			error(_("Amount is the receipt sum step for a Gift and must be greater than 0."))
+		elif amount == DEFAULT_AMOUNT:
+			warning(
+				_(
+					"Amount 9999 is the generic 'no limit' default; a Gift needs the basket sum that"
+					" triggers it (e.g. 30), otherwise it will never fire."
+				)
+			)
 		return
 
-	if type_code == "8" or type_code in SET_TYPES:
+	if type_code == "8":
+		# 0 means "no minimum receipt value"; the till compares it with the goods' sums.
+		if amount < 0:
+			error(_("Amount cannot be negative."))
+		return
+
+	if type_code in SET_TYPES:
+		# Type 9 ignores Amount; keep it away from the "0 disables the row" trap.
 		return
 
 	if amount == 0:
@@ -710,6 +796,15 @@ def _validate_roles(campaign, type_code, items, error):
 		)
 	if not triggers:
 		error(_("A Gift needs at least one Trigger row - the goods that qualify for it."))
+
+	if ROLE_BOTH in roles:
+		error(
+			_(
+				"A Gift needs the gift on its own row: the till ignores a Gift with fewer than"
+				" two rows, so Trigger & Discount cannot express one. Use a Discounted Good row"
+				" plus at least one Trigger Good row."
+			)
+		)
 
 
 def _validate_set(type_code, items, error):
@@ -755,6 +850,16 @@ def barcode_base_prices(barcodes):
 
 def build_examples(campaign, rows, prices):
 	"""Human examples for the form preview: ``[{"product": str, "lines": [str]}]``."""
+	adverts = [row for row in rows if row["Type"] == "8"]
+	if adverts:
+		# One advert however many goods gate it, so it gets one example.
+		return [
+			{
+				"product": campaign.get("promotion_name") or adverts[0]["ProductCode"],
+				"lines": _advert_lines(adverts),
+			}
+		]
+
 	set_totals = _set_totals(rows, prices) if any(row["Type"] == "9" for row in rows) else None
 
 	examples = []
@@ -791,6 +896,27 @@ def _set_totals(rows, prices):
 	return {"groups": groups, "regular_total": regular_total, "set_price": set_price}
 
 
+def _money(value):
+	return f"{value:.2f} €".replace(".", ",")
+
+
+def _advert_lines(rows):
+	"""The two lines a Receipt Text preview needs: the text and what gates it."""
+	row = rows[0]
+	lines = [_("Receipt prints: {0}").format(row["Name"])]
+	quantity = flt(row["Quantity"])
+	value = flt(row["Price"])
+	if quantity > 0 and value > 0:
+		lines.append(
+			_("Only when those goods reach {0} unit(s) or {1}").format(
+				format_decimal(quantity), _money(value)
+			)
+		)
+	elif quantity > 0:
+		lines.append(_("Only when those goods reach {0} unit(s)").format(format_decimal(quantity)))
+	return lines
+
+
 def _example_lines(campaign, row, base_price, set_totals=None):
 	price = flt(row["Price"])
 	percent = flt(row["DiscountAmount"])
@@ -804,11 +930,10 @@ def _example_lines(campaign, row, base_price, set_totals=None):
 	elif percent > 0 and base_price:
 		unit_price = flt(base_price * (1 - percent / 100), 2)
 
-	def money(value):
-		return f"{value:.2f} €".replace(".", ",")
+	money = _money
 
 	if type_code == "8":
-		return [_("Receipt prints: {0}").format(row["Name"])]
+		return _advert_lines([row])
 	if type_code == "9":
 		# The slot says which part of the set this row fills; Quantity is this good's
 		# units per set, so changing it changes both the regular value and the share.

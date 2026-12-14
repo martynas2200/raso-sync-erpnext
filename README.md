@@ -1,4 +1,8 @@
-Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data in sync using resilient background jobs, a persisted send queue, and configurable scheduling.
+<p align="center">
+  <img src="./raso_sync/public/raso_icon.svg" alt="Raso Sync Logo" width="200" style="width:200px; height:auto;" />
+</p>
+
+Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data in sync using background jobs, a persisted send queue, and configurable scheduling.
 
 ## Features
 
@@ -23,9 +27,10 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
   - Item Group
   - Item
   - Item Price
-  - Group discounts and sale prohibitions (`RASO Group Discount`)
-- Import of Sales and Returns from RASO to ERPNext, creating Sales Invoices with relevant items and payments
-- Import of Z Reports from RASO into the `Z Report` doctype
+  - Product discounts (from `RASO Product Discount` doctype)
+  - Group discounts and sale prohibitions (from `RASO Group Discount` doctype)
+- Import of POS Sales, Invoices and Returns to ERPNext doctypes
+- Import of Z Reports
 
 ## Installation
 
@@ -40,7 +45,7 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 
 ### RASO Retail server requirements
 
-- The TOP server must use data provider `KVITAS` (config `63`) with imports enabled (config `61 = 1`).
+- The server must use data provider `KVITAS` (config `63`) with imports enabled (config `61 = 1`).
 - Consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
 - Disable the composite group code setting (config `28 = 0`).
 
@@ -68,7 +73,7 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 - A barcode sold in a non-stock UOM is priced from its own active `Item Price` if one exists, otherwise from a derived `stock-UOM price × conversion factor` row rounded to 2 decimals. Package attributes (`PackageContentBarcode`/`PackageContentQty`) are never sent, because RASO over-counts when the same item is scanned in mixed UOMs (the bug needs to be reported); the goods `Name` instead carries a `UOM {factor}x` prefix, within the 80-character cut.
 - A price change takes effect at the next send. Editing an `Item Price` queues it immediately, but a price that changes purely because a `valid_from`/`valid_upto` window opened or closed fires no document event, so the nightly full sync is what propagates it. Keep `full_sync_time` enabled when using validity windows, otherwise an expiring `valid_upto` never reaches RASO and the discount price stays on the till.
 - Item groups: only the subtree below the configured `Sync Root Item Group` is exported (at any depth), and the root group itself is never sent. Its direct children are sent as `Level` 1 without `ParentCode`, so they become top-level groups in RASO.
-- Keep the item group tree shallow — three levels below the sync root is the practical UI limit. The POS resolves ancestry by walking `ParentCode` upward with a hard 10-hop guard (it logs "loop detected" and stops), while `ms.v_GoodsGroups` is a fixed three-level self-join: `G1/G2/G3` always mean me/parent/grandparent, so deeper groups only shift that window, and only levels 1–3 get a composite `ExtraInfo` when config `28 = 1`. Deeper groups still take part in group-based discount membership, but drop out of level filters and the composite-code modes.
+- Keep the item group tree shallow, **never more than 10 levels below the sync root** as the POS stops resolving ancestry after 10 hops upward. Three levels or fewer for anything that relies on level filters or composite codes (should be disabled). Deeper groups still take part in group-based discount membership, but drop out of those features.
 
 ## Group Discounts and Sale Prohibitions (DataType 6)
 

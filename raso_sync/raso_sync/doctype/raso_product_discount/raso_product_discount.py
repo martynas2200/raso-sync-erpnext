@@ -16,6 +16,7 @@ from frappe.utils import (
 
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 from raso_sync.utils.product_discounts import (
+	advert_quantity,
 	barcodes_for_items,
 	build_rows,
 	changed_row_quantities,
@@ -73,10 +74,21 @@ class RASOProductDiscount(Document):
 		self.promotion_name = clean_string(self.get("promotion_name"))
 		self.store_code = clean_string(self.get("store_code"))
 
+		self._default_advert_quantity()
 		self._validate_issues()
 		self._validate_identity_frozen()
 		self._validate_item_identity()
 		self._validate_identity_unique()
+
+	def _default_advert_quantity(self):
+		"""Store the one-unit floor a gated receipt text actually sends."""
+		if not self.is_new():
+			return
+		if clean_string(self.get("discount_type")) != "Receipt Text":
+			return
+		if not any(clean_string(row.get("item_code")) for row in self.get("items") or []):
+			return
+		self.quantity = advert_quantity(self)
 
 	def on_trash(self):
 		frappe.throw(
@@ -124,7 +136,7 @@ class RASOProductDiscount(Document):
 
 	def _validate_identity_unique(self):
 		"""Refuse a new campaign whose till rows already exist in another campaign."""
-		if not self.is_new() or (self.get("discount_type") or "").strip() == "Receipt Text":
+		if not self.is_new():
 			return
 		if not (self.get("date_from") and self.get("date_to")):
 			return
@@ -144,7 +156,8 @@ class RASOProductDiscount(Document):
 				c.name, c.campaign_id, c.promotion_name, c.discount_type, c.store_code,
 				c.date_from, c.date_to, c.time_from, c.time_to, c.weekdays,
 				c.card_required, c.card_type, c.card_group, c.pos_type, c.acode,
-				c.quantity, c.creation, c.enabled AS campaign_enabled,
+				c.quantity, c.new_price, c.discount_percent, c.amount_cap, c.receipt_text,
+				c.creation, c.enabled AS campaign_enabled,
 				i.item_code, i.uom, i.enabled AS item_enabled, i.role,
 				i.set_group, i.quantity_override
 			FROM `tabRASO Product Discount` c
@@ -184,6 +197,10 @@ class RASOProductDiscount(Document):
 					"pos_type": row.get("pos_type"),
 					"acode": row.get("acode"),
 					"quantity": row.get("quantity"),
+					"new_price": row.get("new_price"),
+					"discount_percent": row.get("discount_percent"),
+					"amount_cap": row.get("amount_cap"),
+					"receipt_text": row.get("receipt_text"),
 					"creation": row.get("creation"),
 					"enabled": row.get("campaign_enabled"),
 					"items": [],

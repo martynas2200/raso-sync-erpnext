@@ -55,7 +55,7 @@
   {
    "columns": 2,
    "depends_on": "eval:['Bundle','Gift'].includes(parent.discount_type)",
-   "description": "Trigger Good = counts towards the campaign. Discounted Good = gets the promo price or is the gift. Trigger & Discount = both.",
+   "description": "Trigger Good = counts towards the campaign. Discounted Good = gets the promo price or is the gift. Trigger & Discount = both roles on one good in a Bundle.",
    "fieldname": "role",
    "fieldtype": "Select",
    "in_list_view": 1,

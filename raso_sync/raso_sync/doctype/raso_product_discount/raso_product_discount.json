@@ -138,7 +138,7 @@
    "label": "Conditions"
   },
   {
-   "depends_on": "eval:!['Receipt Text','Product Set'].includes(doc.discount_type)",
+   "depends_on": "eval:doc.discount_type!='Product Set'",
    "description": "Meaning depends on the Discount Type.",
    "fieldname": "quantity",
    "fieldtype": "Float",
@@ -160,8 +160,8 @@
    "label": "Discount Percent"
   },
   {
-   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Gift'].includes(doc.discount_type)",
-   "description": "Safety cap (9999 = no limit). For Gift this is the receipt sum step. For Receipt Threshold it is the basket sum that opens the promo.",
+   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Gift','Receipt Text'].includes(doc.discount_type)",
+   "description": "Caps how much of these goods one receipt can discount. Below 100 it counts units, 100 and above it counts money (base price times units). Set 9999 for no limit.",
    "fieldname": "amount_cap",
    "fieldtype": "Currency",
    "default": "9999",
@@ -224,12 +224,10 @@
   {
    "fieldname": "section_break_items",
    "fieldtype": "Section Break",
-   "label": "Items",
-   "depends_on": "eval:doc.discount_type!='Receipt Text'"
+   "label": "Items"
   },
   {
-   "depends_on": "eval:doc.discount_type!='Receipt Text'",
-   "description": "Add one row per good. Bundle and Gift use Role; Product Set uses Units per Set; other types need only the Item.",
+   "description": "Add one row per good. Bundle and Gift use Role, Product Set uses Units per Set, Receipt Text uses the rows only as the condition for printing, other types need only the Item.",
    "fieldname": "items",
    "fieldtype": "Table",
    "label": "Items",
@@ -280,7 +278,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 18:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Raso Sync",
  "name": "RASO Product Discount",
