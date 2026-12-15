@@ -41,6 +41,8 @@ PRODUCT_FIELDS = (
 	"weekdays",
 	"new_price",
 	"discount_percent",
+	"quantity",
+	"amount_cap",
 	"card_required",
 	"store_code",
 )
@@ -76,7 +78,7 @@ GROUP_SCHEDULE_FIELDS = (
 )
 
 
-def promotions_for_items(item_codes, moment=None, throw_on_denied=True):
+def promotions_for_items(item_codes, moment=None, throw_on_denied=True, ignore_permissions=False):
 	"""``{item_code: [promotion, ...]}`` for promotions naming the item or targeting its group subtree."""
 	moment = moment or now_datetime()
 	item_codes = [code for code in unique(clean_string(code) for code in item_codes or []) if code]
@@ -84,9 +86,13 @@ def promotions_for_items(item_codes, moment=None, throw_on_denied=True):
 		return {}
 
 	# `get_all` below skips permission checks, so it is asked once, here.
-	readable = [
-		doctype for doctype in (PRODUCT_DOCTYPE, GROUP_DOCTYPE) if frappe.has_permission(doctype, "read")
-	]
+	readable = (
+		[PRODUCT_DOCTYPE, GROUP_DOCTYPE]
+		if ignore_permissions
+		else [
+			doctype for doctype in (PRODUCT_DOCTYPE, GROUP_DOCTYPE) if frappe.has_permission(doctype, "read")
+		]
+	)
 	if not readable:
 		if throw_on_denied:
 			raise frappe.PermissionError(_("Not permitted to read {0}.").format(_(PRODUCT_DOCTYPE)))
@@ -358,6 +364,8 @@ def _flatten_product_campaign(campaign, item_rows, moment):
 		"discount_type": campaign.get("discount_type"),
 		"new_price": campaign.get("new_price"),
 		"discount_percent": campaign.get("discount_percent"),
+		"quantity": campaign.get("quantity"),
+		"amount_cap": campaign.get("amount_cap"),
 		"card_required": cint(campaign.get("card_required")),
 		"store_code": campaign.get("store_code"),
 		"valid_from": campaign.get("date_from"),

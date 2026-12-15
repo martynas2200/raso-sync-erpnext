@@ -414,6 +414,19 @@ def test_two_different_uoms_become_no_answer(module, fake_frappe):
 	assert promotion["uom"] is None
 
 
+def test_a_campaign_row_carries_the_fields_a_print_label_needs(module, fake_frappe):
+	fake_frappe.get_all = _get_all(
+		child_rows=[item_row()],
+		campaigns=[campaign(quantity=2, amount_cap=30)],
+		items=[],
+	)
+
+	promotion = module.promotions_for_items(["COFFEE"], TUESDAY)["COFFEE"][0]
+
+	assert promotion["quantity"] == 2
+	assert promotion["amount_cap"] == 30
+
+
 def test_a_row_switched_off_for_the_item_does_not_apply(module, fake_frappe):
 	fake_frappe.get_all = _get_all(
 		child_rows=[item_row(), item_row(item_code="TEA", enabled=0)],
@@ -512,6 +525,24 @@ def test_no_permission_leaves_the_callers_view_unchanged(module, fake_frappe):
 
 	with pytest.raises(fake_frappe.PermissionError):
 		module.promotions_for_items(["COFFEE"], TUESDAY)
+
+
+def test_ignore_permissions_skips_the_tables_permission_check(module, fake_frappe):
+	# Label Maker renders for users who may print labels but may not open the
+	# promotion doctypes; the caller opted out of the table permission check.
+	def deny(*args, **kwargs):
+		raise AssertionError("permission check should be skipped")
+
+	fake_frappe.has_permission = deny
+	fake_frappe.get_all = _get_all(
+		child_rows=[item_row()],
+		campaigns=[campaign()],
+		items=[],
+	)
+
+	promotions = module.promotions_for_items(["COFFEE"], TUESDAY, ignore_permissions=True)
+
+	assert [row["name"] for row in promotions["COFFEE"]] == ["RPD-1"]
 
 
 def test_the_base_price_is_one_row_per_barcode_uom(module, fake_frappe):
