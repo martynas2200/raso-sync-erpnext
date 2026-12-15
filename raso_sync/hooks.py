@@ -51,7 +51,7 @@ add_to_apps_screen = [
 		"sequence_id": 900,  # low priority
 	}
 ]
-app_include_js = "/assets/raso_sync/js/promotion_status.js"
+app_include_js = "/assets/raso_sync/js/promotions.js"
 
 doctype_js = {
 	"Employee": "public/js/employee.js",

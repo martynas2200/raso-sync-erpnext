@@ -9,13 +9,6 @@ const DOCTYPES = ["RASO Product Discount", "RASO Group Discount"];
 // Where the section goes
 const SECTION_ANCHORS = { Item: "prices_html", "Item Price": "reference" };
 
-// The user's date format without its year ("dd-mm-yyyy" -> "DD-MM").
-const SHORT_DATE_FORMAT = frappe.datetime
-    .get_user_date_fmt()
-    .replace(/[-/.]?y{4}[-/.]?/i, "")
-    .replace(/^[-/.]|[-/.]$/, "")
-    .toUpperCase();
-
 frappe.raso.discount_campaigns = {
     render(frm) {
         const item_code = frm.doc.item_code;
@@ -119,18 +112,15 @@ function build_list($wrapper, item_code, overview) {
         empty_message: __("No promotion includes this item."),
         add_button: {
             label: __("New Campaign"),
-            action: () => new_campaign(item_code),
+            action: () => frappe.raso.promotions.new_campaign(item_code),
         },
-        on_row_click: (row) => frappe.set_route("Form", row.doctype, row.name),
+        on_row_click: (row) => frappe.raso.promotions.open(row),
         get_data() {
             return overview.then((data) => data.promotions || []);
         },
         before_render() {
             (this._all_data || []).forEach((row) => {
-                row.offer_text = offer_text(row);
-                row.validity_text = validity_text(row);
-                row.store_text = row.store_code || __("All shops");
-                row.status_label = frappe.raso.promotion_status.label(row.status);
+                Object.assign(row, frappe.raso.promotions.decorate(row));
             });
         },
         columns: [
@@ -151,73 +141,10 @@ function build_list($wrapper, item_code, overview) {
                 label: __("Promotion status"),
                 type: "badge",
                 fieldname: "status_label",
-                color: (row) => frappe.raso.promotion_status.theme(row.status),
+                color: (row) => frappe.raso.promotions.theme(row.status),
             },
         ],
     }).refresh();
-}
-
-function new_campaign(item_code) {
-    // `frappe.route_options` is consumed while the new document is built and only fills fields that already exist on it.
-    frappe.raso_prefill_item = item_code;
-    frappe.new_doc("RASO Product Discount");
-}
-
-function offer_text(row) {
-    const parts = [];
-    if (row.new_price) {
-        parts.push(format_currency(row.new_price));
-    }
-    if (row.discount_percent) {
-        parts.push(`${Number(row.discount_percent)}%`);
-    }
-    if (!parts.length && row.discount_type === "Gift") {
-        parts.push(__("Gift"));
-    }
-    if (row.card_required) {
-        parts.push(__("Card only"));
-    }
-    if (row.uom) {
-        parts.push(row.uom);
-    }
-    if (row.role) {
-        parts.push(__(row.role));
-    }
-    return parts.join(" · ");
-}
-
-function validity_text(row) {
-    const dates = [];
-    if (row.valid_from) {
-        dates.push(short_date(row.valid_from));
-    }
-    if (row.valid_to && row.valid_to !== row.valid_from) {
-        dates.push(short_date(row.valid_to));
-    }
-
-    // A weekly rule has no dates: it repeats until someone switches it off.
-    let text = dates.length ? dates.join(" - ") : row.weekdays ? __("Repeats weekly") : "";
-    if (row.time_from && row.time_to) {
-        const window = `${short_time(row.time_from)}-${short_time(row.time_to)}`;
-        text = text ? `${text} ${window}` : window;
-    }
-    return text;
-}
-
-function short_date(value) {
-    if (!value) {
-        return "";
-    }
-
-    const date = moment(value, frappe.defaultDateFormat);
-    if (date.year() !== moment().year()) {
-        return frappe.datetime.str_to_user(value);
-    }
-    return date.format(SHORT_DATE_FORMAT);
-}
-
-function short_time(value) {
-    return String(value).slice(0, 5);
 }
 
 frappe.ui.form.on("Item", {

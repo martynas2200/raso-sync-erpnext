@@ -6,6 +6,6 @@ frappe.listview_settings["RASO Group Discount"] = {
         if (!doc.raso_status) {
             return;
         }
-        return frappe.raso.promotion_status.indicator(doc.raso_status);
+        return frappe.raso.promotions.indicator(doc.raso_status);
     },
 };
