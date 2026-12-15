@@ -24,6 +24,7 @@
  ],
  "fields": [
   {
+   "description": "Printed on the receipt as the discount name.",
    "fieldname": "promotion_name",
    "fieldtype": "Data",
    "in_list_view": 1,

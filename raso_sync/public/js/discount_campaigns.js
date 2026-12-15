@@ -9,21 +9,6 @@ const DOCTYPES = ["RASO Product Discount", "RASO Group Discount"];
 // Where the section goes
 const SECTION_ANCHORS = { Item: "prices_html", "Item Price": "reference" };
 
-const STATUS_LABELS = {
-    running: __("Running now"),
-    outside: __("Not now"),
-    scheduled: __("Starts later"),
-    ended: __("Ended"),
-    off: __("Switched off"),
-};
-const STATUS_THEMES = {
-    running: "green",
-    outside: "orange",
-    scheduled: "blue",
-    ended: "gray",
-    off: "gray",
-};
-
 // The user's date format without its year ("dd-mm-yyyy" -> "DD-MM").
 const SHORT_DATE_FORMAT = frappe.datetime
     .get_user_date_fmt()
@@ -145,7 +130,7 @@ function build_list($wrapper, item_code, overview) {
                 row.offer_text = offer_text(row);
                 row.validity_text = validity_text(row);
                 row.store_text = row.store_code || __("All shops");
-                row.status_label = STATUS_LABELS[row.status] || "";
+                row.status_label = frappe.raso.promotion_status.label(row.status);
             });
         },
         columns: [
@@ -166,7 +151,7 @@ function build_list($wrapper, item_code, overview) {
                 label: __("Promotion status"),
                 type: "badge",
                 fieldname: "status_label",
-                color: (row) => STATUS_THEMES[row.status] || "gray",
+                color: (row) => frappe.raso.promotion_status.theme(row.status),
             },
         ],
     }).refresh();

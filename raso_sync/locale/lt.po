@@ -1445,7 +1445,7 @@ msgstr "Nefiskalinių kvitų skaičius"
 
 #: raso_sync/public/js/discount_campaigns.js:14
 msgid "Not now"
-msgstr "Ne dabar"
+msgstr "Dabar nevyksta"
 
 #: raso_sync/api/promotions.py:96
 msgid "Not permitted to read {0}."

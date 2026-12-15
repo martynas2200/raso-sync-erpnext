@@ -77,11 +77,7 @@ GROUP_SCHEDULE_FIELDS = (
 
 
 def promotions_for_items(item_codes, moment=None, throw_on_denied=True):
-	"""``{item_code: [promotion, ...]}`` for every promotion that reaches these items.
-
-	A product campaign reaches an item when one of its rows names it; a group rule
-	reaches it when the item's group, or any group above it, is the rule's group.
-	"""
+	"""``{item_code: [promotion, ...]}`` for promotions naming the item or targeting its group subtree."""
 	moment = moment or now_datetime()
 	item_codes = [code for code in unique(clean_string(code) for code in item_codes or []) if code]
 	if not item_codes:
@@ -147,7 +143,11 @@ def product_status(campaign, item_rows, moment):
 	"""Status of one campaign for one item, given that item's rows."""
 	if not cint(campaign.get("enabled")) or not any(row["enabled"] for row in item_rows):
 		return STATUS_OFF
+	return _campaign_window_status(campaign, moment)
 
+
+def _campaign_window_status(campaign, moment):
+	"""Status from a campaign's own dates, weekdays and daily window."""
 	status = _span_status(campaign.get("date_from"), campaign.get("date_to"), moment)
 	if status:
 		return status
@@ -159,6 +159,39 @@ def product_status(campaign, item_rows, moment):
 		return STATUS_OUTSIDE
 
 	return STATUS_RUNNING
+
+
+def product_statuses(names, moment=None):
+	"""``{campaign_name: status}`` for the given RASO Product Discount campaigns at ``moment``."""
+	names = [name for name in names if name]
+	if not names:
+		return {}
+
+	campaigns = frappe.get_all(
+		PRODUCT_DOCTYPE,
+		filters={"name": ("in", names)},
+		fields=["name", "enabled", "date_from", "date_to", "time_from", "time_to", "weekdays"],
+	)
+	item_rows = frappe.get_all(
+		PRODUCT_ITEM_DOCTYPE,
+		filters={"parenttype": PRODUCT_DOCTYPE, "parent": ("in", names)},
+		fields=["parent", "enabled"],
+	)
+	items_by_campaign = {}
+	for row in item_rows:
+		items_by_campaign.setdefault(row["parent"], []).append(row)
+
+	moment = moment or now_datetime()
+	statuses = {}
+	for campaign in campaigns:
+		rows = items_by_campaign.get(campaign["name"], [])
+		# A campaign without item rows (an ungated Receipt Text) still runs; otherwise one
+		# item row has to be enabled.
+		if not cint(campaign.get("enabled")) or (rows and not any(row["enabled"] for row in rows)):
+			statuses[campaign["name"]] = STATUS_OFF
+		else:
+			statuses[campaign["name"]] = _campaign_window_status(campaign, moment)
+	return statuses
 
 
 def group_status(rule, schedules, moment):
@@ -178,6 +211,78 @@ def group_status(rule, schedules, moment):
 	if not best:
 		return STATUS_OFF, None
 	return best[1], best[2]
+
+
+def group_statuses(names, moment=None):
+	"""``{rule_name: status}`` for the given RASO Group Discount rules at ``moment``."""
+	names = [name for name in names if name]
+	if not names:
+		return {}
+
+	rules = frappe.get_all(
+		GROUP_DOCTYPE,
+		filters={"name": ("in", names)},
+		fields=["name", "enabled"],
+	)
+	schedules = frappe.get_all(
+		GROUP_SCHEDULE_DOCTYPE,
+		filters={"parenttype": GROUP_DOCTYPE, "parent": ("in", names)},
+		fields=list(GROUP_SCHEDULE_FIELDS),
+		order_by="parent, idx",
+	)
+	schedules_by_rule = {}
+	for schedule in schedules:
+		schedules_by_rule.setdefault(schedule["parent"], []).append(schedule)
+
+	moment = moment or now_datetime()
+	return {
+		rule["name"]: group_status(rule, schedules_by_rule.get(rule["name"], []), moment)[0] for rule in rules
+	}
+
+
+def _document_list(doctype, args):
+	"""Run Frappe's standard document list endpoint with ``args`` as the request form."""
+	from frappe.api.v2 import document_list
+
+	form_dict = frappe.local.form_dict
+	try:
+		frappe.local.form_dict = args
+		return document_list(doctype)
+	finally:
+		frappe.local.form_dict = form_dict
+
+
+def _v2_query(args):
+	"""Map the list view's query args to the form ``document_list`` reads (``page_length`` becomes ``limit``)."""
+	query = {key: value for key, value in args.items() if key not in ("cmd", "doctype", "view")}
+	query["limit"] = query.pop("page_length", query.get("limit", 20))
+	return query
+
+
+def _compress_rows(rows):
+	"""Shape rows like ``frappe.desk.reportview.get`` returns (``keys``/``values``/``user_info``)."""
+	# Both v16 and v17 list views read this shape from a custom ``listview.method``.
+	from frappe.desk.reportview import compress
+
+	return compress(rows)
+
+
+@frappe.whitelist()
+def group_discount_list(**query):
+	"""Desk list rows for RASO Group Discount with ``raso_status`` attached via ``document_list``."""
+	rows = _document_list(GROUP_DOCTYPE, _v2_query(query))
+	statuses = group_statuses(row.get("name") for row in rows)
+	rows = [{**row, "raso_status": statuses.get(row.get("name"))} for row in rows]
+	return _compress_rows(rows)
+
+
+@frappe.whitelist()
+def product_discount_list(**query):
+	"""Desk list rows for RASO Product Discount with ``raso_status`` attached via ``document_list``."""
+	rows = _document_list(PRODUCT_DOCTYPE, _v2_query(query))
+	statuses = product_statuses(row.get("name") for row in rows)
+	rows = [{**row, "raso_status": statuses.get(row.get("name"))} for row in rows]
+	return _compress_rows(rows)
 
 
 def _schedule_status(schedule, moment):

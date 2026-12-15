@@ -114,6 +114,92 @@ def test_product_status(module, overrides, rows, expected):
 	assert module.product_status(campaign(**overrides), rows, TUESDAY) == expected
 
 
+def test_product_statuses_reads_campaigns_with_their_item_rows(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	fake_frappe.get_all = _get_all(
+		child_rows=[
+			item_row(parent="RPD-1"),
+			item_row(parent="RPD-2"),
+			item_row(parent="RPD-3"),
+		],
+		campaigns=[
+			campaign(),
+			campaign(name="RPD-2", enabled=0),
+			campaign(name="RPD-3", date_from="2027-01-01", date_to="2027-01-31"),
+		],
+		items=[],
+	)
+
+	statuses = module.product_statuses(["RPD-1", "RPD-2", "RPD-3"])
+
+	assert statuses == {"RPD-1": "running", "RPD-2": "off", "RPD-3": "scheduled"}
+
+
+def test_a_campaign_with_every_item_switched_off_is_off(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	fake_frappe.get_all = _get_all(
+		child_rows=[item_row(enabled=0)],
+		campaigns=[campaign()],
+		items=[],
+	)
+
+	assert module.product_statuses(["RPD-1"]) == {"RPD-1": "off"}
+
+
+def test_a_campaign_without_item_rows_still_has_a_status(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	fake_frappe.get_all = _get_all(child_rows=[], campaigns=[campaign()], items=[])
+
+	assert module.product_statuses(["RPD-1"]) == {"RPD-1": "running"}
+
+
+def test_no_campaign_names_means_no_product_status_queries(module, fake_frappe):
+	calls = []
+	fake_frappe.get_all = lambda *args, **kwargs: calls.append(args) or []
+
+	assert module.product_statuses([]) == {}
+	assert calls == []
+
+
+def test_the_product_list_rows_carry_their_derived_status(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	seen = {}
+
+	def document_list(doctype, args):
+		seen["doctype"] = doctype
+		seen["args"] = args
+		return [{"name": "RPD-1"}, {"name": "RPD-2"}]
+
+	def compress_rows(rows):
+		seen["rows"] = rows
+		return rows
+
+	monkeypatch.setattr(module, "_document_list", document_list)
+	monkeypatch.setattr(module, "_compress_rows", compress_rows)
+	fake_frappe.get_all = _get_all(
+		child_rows=[item_row(parent="RPD-1"), item_row(parent="RPD-2")],
+		campaigns=[campaign(), campaign(name="RPD-2", enabled=0)],
+		items=[],
+	)
+
+	rows = module.product_discount_list(
+		cmd="raso_sync.api.promotions.product_discount_list",
+		doctype="RASO Product Discount",
+		view="List",
+		fields=["`tabRASO Product Discount`.`name`"],
+		filters=[],
+		order_by="`tabRASO Product Discount`.`modified` desc",
+		start=0,
+		page_length=20,
+	)
+
+	assert [row["raso_status"] for row in rows] == ["running", "off"]
+	assert seen["rows"] == rows
+	assert seen["doctype"] == "RASO Product Discount"
+	assert seen["args"]["limit"] == 20
+	assert seen["args"]["fields"] == ["`tabRASO Product Discount`.`name`"]
+
+
 @pytest.mark.parametrize(
 	"schedule, expected",
 	[
@@ -144,6 +230,157 @@ def test_a_rule_shows_the_schedule_that_matters_most(module):
 
 	assert status == "running"
 	assert shown["date_from"] == "2026-12-01"
+
+
+def test_group_statuses_reads_each_rule_with_its_own_schedules(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	ended = {**PERIOD, "date_from": "2026-11-01", "date_to": "2026-11-30"}
+	running = {**PERIOD, "date_from": "2026-12-01", "date_to": "2026-12-31"}
+	future = {**running, "parent": "RGD-2", "date_from": "2027-01-01", "date_to": "2027-01-31"}
+	fake_frappe.get_all = _get_all(
+		child_rows=[],
+		campaigns=[],
+		items=[],
+		rules=[RULE, {**RULE, "name": "RGD-2"}],
+		schedules=[ended, running, future],
+	)
+
+	statuses = module.group_statuses(["RGD-1", "RGD-2"])
+
+	assert statuses == {"RGD-1": "running", "RGD-2": "scheduled"}
+
+
+def test_no_rule_names_means_no_status_queries(module, fake_frappe):
+	calls = []
+	fake_frappe.get_all = lambda *args, **kwargs: calls.append(args) or []
+
+	assert module.group_statuses([]) == {}
+	assert calls == []
+
+
+def test_the_list_rows_carry_their_derived_status(module, fake_frappe, monkeypatch):
+	monkeypatch.setattr(module, "now_datetime", lambda: TUESDAY)
+	seen = {}
+
+	def document_list(doctype, args):
+		seen["doctype"] = doctype
+		seen["args"] = args
+		return [
+			{"name": "RGD-1", "promotion_name": "Cheese week"},
+			{"name": "RGD-2", "promotion_name": "Old rule"},
+		]
+
+	def compress_rows(rows):
+		seen["rows"] = rows
+		return rows
+
+	monkeypatch.setattr(module, "_document_list", document_list)
+	monkeypatch.setattr(module, "_compress_rows", compress_rows)
+	fake_frappe.get_all = _get_all(
+		child_rows=[],
+		campaigns=[],
+		items=[],
+		rules=[RULE, {**RULE, "name": "RGD-2", "enabled": 0}],
+		schedules=[PERIOD],
+	)
+
+	rows = module.group_discount_list(
+		cmd="raso_sync.api.promotions.group_discount_list",
+		doctype="RASO Group Discount",
+		view="List",
+		fields=["`tabRASO Group Discount`.`name`"],
+		filters=[["RASO Group Discount", "enabled", "=", 1]],
+		order_by="`tabRASO Group Discount`.`modified` desc",
+		start=20,
+		page_length=20,
+	)
+
+	assert [row["raso_status"] for row in rows] == ["running", "off"]
+	assert seen["rows"] == rows
+	assert seen["doctype"] == "RASO Group Discount"
+	assert seen["args"] == {
+		"fields": ["`tabRASO Group Discount`.`name`"],
+		"filters": [["RASO Group Discount", "enabled", "=", 1]],
+		"start": 20,
+		"limit": 20,
+		"order_by": "`tabRASO Group Discount`.`modified` desc",
+	}
+
+
+def test_list_view_query_args_are_mapped_generically(module):
+	query = module._v2_query(
+		{
+			"cmd": "raso_sync.api.promotions.group_discount_list",
+			"doctype": "RASO Group Discount",
+			"view": "List",
+			"fields": ["name"],
+			"filters": [],
+			"order_by": "modified desc",
+			"start": 20,
+			"page_length": 50,
+			"any_future_arg": "x",
+		}
+	)
+
+	assert query == {
+		"fields": ["name"],
+		"filters": [],
+		"order_by": "modified desc",
+		"start": 20,
+		"limit": 50,
+		"any_future_arg": "x",
+	}
+	assert module._v2_query({"fields": ["name"]}) == {"fields": ["name"], "limit": 20}
+
+
+def test_the_rows_are_compressed_like_the_list_view_response(module, monkeypatch):
+	calls = {}
+	desk_module = types.ModuleType("frappe.desk")
+	reportview_module = types.ModuleType("frappe.desk.reportview")
+
+	def compress(rows):
+		calls["rows"] = rows
+		return {"keys": ["name", "raso_status"], "values": [["RGD-1", "running"]], "user_info": {}}
+
+	reportview_module.compress = compress
+	desk_module.reportview = reportview_module
+	monkeypatch.setitem(sys.modules, "frappe.desk", desk_module)
+	monkeypatch.setitem(sys.modules, "frappe.desk.reportview", reportview_module)
+
+	rows = [{"name": "RGD-1", "raso_status": "running"}]
+
+	assert module._compress_rows(rows) == {
+		"keys": ["name", "raso_status"],
+		"values": [["RGD-1", "running"]],
+		"user_info": {},
+	}
+	assert calls["rows"] is rows
+
+
+def test_the_list_query_runs_through_frappe_document_list(module, fake_frappe, monkeypatch):
+	original_form_dict = {"cmd": "raso_sync.api.promotions.group_discount_list"}
+	fake_frappe.local = types.SimpleNamespace(form_dict=original_form_dict)
+	calls = {}
+
+	api_module = types.ModuleType("frappe.api")
+	v2_module = types.ModuleType("frappe.api.v2")
+
+	def document_list(doctype):
+		calls["doctype"] = doctype
+		calls["form_dict"] = fake_frappe.local.form_dict
+		return [{"name": "RGD-1"}]
+
+	v2_module.document_list = document_list
+	api_module.v2 = v2_module
+	monkeypatch.setitem(sys.modules, "frappe.api", api_module)
+	monkeypatch.setitem(sys.modules, "frappe.api.v2", v2_module)
+
+	rows = module._document_list("RASO Group Discount", {"fields": ["name"], "limit": 20})
+
+	assert rows == [{"name": "RGD-1"}]
+	assert calls["doctype"] == "RASO Group Discount"
+	assert calls["form_dict"] == {"fields": ["name"], "limit": 20}
+	assert fake_frappe.local.form_dict is original_form_dict
 
 
 def test_a_campaign_is_one_flat_row(module, fake_frappe):
