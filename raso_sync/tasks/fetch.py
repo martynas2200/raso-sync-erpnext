@@ -102,11 +102,7 @@ def execute_fetch_task_worker(inform_user=False, ignore_workhours=False):
 				document = frappe.log_error("Raso Fetch Record Failed", error_details)
 				error_name = document.name if document else ""
 
-				update_export_status(
-					export_record.get("SyncDataExportId"),
-					status=STATUS_CODE_MAP["error"],
-					message="See error log " + error_name + " for details in ERPNext logs.",
-				)
+				_record_export_error(export_record, error_name)
 		logger.info(
 			"Fetch Task Completed. Processed: %s, Success: %s, Partial: %s, Failed: %s",
 			total_processed,
@@ -207,8 +203,7 @@ def process_export_record(export_record):
 		raise Exception(f"Empty SyncData for export {sync_id}")
 
 	logger.info("Processing export %s (Type: %s, Shop: %s)", sync_id, data_type, shop_no)
-	# Import data to ERPNext
-	import_result = import_data_internal(type=data_type, xml_data=sync_data_str)
+	import_result = import_data_internal(xml_data=sync_data_str)
 	frappe.db.commit()
 
 	status = import_result.get("status", "error")
@@ -257,3 +252,20 @@ def update_export_status(sync_id, status, message=None):
 	except Exception:
 		logger.exception("Error updating export status for %s", sync_id)
 		raise
+
+
+def _record_export_error(export_record, error_name):
+	"""Report a failed export back to RASO without aborting the whole batch."""
+	try:
+		update_export_status(
+			export_record.get("SyncDataExportId"),
+			status=STATUS_CODE_MAP["error"],
+			message="See error log " + error_name + " for details in ERPNext logs.",
+		)
+	except RASOServerUnavailableError:
+		raise
+	except Exception:
+		logger.error(
+			"Fetch Task: Could not report failure of export %s back to RASO",
+			export_record.get("SyncDataExportId"),
+		)

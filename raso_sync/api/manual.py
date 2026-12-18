@@ -1,10 +1,9 @@
-from datetime import datetime
-
 import frappe
 from frappe import _
 from frappe.utils.background_jobs import is_job_enqueued
 
-from ..db.connection import MSSQLConnectionManager
+from ..data_exports import system_today
+from ..db.connection import interactive_connection
 from ..tasks.send import DOCTYPE_TO_RASO_TYPE, QUEUE_DOCTYPE
 
 SEND_SCHEDULER_METHOD = "raso_sync.tasks.send.process_queued_marks"
@@ -49,13 +48,10 @@ def test_connection():
 		return {"success": False, "error": _("Database connection settings are incomplete")}
 
 	try:
-		connection = MSSQLConnectionManager.get_connection()
-
-		with connection.cursor() as cursor:
+		with interactive_connection() as connection, connection.cursor() as cursor:
 			cursor.execute("SELECT GETDATE() AS test_time;")
 			row = cursor.fetchone()
 			db_time = row["test_time"] if row else None
-		connection.close()
 
 		if db_time is not None:
 			message = _("Connection successful. Database time: {0}").format(db_time)
@@ -72,7 +68,7 @@ def manual_send(data_type, mode):
 	"""
 	Manually trigger send of data to RASO
 	Args:
-	    data_type: Type of data to send (goods, good_prices, good_groups, partners, all)
+	    data_type: Type of data to send (goods, good_prices, good_groups, group_discounts, partners, all)
 	    mode: Sync mode (fullsync or today)
 	"""
 	try:
@@ -84,7 +80,7 @@ def manual_send(data_type, mode):
 
 		date_from = None
 		if mode == "today":
-			date_from = datetime.now().strftime("%Y-%m-%d 00:00:00")
+			date_from = f"{system_today()} 00:00:00"
 
 		frappe.enqueue(
 			"raso_sync.tasks.send.execute_send_task_worker",

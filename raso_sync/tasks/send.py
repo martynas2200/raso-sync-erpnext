@@ -35,6 +35,8 @@ RASO_TYPES = {
 	"good_groups": 2,
 	"goods": 3,
 	"good_prices": 4,
+	"product_discounts": 5,
+	"group_discounts": 6,
 }
 
 # Reverse mapping: export code -> RASO_TYPES key
@@ -46,6 +48,8 @@ DOCTYPE_TO_RASO_TYPE = {
 	"Item Group": RASO_TYPES["good_groups"],
 	"Item": RASO_TYPES["goods"],
 	"Item Price": RASO_TYPES["good_prices"],
+	"RASO Group Discount": RASO_TYPES["group_discounts"],
+	"RASO Product Discount": RASO_TYPES["product_discounts"],
 }
 
 # Reverse mapping: export code -> DocType
@@ -209,6 +213,16 @@ def mark_doctype_for_sync(doc, method):
 			logger.debug(
 				"Marked Item Price %s for sync due to barcode change in Item %s", price_doc.name, item_code
 			)
+	# A package price change flips the Item between package content and a custom price, so the Item has to be resent too.
+	if doc.doctype == "Item Price" and doc.has_value_changed("price_list_rate"):
+		item_doc = frappe.get_doc("Item", doc.get("item_code"))
+		if item_doc.get("stock_uom") != doc.get("uom"):
+			_update_or_insert_queue_mark("Item", item_doc.name, method)
+			logger.debug(
+				"Marked Item %s for sync due to price change in Item Price %s with different UOM",
+				item_doc.name,
+				doc.name,
+			)
 
 	_update_or_insert_queue_mark(doc.doctype, doc.name, method)
 	logger.debug("Marked %s %s for sync due to event %s", doc.doctype, doc.name, method)
@@ -294,7 +308,8 @@ def execute_send_task_worker(
 	Args:
 	    export_type (str | int | list[str | int] | None): Type(s) of data to export,
 	        as names or numeric codes, or None for all types
-	    date_from (str, optional): Start date filter (YYYY-MM-DD format)
+		    date_from (str, optional): Only records modified at or after this timestamp
+		        (YYYY-MM-DD or ISO datetime)
 	    queue_marks (dict[str, list[QueueMark]] | None): Queue marks captured before enqueueing
 	    full_sync_doctypes (list[str] | None): Doctypes that require full-sync fallback
 			inform_user (bool): Whether to inform the user via real-time message (default: False)
@@ -330,6 +345,8 @@ def execute_send_task_worker(
 						doctype,
 						(queue_marks or {}).get(doctype, []),
 					)
+					if record_count:
+						_mark_sent(doctype, target_docnames)
 				frappe.publish_realtime(
 					event="msgprint",
 					message={
@@ -365,6 +382,21 @@ def execute_send_task_worker(
 		raise
 
 
+def _mark_sent(doctype: str, docnames: list[str]) -> None:
+	"""Remember which product discount rows went out."""
+	if doctype != "RASO Product Discount":
+		return
+
+	try:
+		from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
+			mark_sent,
+		)
+
+		mark_sent(docnames)
+	except Exception:
+		logger.warning("Could not record the sent product discount rows", exc_info=True)
+
+
 def export_and_send_type(
 	export_type, date_from=None, docnames: list[str] | None = None, force_full_sync=False
 ):
@@ -373,7 +405,7 @@ def export_and_send_type(
 
 	Args:
 	    export_type (str): Type of data to export RASO_TYPE
-	    date_from (str, optional): Start date filter
+	    date_from (str, optional): Only records modified at or after this timestamp
 
 	Returns the number of records exported
 
@@ -391,6 +423,9 @@ def export_and_send_type(
 		export_data = export_for_raso(export_type, full_sync=0, docnames=docnames)
 	else:
 		export_data = export_for_raso(export_type, full_sync=0 if date_from else 1, date_from=date_from)
+
+	if export_data.tag == "Error":
+		raise Exception(export_data.findtext("Message") or "unknown error")
 
 	logger.debug("Exporting type %s...", export_type)
 

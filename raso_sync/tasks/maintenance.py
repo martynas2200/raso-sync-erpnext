@@ -27,6 +27,30 @@ def execute_maintenance_task():
 	)
 
 
+def cleanup_expired_discounts() -> None:
+	"""Delete discount campaigns and group rules that ended long ago."""
+	from raso_sync.raso_sync.doctype.raso_group_discount.raso_group_discount import (
+		cleanup_expired_group_discounts,
+	)
+	from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
+		cleanup_expired_campaigns,
+	)
+
+	removed = {}
+	for doctype, cleanup in (
+		("RASO Product Discount", cleanup_expired_campaigns),
+		("RASO Group Discount", cleanup_expired_group_discounts),
+	):
+		try:
+			removed[doctype] = cleanup()
+		except Exception:
+			logger.warning("Could not clean up expired %s documents", doctype, exc_info=True)
+			removed[doctype] = 0
+
+	if any(removed.values()):
+		logger.info("Removed expired discount documents: %s", removed)
+
+
 @mssql_session
 @with_msgprint_logging(logger)
 def execute_maintenance_task_worker(inform_user=False):

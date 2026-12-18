@@ -3,15 +3,15 @@
 import traceback
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from datetime import datetime
 
 import frappe
+from erpnext.stock.get_item_details import get_conversion_factor
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import flt, get_time, getdate
 
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 
-from .utils import summarize_import_results
+from . import summarize_import_results
 
 
 def sales_internal(xml_data=None):
@@ -42,36 +42,38 @@ def sales_internal(xml_data=None):
 			"message": "Invalid root element. Expected 'SalesSync'",
 		}
 
-	try:
-		validation_result = validate_sales_payments(root)
-		if not validation_result["valid"]:
-			frappe.log_error(
-				"RASO Payment Validation Error", f"Payment validation failed: {validation_result}"
-			)
-			return {
-				"status": "error",
-				"message": _(
-					"Payment validation failed: The sum of individual payments does not match the total payments in the document."
-				),
-			}
+	sales_nodes = root.findall("Sales")
+	partner = get_partner(root)  # type 1 payloads carry the client on the root
+	if partner and len(sales_nodes) != 1:  # InvoiceNo cannot be shared by several records.
+		return {
+			"status": "error",
+			"message": "A partner invoice payload must contain exactly one Sales record.",
+		}
 
-		# Process each receipt with per-record isolation.
+	try:
+		if partner is None or root.findall("Payments"):
+			validation_result = validate_sales_payments(root)
+			if not validation_result["valid"]:
+				frappe.log_error(
+					"RASO Payment Validation Error", f"Payment validation failed: {validation_result}"
+				)
+				return {
+					"status": "error",
+					"message": _(
+						"Payment validation failed: The sum of individual payments does not match the total payments in the document."
+					),
+				}
+
 		response = {"status": "success", "message": "", "results": []}
 
-		for i, sale in enumerate(root.findall("Sales")):
-			savepoint_name = f"sales_import_{i}"
+		for i, sale in enumerate(sales_nodes):
 			try:
-				frappe.db.savepoint(savepoint_name)
 				type = get_sales_type(sale)
-				result = process_sales(sale, type)
+				result = process_sales(sale, type, partner)
 				response["results"].append(result)
-
-				if result["status"] == "error":
-					frappe.db.rollback(save_point=savepoint_name)
-				else:
-					frappe.db.commit()
+				frappe.db.commit()
 			except Exception as e:
-				frappe.db.rollback(save_point=savepoint_name)
+				frappe.db.rollback()
 				frappe.log_error(
 					"RASO Import Record Error",
 					f"Record {i}: {traceback.format_exc()}",
@@ -97,16 +99,82 @@ def sales_internal(xml_data=None):
 		return {"status": "error", "message": str(e)[:50] if str(e) else "An unknown error occurred."}
 
 
+def get_partner(root):
+	"""Read the partner attributes. Anonymous POS receipts (type 0) have no partner attributes and return ``None``.
+
+	Returns:
+	    dict|None: ``code`` (PartnerCode), ``name`` (PartnerName), ``vat`` (PartnerVATCode),
+	    ``address`` (PartnerAddress) and ``invoice_no`` (root InvoiceNo).
+	"""
+	code = (root.get("PartnerCode") or "").strip()
+	name = (root.get("PartnerName") or "").strip()
+	vat = (root.get("PartnerVATCode") or "").strip()
+	if not (code or name or vat):
+		return None
+
+	return {
+		"code": code,
+		"name": name,
+		"vat": vat,
+		"address": (root.get("PartnerAddress") or "").strip(),
+		"invoice_no": (root.get("InvoiceNo") or "").strip(),
+	}
+
+
+def find_customer(partner):
+	"""Return the existing Customer for ``partner``, matching on business code then VAT number."""
+	code = partner.get("code")
+	if code and (name := frappe.db.get_value("Customer", {"business_code": code}, "name")):
+		return name
+
+	vat = partner.get("vat")
+	if vat:
+		return frappe.db.get_value("Customer", {"tax_id": vat}, "name")
+
+	return None
+
+
+def create_customer(partner):
+	"""Create the Customer for a partner that has not been seen before."""
+	customer = frappe.new_doc("Customer")
+	customer.customer_name = partner.get("name") or partner.get("code")
+	customer.customer_type = "Company"
+	customer.customer_group = (
+		frappe.db.get_single_value("Selling Settings", "customer_group") or "All Customer Groups"
+	)
+	customer.territory = frappe.db.get_single_value("Selling Settings", "territory") or "All Territories"
+	if partner.get("code"):
+		customer.business_code = partner["code"]
+	if partner.get("vat"):
+		customer.tax_id = partner["vat"]
+
+	try:
+		customer.insert(ignore_permissions=True)
+	except Exception:
+		# `business_code` is unique: a concurrent import may have created the same customer.
+		existing = find_customer(partner)
+		if existing:
+			return existing
+		raise
+
+	return customer.name
+
+
+def resolve_customer(partner):
+	"""Return the Customer for a partner, creating it on first sight."""
+	existing = find_customer(partner)
+	if existing:
+		return existing
+	return create_customer(partner)
+
+
 def get_payment_code(payment_node):
 	"""
 	Extract payment code from Payment node.
 	Tries 'CODE' first, then 'PAYMETHOD'.
 	Raises ValueError if both are missing or empty.
 	"""
-	code = payment_node.find("CODE").text if payment_node.find("CODE") is not None else None
-	if not code:
-		code = payment_node.find("PAYMETHOD").text if payment_node.find("PAYMETHOD") is not None else None
-
+	code = payment_node.findtext("CODE") or payment_node.findtext("PAYMETHOD")
 	if not code:
 		raise ValueError("Missing or empty CODE and PAYMETHOD in Payment node.")
 
@@ -136,7 +204,7 @@ def validate_sales_payments(root):
 					"valid": False,
 					"error": _("Payment validation failed: ") + str(e),
 				}
-			amount = flt(payment.find("AMOUNT").text)
+			amount = flt(payment.findtext("AMOUNT"))
 			sales_payments[code] += amount
 
 	# Get the totals from Payments nodes
@@ -150,7 +218,7 @@ def validate_sales_payments(root):
 				"valid": False,
 				"error": _("Payment validation failed: ") + str(e),
 			}
-		amount = flt(payment.find("AMOUNT").text)
+		amount = flt(payment.findtext("AMOUNT"))
 		total_payments[code] += amount
 
 	# Validate that sums match for each payment code
@@ -222,10 +290,6 @@ def submit_invoice(invoice, receipt_no, max_attempts=MAX_SUBMIT_ATTEMPTS):
 				raise
 
 			frappe.db.rollback()
-			frappe.log_error(
-				f"RASO Receipt {receipt_no} Submission Retry",
-				f"Attempt {attempt}/{max_attempts} failed with a retryable DB error: {e!s}",
-			)
 			invoice.reload()
 
 
@@ -241,12 +305,48 @@ def get_receipt_number(receipt_no, shop_no, pos_no, settings=None):
 	return f"{receipt_no}"
 
 
-def check_existing_invoice(receipt):
+def get_existing_invoice(receipt):
+	"""Return the live invoice already booked for ``receipt``, otherwise None."""
+	rows = frappe.get_all(
+		"Sales Invoice",
+		filters={"raso_receipt_no": receipt, "docstatus": ("<", 2)},
+		fields=["name", "docstatus", "customer"],
+		order_by="docstatus desc, modified desc",
+		limit_page_length=1,
+	)
+	return rows[0] if rows else None
+
+
+def plan_for_existing_invoice(existing_invoice, customer):
+	"""Decide what an import has to do when the receipt is already booked.
+
+	Returns:
+	    str: ``create`` (nothing booked yet), ``skip`` (already booked for the same client),
+	    ``replace`` (a draft, discarded and rebuilt) or ``amend`` (a submitted invoice, which has
+	    to be cancelled and re-booked as an amendment).
+
+	A late type 0 payload must never move a correctly attributed invoice back to the default
+	customer, so the stored invoice always wins over the freshly resolved one.
 	"""
-	Check if a Sales Invoice with the given receipt number already exists.
-	Returns the name of the invoice if it exists, otherwise None.
-	"""
-	return frappe.db.get_value("Sales Invoice", {"raso_receipt_no": receipt}, "name")
+	if not existing_invoice:
+		return "create"
+	if existing_invoice.customer == customer:
+		return "skip"
+	if existing_invoice.docstatus == 1:
+		return "amend"
+	return "replace"
+
+
+ISSUED_STANDARD_VAT = "Issued SF: Standard VAT invoice"
+ISSUED_CREDIT_VAT = "Issued KS: Credit VAT invoice"
+
+
+def set_issued_invoice_type(invoice):
+	"""Mark a partner invoice for i.SAF, when the lithuania_compliance fields are installed."""
+	if not frappe.get_meta("Sales Invoice").has_field("invoice_type_lt"):
+		return
+
+	invoice.invoice_type_lt = ISSUED_CREDIT_VAT if invoice.is_return else ISSUED_STANDARD_VAT
 
 
 def get_invoice_price_list():
@@ -267,18 +367,21 @@ def get_invoice_price_list():
 	raise ValueError("No enabled selling price list is configured.")
 
 
-def process_sales(sales_node, type=0):
+def process_sales(sales_node, type=0, partner=None):
 	"""
 	Process a single sales receipt or return
 
 	Args:
 	    sales_node: ElementTree node for Sales element
 	    type (int): DataType - 0 for Sales, 3 for Returns
+	    partner (dict|None): client carried by a type 1 root element, None for anonymous receipts
 	"""
 	try:
 		receipt_no = sales_node.get("ReceiptNo")
-		posting_date = datetime.strptime(sales_node.get("SaleDate"), "%Y-%m-%d").date()
-		posting_time = datetime.strptime(sales_node.get("SaleTime"), "%H:%M:%S").time()
+		sale_date = sales_node.get("SaleDate")
+		sale_time = sales_node.get("SaleTime")
+		posting_date = getdate(sale_date) if sale_date else None
+		posting_time = get_time(sale_time) if sale_time else None
 		user_id = sales_node.get("UserId")
 		shop_no = sales_node.get("ShopNo") or ""
 		pos_no = sales_node.get("PosNo") or ""
@@ -294,14 +397,33 @@ def process_sales(sales_node, type=0):
 
 		receipt = get_receipt_number(receipt_no, shop_no, pos_no, settings)
 
-		# Check for existing invoice with the same raso_receipt_no
-		existing_invoice = check_existing_invoice(receipt)
-		if existing_invoice:
+		customer = settings.default_customer
+		if partner:
+			customer = resolve_customer(partner) or settings.default_customer
+
+		# Check for an invoice already booked for this receipt
+		existing_invoice = get_existing_invoice(receipt)
+		plan = plan_for_existing_invoice(existing_invoice, customer)
+		if plan == "skip":
 			return {
 				"receipt_no": receipt_no,
 				"status": "skipped",
 				"message": f"Invoice {receipt} already exists",
 			}
+
+		# The type 1 payload names the invoice; ERPNext's document name has to match it.
+		invoice_no = (partner or {}).get("invoice_no") or None
+		if invoice_no and frappe.db.exists("Sales Invoice", invoice_no):
+			own_draft = plan == "replace" and existing_invoice.name == invoice_no
+			if not own_draft:
+				return {
+					"receipt_no": receipt_no,
+					"status": "error",
+					"message": _("Invoice number {0} is already used by another Sales Invoice").format(
+						invoice_no
+					),
+				}
+
 		# Prepare Sales Invoice document
 		invoice = frappe.new_doc("Sales Invoice")
 		invoice.posting_date = posting_date
@@ -312,7 +434,7 @@ def process_sales(sales_node, type=0):
 			if (type == 3 and settings.debit_to_account_returns)
 			else settings.debit_to_account
 		)
-		invoice.customer = settings.default_customer
+		invoice.customer = customer
 		invoice.ignore_pricing_rule = 1
 		invoice.is_pos = 1
 		invoice.flags.ignore_pos_profile = 1
@@ -333,11 +455,7 @@ def process_sales(sales_node, type=0):
 		if settings.vat_account:
 			vat = 0.00
 			for sale in sales_node.findall("Sale"):
-				vatsum = flt(sale.find("VATSUM").text) if sale.find("VATSUM") is not None else 0
-				vatsum_manual = (
-					flt(sale.find("VATSUMMANUAL").text) if sale.find("VATSUMMANUAL") is not None else 0
-				)
-				vat += vatsum + vatsum_manual
+				vat += flt(sale.findtext("VATSUM")) + flt(sale.findtext("VATSUMMANUAL"))
 			invoice.append(
 				"taxes",
 				{
@@ -363,27 +481,38 @@ def process_sales(sales_node, type=0):
 			elif settings.add_payments_to_invoices and type == 0:
 				add_payment_to_invoice(settings, invoice, payment, code)
 
-		invoice.save()
+		if plan == "amend":
+			frappe.get_doc("Sales Invoice", existing_invoice.name).cancel()
+			invoice.amended_from = (
+				existing_invoice.name
+			)  # Technically not needed, but makes the amendment chain more obvious in the UI.
+		elif plan == "replace":
+			frappe.delete_doc("Sales Invoice", existing_invoice.name, ignore_permissions=True, force=True)
+
+		# Set while still a draft: a partner may report this invoice in i.SAF
+		if partner:
+			set_issued_invoice_type(invoice)
+
+		invoice.insert(set_name=invoice_no)
 		frappe.db.commit()
 
 		# Checks before submission
 		# - Verify stock levels if negative stock not allowed
-		# - Verify if all items were found
-		error_list = ""
-
-		if hasattr(invoice, "_item_lookup_errors") and invoice._item_lookup_errors:
-			error_list = "<br>".join(invoice._item_lookup_errors)
+		# - Verify if all items and barcode UOMs could be resolved
+		error_list = list(getattr(invoice, "_import_errors", None) or [])
 
 		for item in invoice.items:
+			# stock_qty is the quantity expressed in the item's stock UOM, which is what stock holds
+			required_qty = flt(item.get("stock_qty")) or flt(item.qty)
 			if (
 				not company_uses_negative_stock
-				and flt(item.actual_qty) < flt(item.qty)
-				and item.maintain_stock
+				and flt(item.actual_qty) < required_qty
+				and frappe.get_cached_value("Item", item.item_code, "is_stock_item")
 			):
-				error_list += _("Insufficient stock for item") + f"- {item.item_code}"
+				error_list.append(_("Insufficient stock for item") + f" - {item.item_code}")
 
 		if error_list:
-			add_comment(invoice, _("Invoice Creation Failed") + f" {receipt_no}", error_list)
+			add_comment(invoice, _("Invoice Creation Failed") + f" {receipt_no}", "<br>".join(error_list))
 
 			return {
 				"receipt_no": receipt_no,
@@ -396,6 +525,7 @@ def process_sales(sales_node, type=0):
 				"status": "success",
 				"message": _("Invoice created (not submitted as per settings)"),
 			}
+
 		try:
 			submit_invoice(invoice, receipt_no)
 			frappe.db.commit()
@@ -427,81 +557,72 @@ def process_sales(sales_node, type=0):
 		}
 
 
+def add_invoice_error(invoice, message):
+	"""Record a problem that must keep an otherwise created invoice from being submitted."""
+	if getattr(invoice, "_import_errors", None) is None:
+		invoice._import_errors = []
+	invoice._import_errors.append(message)
+
+
 def add_item_to_invoice(invoice, sale_node):
 	"""
 	Add an item to the sales invoice
 	"""
 	settings = RASOSyncSettings.get_settings()
-	code = sale_node.find("CODE").text
-	vcode = sale_node.find("VCODE").text
-	name_element = sale_node.find("NAME")
-	if name_element is None:  # Check for alternate field name
-		name_element = sale_node.find("n")
+	code = (sale_node.findtext("CODE") or "").strip()
+	vcode = (sale_node.findtext("VCODE") or "").strip()
 
-	qty = flt(sale_node.find("QTY").text) if sale_node.find("QTY") is not None else 0
-	amount = flt(sale_node.find("AMOUNT").text) if sale_node.find("AMOUNT") is not None else 0
-
-	qty_manual = flt(sale_node.find("QTYMANUAL").text) if sale_node.find("QTYMANUAL") is not None else 0
-	amount_manual = (
-		flt(sale_node.find("AMOUNTMANUAL").text) if sale_node.find("AMOUNTMANUAL") is not None else 0
-	)
-	vat = flt(sale_node.find("VATSUM").text) if sale_node.find("VATSUM") is not None else 0
-	vat_manual = flt(sale_node.find("VATSUMMANUAL").text) if sale_node.find("VATSUMMANUAL") is not None else 0
-	discount = flt(sale_node.find("DISCOUNT").text) if sale_node.find("DISCOUNT") is not None else 0
-	vat += vat_manual
-	final_qty = qty + qty_manual
-	final_amount = amount + amount_manual
+	final_qty = flt(sale_node.findtext("QTY")) + flt(sale_node.findtext("QTYMANUAL"))
+	final_amount = flt(sale_node.findtext("AMOUNT")) + flt(sale_node.findtext("AMOUNTMANUAL"))
+	vat = flt(sale_node.findtext("VATSUM")) + flt(sale_node.findtext("VATSUMMANUAL"))
+	discount = flt(sale_node.findtext("DISCOUNT"))
 
 	if final_qty == 0:
 		return
 
-	rate = abs((final_amount - vat) / final_qty) if final_qty != 0 else 0
+	rate = abs((final_amount - vat) / final_qty)
 
 	# Determine item - lookup priority: barcode (stripped) > barcode (full) > VCODE
 	item_code = None
 	barcode_uom = None
+	stripped_code = code.lstrip("0")
 
 	# 1. Barcode lookup by stripped code (no leading zeros)
-	stripped_code = code.lstrip("0")
-	barcode_record = frappe.db.get_value("Item Barcode", {"barcode": stripped_code}, ["parent", "uom"])
-	if barcode_record:
-		item_code = barcode_record[0]
-		barcode_uom = barcode_record[1]
+	if stripped_code:
+		barcode_record = frappe.db.get_value("Item Barcode", {"barcode": stripped_code}, ["parent", "uom"])
+		if barcode_record:
+			item_code = barcode_record[0]
+			barcode_uom = barcode_record[1]
 
-		# 2. Barcode lookup by full code
-	if not item_code:
+	# 2. Barcode lookup by full code
+	if not item_code and code and code != stripped_code:
 		barcode_record = frappe.db.get_value("Item Barcode", {"barcode": code}, ["parent", "uom"])
 		if barcode_record:
 			item_code = barcode_record[0]
 			barcode_uom = barcode_record[1]
 
 	# 3. Fall back to VCODE
-	if not item_code and vcode and vcode[0].isalpha():
+	if not item_code and vcode and vcode[0].isalpha() and frappe.db.exists("Item", vcode):
 		item_code = vcode
-		item_exists = frappe.db.exists("Item", item_code)
-		if not item_exists:
-			item_code = None
 
 	if not item_code:
 		# Use default item
 		error_msg = f"Item not found: CODE={code}, VCODE={vcode}. Using default item: {settings.default_item}"
 		frappe.log_error("RASO Import - No item", error_msg)
 
-		if settings.default_item:
-			item_code = settings.default_item
-		else:
+		if not settings.default_item:
 			raise ValueError("No item found and no default item set in RASO Sync Settings.")
 
-	# Determine UOM - use barcode's UOM if found via barcode, otherwise Item's stock UOM
-	if barcode_uom:
-		stock_uom = barcode_uom
-	else:
-		item_doc = frappe.get_doc("Item", item_code)
-		stock_uom = item_doc.stock_uom if item_doc and item_doc.stock_uom else "Nos"
-		if not item_doc:
-			raise ValueError(f"Item {item_code} does not exist.")
-		if not stock_uom:
-			raise ValueError(f"Item {item_code} does not have a stock UOM defined.")
+		item_code = settings.default_item
+		add_invoice_error(invoice, f"Item not found with a barcode {code}, kodu {vcode}")
+
+	# The barcode tells us the UOM the item was scanned in, the item keeps its own stock UOM
+	stock_uom = frappe.get_cached_value("Item", item_code, "stock_uom")
+	if not stock_uom:
+		raise ValueError(f"Item {item_code} does not have a stock UOM defined.")
+
+	uom = barcode_uom or stock_uom
+	conversion_factor = get_conversion_factor(item_code, uom).get("conversion_factor")
 
 	if discount > 0:
 		enhanced_description = f"Discount: {discount:.2f} EUR"
@@ -520,8 +641,9 @@ def add_item_to_invoice(invoice, sale_node):
 	item_dict = {
 		"item_code": item_code,
 		"qty": final_qty,
+		"uom": uom,
 		"stock_uom": stock_uom,
-		"uom": stock_uom,
+		"conversion_factor": conversion_factor,
 		"rate": rate,
 		"amount": abs(final_amount),
 		"description": enhanced_description,
@@ -529,19 +651,13 @@ def add_item_to_invoice(invoice, sale_node):
 		"has_item_scanned": 1,
 	}
 
-	if rate <= 0.004:
+	if final_amount == 0 and discount > 0:
 		item_dict["is_free_item"] = 1
 		item_dict["discount_percentage"] = 100
 	elif discount > 0:
 		item_dict["discount_amount"] = discount
 
 	invoice.append("items", item_dict)
-
-	# Forward the comment
-	if "settings" in locals() and settings.default_item and item_code == settings.default_item:
-		if not hasattr(invoice, "_item_lookup_errors"):
-			invoice._item_lookup_errors = []
-		invoice._item_lookup_errors.append(f"Item not found with a barcode {code}, kodu {vcode}")
 
 
 def get_payment_account(payment_method_name, company):
@@ -571,7 +687,7 @@ def add_payment_to_invoice(settings, invoice, payment_node, code=None):
 	if not code:
 		code = get_payment_code(payment_node)
 
-	amount = flt(payment_node.find("AMOUNT").text)
+	amount = flt(payment_node.findtext("AMOUNT"))
 
 	payment_method = RASOSyncSettings.get_payment_method_mapping(code)
 
@@ -605,9 +721,6 @@ def get_sales_type(sales_node):
 	Determine the sales type (0 for Sales, 3 for Returns) based on Sale items
 	"""
 	for sale in sales_node.findall("Sale"):
-		qty = flt(sale.find("QTY").text) if sale.find("QTY") is not None else 0
-		qty_manual = flt(sale.find("QTYMANUAL").text) if sale.find("QTYMANUAL") is not None else 0
-		final_qty = qty + qty_manual
-		if final_qty < 0:
+		if flt(sale.findtext("QTY")) + flt(sale.findtext("QTYMANUAL")) < 0:
 			return 3  # Return
 	return 0  # Sale

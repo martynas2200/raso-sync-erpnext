@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RASO Sync VERSION\n"
 "Report-Msgid-Bugs-To: raso@ekranas.info\n"
-"POT-Creation-Date: 2026-09-28 16:47+0141\n"
-"PO-Revision-Date: 2026-09-28 16:47+0141\n"
+"POT-Creation-Date: 2026-12-14 18:57+0018\n"
+"PO-Revision-Date: 2026-12-14 18:57+0018\n"
 "Last-Translator: raso@ekranas.info\n"
 "Language-Team: raso@ekranas.info\n"
 "MIME-Version: 1.0\n"
@@ -18,1225 +18,2811 @@ msgstr ""
 
 #. Option for the 'Fiscal Module VAT Code' (Select) field in DocType 'RASO Item
 #. Tax Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:26
 msgid "1 (A)"
+msgstr ""
+
+#. Description of the 'Days of Week' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:128
+msgid "1 = Monday ... 7 = Sunday."
 msgstr ""
 
 #. Option for the 'Fiscal Module VAT Code' (Select) field in DocType 'RASO Item
 #. Tax Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:26
 msgid "2 (B)"
 msgstr ""
 
 #. Option for the 'Fiscal Module VAT Code' (Select) field in DocType 'RASO Item
 #. Tax Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:26
 msgid "3 (C)"
 msgstr ""
 
 #. Option for the 'Fiscal Module VAT Code' (Select) field in DocType 'RASO Item
 #. Tax Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:26
 msgid "4 (D)"
 msgstr ""
 
 #. Option for the 'Fiscal Module VAT Code' (Select) field in DocType 'RASO Item
 #. Tax Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:26
 msgid "5 (E)"
 msgstr ""
 
-#. Name of a role
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
-msgid "Account Manager"
+#: raso_sync/utils/product_discounts.py:785
+msgid "A Bundle needs at least one Discounted row."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:783
+msgid "A Bundle needs at least one Trigger row."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:798
+msgid "A Gift needs at least one Trigger row - the goods that qualify for it."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:802
+msgid "A Gift needs the gift on its own row: the till ignores a Gift with fewer than two rows, so Trigger & Discount cannot express one. Use a Discounted Good row plus at least one Trigger Good row."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:792
+msgid "A Gift takes exactly one Discounted row - the gift itself. To give several, raise Quantity."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:30 raso_sync/public/js/employee.js:157
+msgid "A POS password is required."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:689
+msgid "A Product Set needs a total set price greater than 0."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:99
+msgid "A RASO user group code is required."
+msgstr ""
+
+#: raso_sync/employee_mapping.py:54
+msgid "A Sales Person named {0} already exists and belongs to another employee. Select it in the Sales Person field or fix this inconsistency by editing the existing Sales Person instead."
+msgstr ""
+
+#: raso_sync/api/product_discounts.py:49
+msgid "A campaign document is required."
 msgstr ""
 
 #. Description of the 'Debit To Account (Returns)' (Link) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:87
 msgid "Account to use for return transactions. If not set, the default debit account will be used."
 msgstr ""
 
 #. Label of the general_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:65
 msgid "Accounting Settings"
+msgstr ""
+
+#. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:163
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:320
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:655
+msgid "Accounts Manager"
+msgstr ""
+
+#. Name of a role
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:151
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:308
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:664
+msgid "Accounts User"
 msgstr ""
 
 #. Label of the add_payments_to_invoices (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:333
 msgid "Add Payments to Imported Records"
 msgstr ""
 
+#: raso_sync/utils/product_discounts.py:484
+msgid "Add at least one item."
+msgstr ""
+
+#. Description of the 'Items' (Table) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:230
+msgid "Add one row per good. Bundle and Gift use Role, Product Set uses Units per Set, Receipt Text uses the rows only as the condition for printing, other types need only the Item."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:187
+msgid "Added {0}. Choose the type and the dates."
+msgstr ""
+
 #. Label of the additional_counter_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:486
 msgid "Additional Counter 1"
 msgstr ""
 
 #. Label of the additional_counter_10 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:540
 msgid "Additional Counter 10"
 msgstr ""
 
 #. Label of the additional_counter_11 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:546
 msgid "Additional Counter 11"
 msgstr ""
 
 #. Label of the additional_counter_12 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:556
 msgid "Additional Counter 12"
 msgstr ""
 
 #. Label of the additional_counter_13 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:562
 msgid "Additional Counter 13"
 msgstr ""
 
 #. Label of the additional_counter_14 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:568
 msgid "Additional Counter 14"
 msgstr ""
 
 #. Label of the additional_counter_15 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:574
 msgid "Additional Counter 15"
 msgstr ""
 
 #. Label of the additional_counter_16 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:580
 msgid "Additional Counter 16"
 msgstr ""
 
 #. Label of the additional_counter_17 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:586
 msgid "Additional Counter 17"
 msgstr ""
 
 #. Label of the additional_counter_18 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:592
 msgid "Additional Counter 18"
 msgstr ""
 
 #. Label of the additional_counter_19 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:598
 msgid "Additional Counter 19"
 msgstr ""
 
 #. Label of the additional_counter_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:492
 msgid "Additional Counter 2"
 msgstr ""
 
 #. Label of the additional_counter_20 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:604
 msgid "Additional Counter 20"
 msgstr ""
 
 #. Label of the additional_counter_21 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:610
 msgid "Additional Counter 21"
 msgstr ""
 
 #. Label of the additional_counter_22 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:617
 msgid "Additional Counter 22"
 msgstr ""
 
 #. Label of the additional_counter_3 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:498
 msgid "Additional Counter 3"
 msgstr ""
 
 #. Label of the additional_counter_4 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:504
 msgid "Additional Counter 4"
 msgstr ""
 
 #. Label of the additional_counter_5 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:510
 msgid "Additional Counter 5"
 msgstr ""
 
 #. Label of the additional_counter_6 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:516
 msgid "Additional Counter 6"
 msgstr ""
 
 #. Label of the additional_counter_7 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:522
 msgid "Additional Counter 7"
 msgstr ""
 
 #. Label of the additional_counter_8 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:528
 msgid "Additional Counter 8"
 msgstr ""
 
 #. Label of the additional_counter_9 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:534
 msgid "Additional Counter 9"
 msgstr ""
 
 #. Label of the additional_counters_section (Section Break) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:480
 msgid "Additional Counters"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:46
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+msgid "All"
+msgstr ""
+
+#. Description of the 'Till Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#. Description of the 'Till Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:87
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:211
+msgid "All = standard POS and self-checkout."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:67
 msgid "All Data Types"
 msgstr ""
 
+#. Description of the 'Sync Root Item Group' (Link) field in DocType 'RASO Sync
+#. Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:156
+msgid "All item groups below this group are synced to RASO. The group itself is not exported."
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:147
+msgid "All shops"
+msgstr ""
+
+#. Label of the amount_cap (Currency) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:168
+msgid "Amount"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:759
+msgid "Amount 0 switches the row off at the till. Use 9999 for 'no limit'."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:741
+msgid "Amount 9999 is the generic 'no limit' default; a Gift needs the basket sum that triggers it (e.g. 30), otherwise it will never fire."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:728
+msgid "Amount 9999 is the generic 'no limit' default; a Receipt Threshold needs the basket sum that opens the promo (e.g. 50), otherwise it will never fire."
+msgstr ""
+
 #. Label of the amount_without_vat_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:224
 msgid "Amount Without VAT 1"
 msgstr ""
 
 #. Label of the amount_without_vat_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:229
 msgid "Amount Without VAT 2"
 msgstr ""
 
 #. Label of the amount_without_vat_3 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:234
 msgid "Amount Without VAT 3"
 msgstr ""
 
 #. Label of the amount_without_vat_4 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:239
 msgid "Amount Without VAT 4"
 msgstr ""
 
 #. Label of the amount_without_vat_5 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:244
 msgid "Amount Without VAT 5"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:370
+#: raso_sync/utils/product_discounts.py:751
+msgid "Amount cannot be negative."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:738
+msgid "Amount is the receipt sum step for a Gift and must be greater than 0."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:721
+msgid "Amount is the receipt sum step for this type and must be greater than 0 (e.g. 50 means the promo applies for every 50 EUR of the basket)."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:357
+msgid "Amount must be greater than 0 for this discount type."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:762
+msgid "Amount {0} is compared with the quantity on the receipt, so the campaign stops working once more than {0} units are sold. Use 9999 for 'no limit'."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:57
+msgid "An integer that does not exist in RASO yet."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:378
 msgid "Are you sure you want to fetch data from RASO POS server?<br>Supported data types: Sales, Returns, Z Reports"
+msgstr ""
+
+#. Description of the 'Set Slot' (Int) field in DocType 'RASO Product Discount
+#. Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:69
+msgid "Assigned automatically: the slot this good fills in the set. Each row is one component and gets its own number."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:120
+msgid "At least one enabled schedule row is required."
 msgstr ""
 
 #. Label of the submit_sales_documents (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:289
 msgid "Auto Submit Sales Documents"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:195
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:203
 msgid "Automatic sending is disabled."
 msgstr ""
 
+#. Label of Number Card 'RASO Average Ticket Today'
+#: raso_sync/fixtures/number_card.json:46
+msgid "Average Ticket Today"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:122
+msgid "Base price at the till:"
+msgstr ""
+
 #. Description of the 'Sales Person' (Link) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:144
 msgid "Based on User Code field"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:72
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:26
+msgid "Basket sum that opens the promo: 50 gives one promo unit for every 50 EUR in the basket. Must be greater than 0."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:213
+#: raso_sync/utils/product_discounts.py:636
+msgid "Both From Date and To Date are required."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:104
+msgid "Both Name and Surname are required; RASO stores them separately."
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "Bundle"
+msgstr ""
+
+#. Label of the business_code (Data) field in DocType 'Customer'
+#: raso_sync/fixtures/custom_field.json:514
+msgid "Business Code"
+msgstr ""
+
+#. Label of the campaign_id (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:81
+msgid "Campaign ID"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:100
 msgid "Cancel"
 msgstr ""
 
+#. Description of the 'Amount' (Currency) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:16
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:164
+msgid "Caps how much of these goods one receipt can discount. Below 100 it counts units, 100 and above it counts money (base price times units). Set 9999 for no limit."
+msgstr ""
+
+#. Label of the card_group (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:198
+msgid "Card Group"
+msgstr ""
+
+#. Label of the card_required (Check) field in DocType 'RASO Group Discount'
+#. Label of the card_required (Check) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:97
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:67
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:185
+msgid "Card Required"
+msgstr ""
+
+#. Label of Number Card 'Card Share 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:113 raso_sync/fixtures/workspace.json:45
+msgid "Card Share 30 Days"
+msgstr ""
+
+#. Label of the card_type (Int) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:192
+msgid "Card Type"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:193
+msgid "Card only"
+msgstr ""
+
 #. Label of the cash_deposited_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:288
 msgid "Cash Deposited 1"
 msgstr ""
 
 #. Label of the cash_deposited_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:300
 msgid "Cash Deposited 2"
 msgstr ""
 
 #. Label of the cash_deposited_times_1 (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:294
 msgid "Cash Deposited Times 1"
 msgstr ""
 
 #. Label of the cash_withdrawn_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:306
 msgid "Cash Withdrawn 1"
 msgstr ""
 
 #. Label of the cash_withdrawn_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:318
 msgid "Cash Withdrawn 2"
 msgstr ""
 
 #. Label of the cash_withdrawn_times_1 (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:312
 msgid "Cash Withdrawn Times 1"
 msgstr ""
 
 #. Label of the cash_in_register (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:323
 msgid "Cash in Register"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:36
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:48
 msgid "Check Logs"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:112
+msgid "Check the campaign"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:71
+msgid "Code already used"
 msgstr ""
 
 #. Description of the 'Rounding Codes' (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:341
 msgid "Comma-separated list of RASO payment codes that are used to indicate rounding."
 msgstr ""
 
-#: raso_sync/api/manual.py:63
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:35
+msgid "Compared {0} to {1}"
+msgstr ""
+
+#. Label of the section_break_conditions (Section Break) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:138
+msgid "Conditions"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:103
+msgid "Configured Sync Root Item Group {0} was not found."
+msgstr ""
+
+#: raso_sync/api/manual.py:59
 msgid "Connection successful, database time not retrieved..."
 msgstr ""
 
-#: raso_sync/api/manual.py:61
+#: raso_sync/api/manual.py:57
 msgid "Connection successful. Database time: {0}"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:317
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:325
 msgid "Connection test failed: {0}"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:299
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:307
 msgid "Connection test successful"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:1014
+msgid "Counts towards the bundle: {0} trigger unit(s) in total (any Trigger Good)"
 msgstr ""
 
 #. Description of the 'Send Check Interval (Minutes)' (Int) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals."
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:301
+msgid "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is <b>GetDataPeriod</b> in RR's <i>settings.xml</i>, in <b>minutes</b> (shipped value GetDataPeriod=15, default 30)."
 msgstr ""
 
 #. Description of the 'Fetch Sales Interval (Minutes)' (Int) field in DocType
 #. 'RASO Sync Settings'
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off."
+msgid "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config <b>73</b> (<i>IMPORTAS/EKSPORTAS: trečiųjų šalių periodinio duomenų eksporto intervalas (sekundėmis)</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext."
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:50
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:72
 msgid "Customers"
 msgstr ""
 
 #. Label of the daily_turnover (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:184
 msgid "Daily Turnover"
 msgstr ""
 
 #. Label of the daily_turnover_cash (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:254
 msgid "Daily Turnover Cash"
 msgstr ""
 
 #. Label of the daily_turnover_credit_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:259
 msgid "Daily Turnover Credit 1"
 msgstr ""
 
 #. Label of the daily_turnover_credit_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:264
 msgid "Daily Turnover Credit 2"
 msgstr ""
 
 #. Label of the daily_turnover_credit_3 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:269
 msgid "Daily Turnover Credit 3"
 msgstr ""
 
 #. Label of the daily_turnover_credit_4 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:274
 msgid "Daily Turnover Credit 4"
 msgstr ""
 
 #. Label of the daily_turnover_credit_5 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:279
 msgid "Daily Turnover Credit 5"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:44
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:65
 msgid "Data Type:"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:210
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:218
 msgid "Data should be sent automatically in about"
 msgstr ""
 
-#: raso_sync/api/importer.py:77
-msgid "DataType not specified and could not be inferred from XML."
-msgstr ""
-
 #. Label of the encryption (Select) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:260
 msgid "Database Encryption"
 msgstr ""
 
 #. Label of the database_name (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:237
 msgid "Database Name"
 msgstr ""
 
 #. Label of the database_password (Password) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:254
 msgid "Database Password"
 msgstr ""
 
 #. Label of the database_username (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:248
 msgid "Database Username"
 msgstr ""
 
-#: raso_sync/api/manual.py:49
+#: raso_sync/api/manual.py:48
 msgid "Database connection settings are incomplete"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:41
+msgid "Day"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:21
+msgid "Days checked"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:22
+msgid "Days differing"
+msgstr ""
+
+#. Label of the weekdays (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:131
+msgid "Days of Week"
 msgstr ""
 
 #. Label of the debit_to_account_returns (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:85
 msgid "Debit To Account (Returns)"
 msgstr ""
 
 #. Label of the default_customer (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:104
 msgid "Default Customer"
 msgstr ""
 
 #. Label of the debit_to_account (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:77
 msgid "Default Debit To Account"
 msgstr ""
 
 #. Label of the default_item (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:111
 msgid "Default Item (When Not Found)"
 msgstr ""
 
 #. Label of the default_naming_series (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:118
 msgid "Default Naming Series"
+msgstr ""
+
+#: raso_sync/data_imports/sales.py:445
+msgid "Default currency is not set for company {0}."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:88
+msgid "Default groups: <code>A1</code> (Administrators) and <code>D1</code> (Employees). The group decides the POS rights."
+msgstr ""
+
+#. Label of Number Card 'Department 1 Share 30 Days'
+#: raso_sync/fixtures/number_card.json:152
+msgid "Department 1 Share 30 Days"
+msgstr ""
+
+#. Label of Number Card 'Department 2 Share 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:139 raso_sync/fixtures/workspace.json:53
+msgid "Department 2 Share 30 Days"
+msgstr ""
+
+#. Description of the 'POS Department No' (Int) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:150
+msgid "Selects which fiscal block counter counts sales of these items"
 msgstr ""
 
 #. Description of the 'Additional Counter 21' (Currency) field in DocType 'Z
 #. Report'
 #. Description of the 'Additional Counter 22' (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:611
 msgid "Depending on the configuration, might be used for rounding"
 msgstr ""
 
+#. Label of the deposit_package_count (Int) field in DocType 'Item'
+#: raso_sync/fixtures/custom_field.json:38
+msgid "Deposit Items per Stock UOM"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:51
+msgid "Difference"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:124
+msgid "Digits only, as typed on the POS numpad. Shown in plain text so it can be handed over; it is not stored anywhere."
+msgstr ""
+
 #. Label of the discount_amount_items (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:338
 msgid "Discount Amount on Items"
 msgstr ""
 
 #. Label of the discount_amount_receipt (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:333
 msgid "Discount Amount on Receipt"
 msgstr ""
 
+#: raso_sync/public/js/discount_campaigns.js:91
+msgid "Discount Campaigns"
+msgstr ""
+
+#. Label of the discount_percent (Percent) field in DocType 'RASO Group
+#. Discount'
+#. Label of the discount_percent (Percent) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:73
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:64
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:160
+msgid "Discount Percent"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:685
+msgid "Discount Percent must be between 0 and 100."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:78
+msgid "Discount Percent must be greater than 0 and at most 100 for a group discount."
+msgstr ""
+
+#. Label of the discount_section (Section Break) field in DocType 'RASO Sync
+#. Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:186
+msgid "Discount Sync Settings"
+msgstr ""
+
+#. Label of the discount_type (Select) field in DocType 'RASO Group Discount'
+#. Label of the discount_type (Select) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:41
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:60
+msgid "Discount Type"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:190
+msgid "Discount Type {0} is not supported."
+msgstr ""
+
+#. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+msgid "Discounted Good"
+msgstr ""
+
 #. Label of the discounts_section (Section Break) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:328
 msgid "Discounts & Errors"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:237
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:45
+msgid "Discounts the goods once the receipt total reaches the Amount."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:245
 msgid "DocType"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:238
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:246
 msgid "Document Name"
 msgstr ""
 
 #. Label of the drawer_opening_times (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:371
 msgid "Drawer Opening Times"
 msgstr ""
 
+#: raso_sync/public/js/employee.js:39
+msgid "ERPNext cannot see RASO user codes, so this is not fully checked for you. Only employee mapping in RASO Sync Settings are checked, and they might not be always be up to date."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:101
+msgid "Employee Details"
+msgstr ""
+
 #. Label of the employee_mappings (Table) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:357
 msgid "Employee Mappings"
 msgstr ""
 
 #. Label of the employee_mapping_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:352
 msgid "Employee to Sales Person Mapping"
+msgstr ""
+
+#: raso_sync/employee_mapping.py:104
+msgid "Employee {0} / Sales Person {1} is already passed to RASO as code {2}."
+msgstr ""
+
+#: raso_sync/employee_mapping.py:45
+msgid "Employee {0} is already linked to Sales Person {1}."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:88
+msgid "Employee {0} is {1}; only active employees can be passed to RASO."
+msgstr ""
+
+#. Label of the enabled (Check) field in DocType 'RASO Group Discount'
+#. Label of the enabled (Check) field in DocType 'RASO Group Discount Schedule'
+#. Label of the enabled (Check) field in DocType 'RASO Product Discount'
+#. Label of the enabled (Check) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:56
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:30
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:75
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:24
+msgid "Enabled"
 msgstr ""
 
 #. Description of the 'Database Encryption' (Select) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:263
 msgid "Encryption mode for database connection (off: disabled, request: use if available, require: encrypted only)"
 msgstr ""
 
 #. Description of the 'Working Hours To' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:323
 msgid "End time to stop fetching sales documents when business hours end"
 msgstr ""
 
+#: raso_sync/public/js/discount_campaigns.js:16
+msgid "Ended"
+msgstr ""
+
 #. Label of the error_amount (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:361
 msgid "Error Amount"
 msgstr ""
 
 #. Label of the error_count (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:366
 msgid "Error Count"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:239
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:247
 msgid "Event"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:69
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "Every Nth Unit"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:775
+msgid "Every item row needs a Role."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:815
+msgid "Every row of a Product Set needs a Set Slot number (1, 2, 3, ...)."
+msgstr ""
+
+#. Description of the 'Sent Barcodes' (Long Text) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:270
+msgid "Every row the last send wrote: ProductCode|Quantity per line. A barcode that disappears from an Item is sent again with Enabled = 0."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:984
+msgid "Every unit: {0} (regular {1})"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:94
 msgid "Execute Send"
 msgstr ""
 
-#: raso_sync/api/manual.py:67
+#: raso_sync/utils/product_discounts.py:969
+msgid "Extra units above complete sets stay at the regular price."
+msgstr ""
+
+#: raso_sync/api/manual.py:63
 msgid "Failed to connect to RASO database: {0}"
+msgstr ""
+
+#: raso_sync/api/pos_users.py:133
+msgid "Failed to send user to RASO. Please check the RASO connection and try again."
 msgstr ""
 
 #. Label of the fetch_sales_interval_minutes (Int) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:281
 msgid "Fetch Sales Interval (Minutes)"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.py:18
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.py:22
 msgid "Fetch Sales Interval must be either 0 (disabled) or between 10 and 1440 minutes"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:389
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:397
 msgid "Fetch queued failed: "
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:380
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:388
 msgid "Fetch queued successfully"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:695
+msgid "Fill either New Price or Discount Percent, otherwise the campaign discounts nothing."
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "First N Units"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:106
+msgid "First Name"
+msgstr ""
+
+#. Description of the 'From Date' (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:129
+msgid "First day of a continuous window."
 msgstr ""
 
 #. Label of the fiscal_vat_code (Select) field in DocType 'RASO Item Tax
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:25
 msgid "Fiscal Module VAT Code"
 msgstr ""
 
 #. Label of the fiscal_no (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:164
 msgid "Fiscal No"
 msgstr ""
 
 #. Label of the fiscal_receipts_count (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:173
 msgid "Fiscal Receipts Count"
 msgstr ""
 
 #. Label of the frappe_payment_method (Link) field in DocType 'RASO Payment
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json
+#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json:24
 msgid "Frappe Payment Method"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:57
+#. Label of the fri (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:93
+msgid "Fri"
+msgstr ""
+
+#. Label of the date_from (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#. Label of the date_from (Date) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:132
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:95
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:5
+msgid "From Date"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:642
+msgid "From Date must be on or before To Date."
+msgstr ""
+
+#. Label of the time_from (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#. Label of the time_from (Time) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:118
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:117
+msgid "From Time"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:655
+msgid "From Time must be earlier than To Time. A window that crosses midnight has to be split."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:79
 msgid "Full Sync (takes a long time - sends all data)"
 msgstr ""
 
 #. Label of the full_sync_time (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:274
 msgid "Full Sync Time"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:29
+#: raso_sync/public/js/employee.js:131
+msgid "Generate"
+msgstr ""
+
+#. Description of the 'Campaign ID' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:78
+msgid "Generated once. It is the campaign ID (AID) at the till."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:35
 msgid "Get Data"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:49
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/public/js/discount_campaigns.js:190
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "Gift"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:10
+msgid "Gifts given at each Amount step."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:42
+msgid "Gives every Nth unit the promo price; the rest sell at the normal price."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:38
+msgid "Gives the goods a promo price - enter it in New Price or Discount Percent."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:52
+msgid "Gives the goods as a gift when a Trigger Good is in the basket and the receipt reaches the Amount."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:70
 msgid "Good Groups"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:47
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:68
 msgid "Good Prices"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:48
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:69
 msgid "Goods (Items)"
 msgstr ""
 
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
+msgid "Group Discount"
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:71
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:48
+msgid "Group Discounts"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:85
+msgid "Group code"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:7
+msgid "Group size - the N in 'every Nth unit'."
+msgstr ""
+
 #. Label of the has_delete (Check) field in DocType 'RASO Sync Queue Doc'
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:52
 msgid "Has Delete"
 msgstr ""
 
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:6
+msgid "How many units per receipt get the promo price."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:247
+msgid "I understand RASO user {0} already exists: this overwrites its name, group and POS password"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:138
+msgid "I understand an existing RASO user with this code will be overwritten if it exists."
+msgstr ""
+
 #. Label of the id (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:111
 msgid "ID"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:973
+msgid "If a Trigger Good is present and the receipt reaches {0}, then {1} gift unit(s)"
 msgstr ""
 
 #. Description of the 'Add Payments to Imported Records' (Check) field in
 #. DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:335
 msgid "If checked, payments imported from RASO will be linked to their corresponding Sales Invoices in ERPNext."
 msgstr ""
 
 #. Description of the 'Use ShopNo and PosNo' (Check) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:138
 msgid "If checked, receipt_no field will contain ShopNo and PosNo, used in preventing duplicate receipts."
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:353
+#: raso_sync/utils/product_discounts.py:1008
+msgid "If {0} trigger unit(s) in total (any Trigger Good) are present, then 1 unit at {1} (regular {2})"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:58
+msgid "Imported receipts"
+msgstr ""
+
+#. Description of the 'Is Refundable' (Check) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:218
+msgid "Indicates if items in this group are refundable"
+msgstr ""
+
+#. Description of the 'Is Visible in Catalog' (Check) field in DocType 'Item
+#. Group'
+#: raso_sync/fixtures/custom_field.json:286
+msgid msgid "Indicates if items in this group are visible in the POS catalog. <br>If group belongs to a parent group that is not visible, this group will also not be visible."
+msgstr ""
+
+#: raso_sync/data_imports/sales.py:512
 msgid "Insufficient stock for item"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:356
+#: raso_sync/data_imports/sales.py:515
 msgid "Invoice Creation Failed"
 msgstr ""
 
 #. Label of the invoice_price_list (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:125
 msgid "Invoice Price List"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:367
+#: raso_sync/data_imports/sales.py:526
 msgid "Invoice created (not submitted as per settings)"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:376
+#: raso_sync/data_imports/sales.py:535
 msgid "Invoice created and submitted"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:361
+#: raso_sync/data_imports/sales.py:520
 msgid "Invoice created but not submitted"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:386
+#: raso_sync/data_imports/sales.py:549
 msgid "Invoice created but submission failed"
+msgstr ""
+
+#: raso_sync/data_imports/sales.py:422
+msgid "Invoice number {0} is already used by another Sales Invoice"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:49
+msgid "Invoiced"
+msgstr ""
+
+#. Label of the is_refundable (Check) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:242
+msgid "Is Refundable"
+msgstr ""
+
+#. Label of the is_visible_in_catalog (Check) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:310
+msgid "Is Visible in Catalog"
+msgstr ""
+
+#. Label of the item_code (Link) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:31
+msgid "Item"
+msgstr ""
+
+#. Label of the item_group (Link) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:64
+msgid "Item Group"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:88
+msgid "Item Group {0} does not exist."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:92
+msgid "Item Group {0} has no RASO ID yet. Save the group once and try again."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:107
+msgid "Item Group {0} is outside the synced Item Group subtree ({1})."
+msgstr ""
+
+#. Label of the item_name (Data) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:42
+msgid "Item Name"
 msgstr ""
 
 #. Label of the item_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:143
 msgid "Item Sync Settings"
 msgstr ""
 
 #. Label of the item_tax_template (Link) field in DocType 'RASO Item Tax
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:17
 msgid "Item Tax Template"
 msgstr ""
 
 #. Label of the item_tax_template_mappings (Table) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:148
 msgid "Item Tax Template to Fiscal Module Mapping"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:252
+msgid "Item rows cannot be removed once the campaign is saved ({0}). Untick Enabled on the row instead - that switches the discount off at the till."
 msgstr ""
 
 #. Description of the 'Package Deposit Item' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:174
 msgid "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:529
+msgid "Item {0} has no barcode in UOM {1}."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:532
+msgid "Item {0} has no barcode. RASO identifies goods by barcode."
+msgstr ""
+
+#. Label of the section_break_items (Section Break) field in DocType 'RASO
+#. Product Discount'
+#. Label of the items (Table) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:227
+msgid "Items"
+msgstr ""
+
+#. Description of the 'Item Group' (Link) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:59
+msgid "Items in this group, and in every group below it, are affected."
 msgstr ""
 
 #. Label of the last_data_export (Datetime) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:17
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:213
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:17
 msgid "Last Data Export"
 msgstr ""
 
 #. Label of the last_event (Data) field in DocType 'RASO Sync Queue Doc'
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:37
 msgid "Last Event"
 msgstr ""
 
 #. Label of the last_sale_import (Datetime) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:13
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:203
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:13
 msgid "Last Sale Import"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:3
+#. Label of the last_sent_on (Datetime) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:265
+msgid "Last Sent On"
+msgstr ""
+
+#. Description of the 'To Date' (Date) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:136
+msgid "Last day of a continuous window. Leave the times empty for a whole-day range."
+msgstr ""
+
+#. Description of the 'To Time' (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:121
+msgid "Leave both times empty for a whole day."
+msgstr ""
+
+#. Description of the 'From Time' (Time) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:114
+msgid "Leave both times empty for a whole day. A window may not cross midnight."
+msgstr ""
+
+#. Description of the 'Store Code' (Data) field in DocType 'RASO Group
+#. Discount'
+#. Description of the 'Store Code' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:80
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:202
+msgid "Leave empty to apply to every shop."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:97
+msgid "Leave empty to create one for this employee."
+msgstr ""
+
+#. Description of the 'UOM' (Link) field in DocType 'RASO Product Discount
+#. Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:47
+msgid "Leave empty to send every barcode of the item. Pick a UOM to send only the barcodes sold in it."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:3
 msgid "Manage and monitor RASO Sync status from this overview page."
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:23
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:23
 msgid "Manual Sync and other actions"
 msgstr ""
 
 #. Label of the marked_at (Datetime) field in DocType 'RASO Sync Queue Doc'
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:240
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:44
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:248
 msgid "Marked At"
 msgstr ""
 
 #. Label of the markup_amount_items (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:352
 msgid "Markup Amount on Items"
 msgstr ""
 
 #. Label of the markup_amount_receipt (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:347
 msgid "Markup Amount on Receipt"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:8
+msgid "Maximum units the spend unlocks; blank sends 1, 0 means no cap."
+msgstr ""
+
+#. Description of the 'Quantity' (Float) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:63
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:142
+msgid "Meaning depends on the Discount Type."
 msgstr ""
 
 #. Label of the sql_client_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:219
 msgid "Microsoft SQL Client Connection"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:5
+msgid "Minimum quantity on the receipt that opens the discount."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:11
+msgid "Minimum units of the selected goods before the text prints. Remove the items to print on every receipt."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:32
+msgid "Minimum value of the selected goods before the text prints. 0 = no minimum."
+msgstr ""
+
+#: raso_sync/employee_mapping.py:51
+msgid "Missing Employee Name for {0}. Cannot create Sales Person."
+msgstr ""
+
+#. Label of the schedule_mode (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:46
+msgid "Mode"
+msgstr ""
+
+#. Label of the mon (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:57
+msgid "Mon"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:168
+msgid "Name and Surname are both required."
 msgstr ""
 
 #. Description of the 'Default Naming Series' (Data) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:120
 msgid "Naming series for Sales Invoices created from RASO sales (e.g., EKA-.YYYY.- for EKA-2025-0001)"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:135
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:24
+msgid "Net turnover difference"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:143
 msgid "Never"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:81
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:227
+#: raso_sync/public/js/discount_campaigns.js:136
+msgid "New Campaign"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:234
+msgid "New POS password (replaces the current one)"
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#. Label of the new_price (Currency) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:153
+msgid "New Price"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:693
+msgid "New Price and Discount Percent are both set - fill only one of them."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:683
+msgid "New Price cannot be negative."
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:112
+msgid "No base price."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:489
+msgid "No item is enabled - the campaign will only switch rows off at the till."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:109
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:235
 msgid "No pending documents to be sent"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:190
+#: raso_sync/public/js/discount_campaigns.js:134
+msgid "No promotion includes this item."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:198
 msgid "No scheduled job is configured. Save the settings to create a scheduled job for automatic sending."
 msgstr ""
 
 #. Label of the non_fiscal_receipts_count (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:178
 msgid "Non-Fiscal Receipts Count"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:14
+#: raso_sync/public/js/discount_campaigns.js:14
+msgid "Not now"
+msgstr ""
+
+#: raso_sync/api/promotions.py:96
+msgid "Not permitted to read {0}."
+msgstr ""
+
+#. Label of the section_break_notes (Section Break) field in DocType 'RASO
+#. Group Discount'
+#. Label of the notes (Small Text) field in DocType 'RASO Group Discount'
+#. Label of the section_break_notes (Section Break) field in DocType 'RASO
+#. Product Discount'
+#. Label of the notes (Small Text) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:114
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:249
+msgid "Notes"
+msgstr ""
+
+#. Description of the 'Deposit Items per Stock UOM' (Int) field in DocType
+#. 'Item'
+#: raso_sync/fixtures/custom_field.json:14
+msgid "Number of deposit-bearing items (e.g., bottles or cans) in one stock UOM of this item, e.g., 6 for a pack of 6 bottles."
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:162
+msgid "Offer"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:962
+msgid "One complete set: {0} (regular {1})"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:956
+msgid "One complete set: {0} instead of {1}"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:967
+msgid "One set: {0}"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:39
+msgid "Only the first units on the receipt get the promo price; the rest sell at the normal price."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:916
+msgid "Only when those goods reach {0} unit(s)"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:911
+msgid "Only when those goods reach {0} unit(s) or {1}"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:14
 msgid "Open Settings"
 msgstr ""
 
+#. Description of the 'Reporting Code' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:218
+msgid "Optional code copied into the till's reporting row."
+msgstr ""
+
+#. Description of the 'From Time' (Time) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:114
+msgid "Optional daily window. Leave both times empty for the whole day."
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:16
+msgid "Overview"
+msgstr ""
+
+#. Label of the pos_department_no (Int) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:174
+msgid "POS Department No"
+msgstr ""
+
 #. Label of the pos_no (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:126
 msgid "POS No"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:298
+#: raso_sync/public/js/employee.js:221
+msgid "POS Password Change for {0} (RASO user {1})"
+msgstr ""
+
+#: raso_sync/data_imports/sales.py:450
 msgid "POS Receipt"
+msgstr ""
+
+#. Label of the pos_section (Section Break) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:106
+msgid "RASO Group Settings"
+msgstr ""
+
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+msgid "POS only"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:118
+msgid "POS password"
 msgstr ""
 
 #. Label of the deposit_package_item (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:172
 msgid "Package Deposit Item"
 msgstr ""
 
-#. Label of the parent_item_group (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "Parent Item Group"
+#: raso_sync/public/js/employee.js:5
+msgid "Pass to RASO"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:47
+msgid "Pass {0} to RASO"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:122
+msgid "Password"
 msgstr ""
 
 #. Label of the payment_mappings (Table) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:346
 msgid "Payment Mappings"
 msgstr ""
 
 #. Label of the payment_mapping_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:328
 msgid "Payment Method Mapping"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:176
+#: raso_sync/data_imports/sales.py:244
 msgid "Payment validation failed"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:137 raso_sync/data_imports/sales.py:151
+#: raso_sync/data_imports/sales.py:205 raso_sync/data_imports/sales.py:219
 msgid "Payment validation failed: "
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:53
+#: raso_sync/data_imports/sales.py:62
 msgid "Payment validation failed: The sum of individual payments does not match the total payments in the document."
 msgstr ""
 
 #. Label of the payment_section (Section Break) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:249
 msgid "Payments"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:78
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:106
 msgid "Pending Documents (to be sent)"
+msgstr ""
+
+#. Description of the 'Discount Percent' (Percent) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:157
+msgid "Percentage off the base price."
+msgstr ""
+
+#. Description of the 'Discount Percent' (Percent) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:70
+msgid "Percentage taken off every matching line."
+msgstr ""
+
+#. Option for the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:47
+msgid "Period"
 msgstr ""
 
 #. Description of the 'VAT account' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:95
 msgid "Please note that when importing, by using actual amount of tax, tax breakup per item table shows misleading values."
 msgstr ""
 
 #. Label of the port (Int) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:230
 msgid "Port"
 msgstr ""
 
+#. Label of the section_break_preview (Section Break) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:239
+msgid "Preview"
+msgstr ""
+
 #. Label of the price_list (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:165
 msgid "Price List"
 msgstr ""
 
 #. Description of the 'Invoice Price List' (Link) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:127
 msgid "Price list to use for imported Sales Invoices. If left empty, the Selling Settings price list is used."
 msgstr ""
 
-#. Name of a Workspace
-#: raso_sync/raso_sync/workspace/raso_sync/raso_sync.json
-msgid "RASO"
+#. Description of the 'Promotion Name' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:47
+msgid "Printed on the receipt as the discount name."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:55
+msgid "Prints text on the receipt. Add items to print it only when those goods are in the basket; without items it prints on every receipt in the window."
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:64
+msgid "Product Discounts"
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "Product Set"
+msgstr ""
+
+#. Description of the 'Remove Ended Discounts After (Days)' (Int) field in
+#. DocType 'RASO Sync Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:193
+msgid "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:95
+msgid "Product discounts are never deleted by hand. Untick Enabled to switch the campaign off, or let the scheduled cleanup remove campaigns that ended more than {0} days ago."
+msgstr ""
+
+#. Description of the 'New Price' (Currency) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:150
+msgid "Promo unit price. For a Product Set this is the total price of one complete set."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:980
+msgid "Promo unit price: {0} (base price not found)"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:153
+msgid "Promotion"
+msgstr ""
+
+#. Label of the promotion_name (Data) field in DocType 'RASO Group Discount'
+#. Label of the promotion_name (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:30
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:51
+msgid "Promotion Name"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:616
+msgid "Promotion Name is required."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:618
+msgid "Promotion Name must be at most {0} characters."
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:166
+msgid "Promotion status"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:128
+msgid "Promotions that include this item. While one runs, its offer replaces the Item Price at the till."
+msgstr ""
+
+#. Label of the quantity (Float) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:145
+msgid "Quantity"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:557
+msgid "Quantity and Amount measure the items on the campaign, and this one has none, so the text prints on every receipt. You may add items to print it only sometimes."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:706
+msgid "Quantity cannot be negative."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:703
+msgid "Quantity must be greater than 0 for this discount type."
+msgstr ""
+
+#. Label of Number Card 'RASO Average Ticket 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:125 raso_sync/fixtures/workspace.json:49
+msgid "RASO Average Ticket 30 Days"
+msgstr ""
+
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/workspace.json:29
+msgid "RASO Average Ticket Today"
+msgstr ""
+
+#. Label of Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/workspace.json:5
+msgid "RASO Dashboard"
 msgstr ""
 
 #. Label of the raso_employee_code (Data) field in DocType 'RASO Employee
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:17
 msgid "RASO Employee Code"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:35
 msgid "RASO Employee Mapping"
 msgstr ""
 
-#. Label of the raso_employee_name (Data) field in DocType 'RASO Employee
-#. Mapping'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json
-msgid "RASO Employee Name"
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:127
+msgid "RASO Group Discount"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:147
+msgid "RASO Group Discount Schedule"
+msgstr ""
+
+#. Label of the raso_id (Read Only) field in DocType 'Item Group'
+#. Label of the raso_id (Data) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/fixtures/custom_field.json:446
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:36
+msgid "RASO ID"
+msgstr ""
+
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_item_tax_mapping/raso_item_tax_mapping.json:35
 msgid "RASO Item Tax Mapping"
 msgstr ""
 
 #. Label of the raso_payment_code (Data) field in DocType 'RASO Payment
 #. Mapping'
-#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json
+#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json:17
 msgid "RASO Payment Code"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json
+#: raso_sync/raso_sync/doctype/raso_payment_mapping/raso_payment_mapping.json:34
 msgid "RASO Payment Mapping"
 msgstr ""
 
-#: raso_sync/utils/system_notifications.py:28
-msgid "RASO Retail server is unavailable"
-msgstr ""
-
-#. Title of a Workspace Sidebar
-#: raso_sync/config/desktop.py:12 raso_sync/workspace_sidebar/raso_sync.json
-msgid "RASO Sync"
-msgstr ""
-
-#. Label of a Link in the RASO Workspace
-#. Label of a shortcut in the RASO Workspace
-#. Label of a Workspace Sidebar Item
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:4
-#: raso_sync/raso_sync/workspace/raso_sync/raso_sync.json
-#: raso_sync/workspace_sidebar/raso_sync.json
-msgid "RASO Sync Overview"
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:284
+msgid "RASO Product Discount"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:91
+msgid "RASO Product Discount Item"
+msgstr ""
+
+#. Label of the raso_receipt_no (Data) field in DocType 'Sales Invoice'
+#: raso_sync/fixtures/custom_field.json:582
+msgid "RASO Receipt No"
+msgstr ""
+
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/workspace.json:21
+msgid "RASO Receipts Today"
+msgstr ""
+
+#. Name of a report
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.json:19
+msgid "RASO Reconciliation"
+msgstr ""
+
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/workspace.json:25
+msgid "RASO Refunds Today"
+msgstr ""
+
+#: raso_sync/utils/system_notifications.py:29
+msgid "RASO Retail server is unavailable"
+msgstr ""
+
+#. Title of a Sidebar
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:123
+msgid "RASO Sync"
+msgstr ""
+
+#. Name of a DocType
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:61
 msgid "RASO Sync Queue Doc"
 msgstr ""
 
 #. Name of a DocType
-#. Label of a Link in the RASO Workspace
-#. Label of a shortcut in the RASO Workspace
-#. Label of a Workspace Sidebar Item
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-#: raso_sync/raso_sync/workspace/raso_sync/raso_sync.json
-#: raso_sync/workspace_sidebar/raso_sync.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:366
 msgid "RASO Sync Settings"
 msgstr ""
 
-#. Name of a role
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
-msgid "RASO Sync User"
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:4
+msgid "RASO Sync Status"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:381
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/workspace.json:17
+msgid "RASO Turnover Today"
+msgstr ""
+
+#. Chart Name of Dashboard Chart 'RASO Z Turnover Daily'
+#. Label of a charts row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/dashboard_chart.json:5
+#: raso_sync/fixtures/workspace.json:60
+msgid "RASO Z Turnover Daily"
+msgstr ""
+
+#: raso_sync/employee_mapping.py:97
+msgid "RASO code {0} is already mapped to Sales Person {1}. Pick a different code."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:73
+msgid "RASO code {0} is already mapped to {1}. Sending it would overwrite that POS user."
+msgstr ""
+
+#: raso_sync/data_imports/sales.py:543
 msgid "RASO sale receipt {} Invoice Submission Failed"
 msgstr ""
 
-#: raso_sync/utils/system_notifications.py:29
+#: raso_sync/public/js/employee.js:55
+msgid "RASO user code"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:152
+msgid "RASO user code must be a positive integer."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:257
+msgid "RASO user {0} already exists. Sending again replaces its name, group and password"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:195
+msgid "RASO user {0} sent. It appears in the POS after the next import run."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:192
+msgid "RASO user {0} updated — its POS password was changed."
+msgstr ""
+
+#: raso_sync/utils/system_notifications.py:30
 msgid "Raso Retail server appears to be offline or unreachable."
 msgstr ""
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:175
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:332
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:385
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:646
 msgid "Raso Sync User"
 msgstr ""
 
 #. Label of the receipt_cancellation_amount (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:409
 msgid "Receipt Cancellation Amount"
 msgstr ""
 
 #. Label of the receipt_cancellation_count (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:414
 msgid "Receipt Cancellation Count"
 msgstr ""
 
 #. Label of the receipt_no (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:131
 msgid "Receipt No"
 msgstr ""
 
-#: raso_sync/api/importer.py:83
-msgid "Received unsupported DataType. XML Data:"
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#. Label of the receipt_text (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:175
+msgid "Receipt Text"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:545
+msgid "Receipt Text contains '#' and the till drops everything after it, so the printed text will be cut short. Remove the '#'."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:539
+msgid "Receipt Text is required for a receipt text campaign."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:541
+msgid "Receipt Text must be at most {0} characters."
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
+msgid "Receipt Threshold"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:29
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:64
+msgid "Receipt difference"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:1003
+msgid "Receipt from {0}: 1 unit at {1}"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:906
+msgid "Receipt prints: {0}"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:29
+msgid "Receipt sum step that gives a gift: one gift unit for every step the basket reaches. Below 100 the same number also stops the gift when the receipt holds more units of the gift good. Must be greater than 0."
+msgstr ""
+
+#. Label of Number Card 'RASO Receipts Today'
+#: raso_sync/fixtures/number_card.json:19
+msgid "Receipts Today"
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:96
+msgid "Reconciliation"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:60
+msgid "Reconciliation Report"
+msgstr ""
+
+#. Label of Number Card 'RASO Refunds Today'
+#: raso_sync/fixtures/number_card.json:32
+msgid "Refunds Today"
+msgstr ""
+
+#. Label of the discount_cleanup_days (Int) field in DocType 'RASO Sync
+#. Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:191
+msgid "Remove Ended Discounts After (Days)"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:214
+msgid "Repeats weekly"
+msgstr ""
+
+#. Label of the acode (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:221
+msgid "Reporting Code"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:627
+msgid "Reporting Code must be at most {0} characters, otherwise the whole packet is rejected by the import."
 msgstr ""
 
 #. Label of the return_amount (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:381
 msgid "Return Amount"
 msgstr ""
 
 #. Label of the return_amount_without_vat_1 (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:454
 msgid "Return Amount Without VAT 1"
 msgstr ""
 
 #. Label of the return_amount_without_vat_2 (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:459
 msgid "Return Amount Without VAT 2"
 msgstr ""
 
 #. Label of the return_amount_without_vat_3 (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:464
 msgid "Return Amount Without VAT 3"
 msgstr ""
 
 #. Label of the return_amount_without_vat_4 (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:469
 msgid "Return Amount Without VAT 4"
 msgstr ""
 
 #. Label of the return_amount_without_vat_5 (Currency) field in DocType 'Z
 #. Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:474
 msgid "Return Amount Without VAT 5"
 msgstr ""
 
 #. Label of the return_count (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:386
 msgid "Return Count"
 msgstr ""
 
 #. Label of the return_vat_section (Section Break) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:420
 msgid "Return VAT"
 msgstr ""
 
 #. Label of the return_vat_amount_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:425
 msgid "Return VAT Amount 1"
 msgstr ""
 
 #. Label of the return_vat_amount_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:430
 msgid "Return VAT Amount 2"
 msgstr ""
 
 #. Label of the return_vat_amount_3 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:435
 msgid "Return VAT Amount 3"
 msgstr ""
 
 #. Label of the return_vat_amount_4 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:440
 msgid "Return VAT Amount 4"
 msgstr ""
 
 #. Label of the return_vat_amount_5 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:445
 msgid "Return VAT Amount 5"
 msgstr ""
 
 #. Label of the returns_section (Section Break) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:376
 msgid "Returns & Cancellations"
 msgstr ""
 
+#. Label of the role (Select) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:62
+msgid "Role"
+msgstr ""
+
 #. Label of the rounding_codes (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:340
 msgid "Rounding Codes"
+msgstr ""
+
+#. Description of the 'RASO ID' (Data) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:33
+msgid "Row ID generated once and never changed."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:156
+msgid "Row {0}: From Date must be on or before To Date."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:136
+msgid "Row {0}: From Time must be earlier than To Time. A window that crosses midnight has to be split into two rows (for example 20:00-23:59:59 and 00:00-09:59:59)."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:46
+msgid "Row {0}: RASO ID {1} is not valid for a current rule."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:51
+msgid "Row {0}: RASO ID {1} is used twice."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:154
+msgid "Row {0}: a Period schedule needs both dates."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:145
+msgid "Row {0}: clear the dates for a weekly schedule, or switch the Mode to Period."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:160
+msgid "Row {0}: select at least one weekday."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:132
+msgid "Row {0}: set both From Time and To Time, or leave both empty."
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:13
+msgid "Running now"
+msgstr ""
+
+#. Option for the 'Discount Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:42
+msgid "Sale Prohibition"
+msgstr ""
+
+#. Description of the 'Discount Type' (Select) field in DocType 'RASO Group
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:36
+msgid "Sale Prohibition blocks the whole item group at the till (for example alcohol outside allowed hours)."
 msgstr ""
 
 #. Label of the sales_person (Link) field in DocType 'RASO Employee Mapping'
 #. Label of the sales_person (Link) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/public/js/employee.js:96
+#: raso_sync/raso_sync/doctype/raso_employee_mapping/raso_employee_mapping.json:25
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:143
 msgid "Sales Person"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:39
+#: raso_sync/employee_mapping.py:77
+msgid "Sales Person {0} is a group, please select a different Sales Person."
+msgstr ""
+
+#: raso_sync/employee_mapping.py:81
+msgid "Sales Person {0} is already linked to Employee {1}."
+msgstr ""
+
+#. Label of the sat (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:102
+msgid "Sat"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:203
+msgid "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:172
+msgid "Schedule rows that were already sent cannot be removed ({0}). Untick Enabled on the row instead."
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:54
 msgid "Scheduled Jobs"
 msgstr ""
 
-#. Description of the 'Parent Item Group' (Link) field in DocType 'RASO Sync
-#. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "Select the parent item group for sellable items. Only item groups under this parent will be synced to RASO."
+#. Label of the section_break_schedules (Section Break) field in DocType 'RASO
+#. Group Discount'
+#. Label of the schedules (Table) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:102
+msgid "Schedules"
+msgstr ""
+
+#. Description of the 'RASO Group Settings' (Section Break) field in DocType
+#. 'Item Group'
+#: raso_sync/fixtures/custom_field.json:82
+msgid "RASO settings for this Item Group"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:466
+msgid "Select a Discount Type."
 msgstr ""
 
 #. Description of the 'Price List' (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:167
 msgid "Select the price list to use for syncing item prices to RASO. Only prices from this list will be exported."
+msgstr ""
+
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
+#. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+msgid "Self-checkout only"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:49
+msgid "Sells a set of goods for one total price. Add one row per component: each row gets its own Set Slot, and a complete set needs one of every component."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:46
+msgid "Sells goods as one bundle: the Trigger Good unlocks the Discounted Good at the promo price."
 msgstr ""
 
 #. Label of the send_check_interval_minutes (Int) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:299
 msgid "Send Check Interval (Minutes)"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:26
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:29
 msgid "Send Data"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:63
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:85
 msgid "Send all changes of today"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:357
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:365
 msgid "Send queued failed: "
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:346
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:354
 msgid "Send queued successfully"
 msgstr ""
 
+#: raso_sync/public/js/employee.js:143
+msgid "Send to RASO"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:185
+msgid "Sending to RASO..."
+msgstr ""
+
+#. Label of the sent_barcodes (Long Text) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:274
+msgid "Sent Barcodes"
+msgstr ""
+
 #. Label of the ip (Data) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:224
 msgid "Server IP Address"
 msgstr ""
 
+#. Label of the set_group (Int) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:72
+msgid "Set Slot"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:823
+msgid "Set Slot {0} is used by more than one row. Give each component its own slot number."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:649
+msgid "Set both From Time and To Time, or leave both empty."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:834
+msgid "Set slot {0} needs a quantity greater than 0."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:943
+msgid "Set slot: {0}"
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:112
+msgid "Settings"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:953
+msgid "Share of the {0} set price: {1}"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:164
+msgid "Shop"
+msgstr ""
+
+#. Label of the shop_no (Data) field in DocType 'RASO Sync Settings'
 #. Label of the shop_no (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:179
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:120
 msgid "Shop No"
 msgstr ""
 
+#. Description of the 'Shop No' (Data) field in DocType 'RASO Sync Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:181
+msgid "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
+msgstr ""
+
 #. Label of the source_doctype (Link) field in DocType 'RASO Sync Queue Doc'
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:20
 msgid "Source DocType"
 msgstr ""
 
 #. Label of the source_name (Data) field in DocType 'RASO Sync Queue Doc'
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:29
 msgid "Source Name"
 msgstr ""
 
 #. Description of the 'Working Hours From' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:313
 msgid "Start time to fetch sales documents when business hours begin"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:52
+#: raso_sync/public/js/discount_campaigns.js:15
+msgid "Starts later"
+msgstr ""
+
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
+msgid "Status"
+msgstr ""
+
+#. Label of the store_code (Data) field in DocType 'RASO Group Discount'
+#. Label of the store_code (Data) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:83
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:205
+msgid "Store Code"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:115
+#: raso_sync/utils/product_discounts.py:622
+msgid "Store Code must be at most {0} characters."
+msgstr ""
+
+#. Label of the sun (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:111
+msgid "Sun"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:114
+msgid "Surname"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:17
+msgid "Switched off"
+msgstr ""
+
+#. Label of the section_break_sync (Section Break) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:260
+msgid "Sync"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:74
 msgid "Sync Mode:"
+msgstr ""
+
+#. Label of the root_item_group (Link) field in DocType 'RASO Sync Settings'
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:154
+msgid "Sync Root Item Group"
 msgstr ""
 
 #. Label of the sync_status_section (Section Break) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:198
 msgid "Sync Status"
 msgstr ""
 
-#: raso_sync/api/manual.py:82 raso_sync/api/manual.py:117
+#: raso_sync/api/manual.py:78 raso_sync/api/manual.py:113
 msgid "Synchronisation is in queue. Please wait for it to start."
 msgstr ""
 
 #. Label of the sql_client_settings_section (Section Break) field in DocType
 #. 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:268
 msgid "Synchronization Settings"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:8
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:8
 msgid "Synchronization is running"
 msgstr ""
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:139
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:296
+#: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:70
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:375
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:636
 msgid "System Manager"
 msgstr ""
 
 #. Label of the tare_amount (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:395
 msgid "Tare Amount"
 msgstr ""
 
 #. Label of the tare_quantity (Int) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:400
 msgid "Tare Quantity"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.html:33
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:42
 msgid "Test Connection"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:287
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:295
 msgid "Testing connection to RASO..."
+msgstr ""
+
+#. Description of the 'Receipt Text' (Data) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:172
+msgid "Text printed on the receipt. Up to 256 characters."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:123
+msgid "The RASO server is unreachable, so the user was not sent. Nothing was saved; please try again once the server is back."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:42
+msgid "The password is sent once, and never saved on ERPNext."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:263
+msgid "The row Quantity cannot change once the campaign is saved ({0}): the till merges on it, so a new value inserts a second campaign instead of updating this one. Duplicate the campaign to run it with another set size."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:140
+msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:236
+msgid "These rows already exist in another campaign: {0}. The till would merge them instead of creating a new campaign - pick a different period or change Quantity/Card Required."
 msgstr ""
 
 #. Description of the 'Synchronization Settings' (Section Break) field in
 #. DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:269
+msgid "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers, the delay in each direction is described on the interval fields below."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:239
+msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:947
+msgid "This good: {0} × {1} = {2} regular"
+msgstr ""
+
+#: raso_sync/api/pos_users.py:34 raso_sync/public/js/employee.js:163
+msgid "This password is too long for RASO."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:35
+msgid "This sends user data to the RASO POS server and creates a POS login. If a RASO user already exists with the same code, its name, password and group are overwritten."
+msgstr ""
+
+#. Label of the thu (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:84
+msgid "Thu"
+msgstr ""
+
+#: raso_sync/public/js/employee.js:146
+msgid "Tick the acknowledgement before sending."
+msgstr ""
+
+#. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
+#. Label of the pos_type (Select) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:214
+msgid "Till Type"
 msgstr ""
 
 #. Description of the 'Full Sync Time' (Time) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
-msgid "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off."
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:276
+msgid "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
+msgstr ""
+
+#. Label of the date_to (Date) field in DocType 'RASO Group Discount Schedule'
+#. Label of the date_to (Date) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:139
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:104
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:10
+msgid "To Date"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:644
+msgid "To Date is in the past - the campaign is already over."
+msgstr ""
+
+#. Label of the time_to (Time) field in DocType 'RASO Group Discount Schedule'
+#. Label of the time_to (Time) field in DocType 'RASO Product Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:125
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:123
+msgid "To Time"
+msgstr ""
+
+#. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+msgid "Trigger & Discount"
+msgstr ""
+
+#. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+msgid "Trigger Good"
+msgstr ""
+
+#. Description of the 'Role' (Select) field in DocType 'RASO Product Discount
+#. Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:58
+msgid "Trigger Good = counts towards the campaign. Discounted Good = gets the promo price or is the gift. Trigger & Discount = both roles on one good in a Bundle."
+msgstr ""
+
+#. Label of the tue (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:66
+msgid "Tue"
+msgstr ""
+
+#. Label of Number Card 'RASO Turnover Today'
+#: raso_sync/fixtures/number_card.json:5
+msgid "Turnover Today"
+msgstr ""
+
+#: raso_sync/public/js/discount_campaigns.js:159
+msgid "Type"
+msgstr ""
+
+#. Label of the uom (Link) field in DocType 'RASO Product Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:51
+msgid "UOM"
+msgstr ""
+
+#. Description of the 'RASO ID' (Read Only) field in DocType 'Item Group'
+#: raso_sync/fixtures/custom_field.json:422
+msgid "Unique identifier for RASO system"
 msgstr ""
 
 #. Description of the 'ID' (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:114
 msgid "Unique identifier for the Z Report"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:307
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:317
+#. Description of the 'Business Code' (Data) field in DocType 'Customer'
+#: raso_sync/fixtures/custom_field.json:490
+msgid "Unique number assigned to a company by the Lithuanian State"
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:9
+msgid "Units of the goods that make one bundle."
+msgstr ""
+
+#. Description of the 'Units per Set' (Float) field in DocType 'RASO Product
+#. Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:78
+msgid "Units of this good in one set."
+msgstr ""
+
+#. Label of the quantity_override (Float) field in DocType 'RASO Product
+#. Discount Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:82
+msgid "Units per Set"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:944
+msgid "Units per set: {0}"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:315
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:325
 msgid "Unknown error"
 msgstr ""
 
-#: raso_sync/api/importer.py:85
-msgid "Unsupported DataType"
+#. Description of the 'Enabled' (Check) field in DocType 'RASO Product Discount
+#. Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:20
+msgid "Untick to switch this item off at the till."
+msgstr ""
+
+#. Description of the 'Enabled' (Check) field in DocType 'RASO Product
+#. Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:70
+msgid "Unticking this switches the campaign off in the POS."
+msgstr ""
+
+#. Description of the 'Enabled' (Check) field in DocType 'RASO Group Discount'
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:51
+msgid "Unticking this switches the rule off in the POS."
+msgstr ""
+
+#: raso_sync/public/js/employee.js:263
+msgid "Update RASO user and change password"
 msgstr ""
 
 #. Label of the use_shop_no_and_pos_no (Check) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:136
 msgid "Use ShopNo and PosNo"
 msgstr ""
 
 #. Label of the user_code (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:136
 msgid "User Code"
 msgstr ""
 
 #. Description of the 'Database Name' (Data) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:239
 msgid "Usually MS3_TOPSHOP_IMG"
 msgstr ""
 
 #. Label of the vat_section (Section Break) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:190
 msgid "VAT"
 msgstr ""
 
 #. Label of the vat_amount_1 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:195
 msgid "VAT Amount 1"
 msgstr ""
 
 #. Label of the vat_amount_2 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:200
 msgid "VAT Amount 2"
 msgstr ""
 
 #. Label of the vat_amount_3 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:205
 msgid "VAT Amount 3"
 msgstr ""
 
 #. Label of the vat_amount_4 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:210
 msgid "VAT Amount 4"
 msgstr ""
 
 #. Label of the vat_amount_5 (Currency) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:215
 msgid "VAT Amount 5"
 msgstr ""
 
 #. Label of the vat_account (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:93
 msgid "VAT account"
 msgstr ""
 
+#: raso_sync/public/js/discount_campaigns.js:163
+msgid "Valid"
+msgstr ""
+
+#. Label of the section_break_validity (Section Break) field in DocType 'RASO
+#. Product Discount'
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:89
+msgid "Validity"
+msgstr ""
+
 #. Label of the warehouse_name (Link) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:70
 msgid "Warehouse"
+msgstr ""
+
+#. Label of the wed (Check) field in DocType 'RASO Group Discount Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:75
+msgid "Wed"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:662
+msgid "Weekdays is required - an empty value switches the campaign off."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:665
+msgid "Weekdays may only contain the digits 1-7 (1 = Monday)."
+msgstr ""
+
+#. Option for the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:47
+msgid "Weekly"
+msgstr ""
+
+#. Description of the 'Mode' (Select) field in DocType 'RASO Group Discount
+#. Schedule'
+#: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:42
+msgid "Weekly = recurring weekday/time window. Period = one continuous window between two dates."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:69
+msgid "What the campaign gives the customer - it decides how Quantity and Amount are read."
 msgstr ""
 
 #. Label of the working_hours_section (Section Break) field in DocType 'RASO
 #. Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:307
 msgid "Working Hours"
 msgstr ""
 
 #. Label of the working_hours_from (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:312
 msgid "Working Hours From"
 msgstr ""
 
 #. Label of the working_hours_to (Time) field in DocType 'RASO Sync Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:322
 msgid "Working Hours To"
 msgstr ""
 
+#: raso_sync/public/js/employee.js:255
+msgid "You are changing the POS password"
+msgstr ""
+
+#. Label of Number Card 'Z Discounts 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:101 raso_sync/fixtures/workspace.json:41
+msgid "Z Discounts 30 Days"
+msgstr ""
+
 #. Label of the z_no (Data) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:159
 msgid "Z No"
 msgstr ""
 
 #. Name of a DocType
-#. Label of a Workspace Sidebar Item
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
-#: raso_sync/workspace_sidebar/raso_sync.json
+#. Label of a Sidebar Item
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:626
+#: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:32
 msgid "Z Report"
 msgstr ""
 
 #. Label of the date (Datetime) field in DocType 'Z Report'
-#: raso_sync/raso_sync/doctype/z_report/z_report.json
+#: raso_sync/raso_sync/doctype/z_report/z_report.json:150
 msgid "Z Report Date"
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:212
+#. Label of Number Card 'Z Reports 30 Days'
+#: raso_sync/fixtures/number_card.json:74
+msgid "Z Reports 30 Days"
+msgstr ""
+
+#. Label of Number Card 'Z Returns 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:87 raso_sync/fixtures/workspace.json:37
+msgid "Z Returns 30 Days"
+msgstr ""
+
+#. Label of Number Card 'Z Turnover 30 Days'
+#. Label of a number_cards row in Workspace 'RASO Dashboard'
+#: raso_sync/fixtures/number_card.json:60 raso_sync/fixtures/workspace.json:33
+msgid "Z Turnover 30 Days"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:56
+msgid "Z receipts"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:42
+msgid "Z reports"
+msgstr ""
+
+#: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.py:44
+msgid "Z turnover"
+msgstr ""
+
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:220
 msgid "min."
 msgstr ""
 
-#: raso_sync/raso_sync/page/raso_sync_overview/raso_sync_overview.js:213
+#: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.js:221
 msgid "next check"
 msgstr ""
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:261
 msgid "off"
 msgstr ""
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:261
 msgid "request"
 msgstr ""
 
 #. Option for the 'Database Encryption' (Select) field in DocType 'RASO Sync
 #. Settings'
-#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json
+#: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:261
 msgid "require"
 msgstr ""
 
-#: raso_sync/tasks/send.py:324
+#: raso_sync/utils/product_discounts.py:581
+msgid "{0} barcode(s) that were already sent are no longer in this campaign; they will be switched off at the till on the next sync."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:70
+msgid "{0} cleared - not used by a sale prohibition."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:513
+msgid "{0} has barcodes in several UOMs. Use a percentage discount, or pick one UOM on the row, because one absolute price would be applied to every barcode."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:606
+msgid "{0} is listed more than once - the till would receive the same row twice."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:130
+msgid "{0} is locked: the campaign went live when it was first saved, and these fields are the till's identity for its rows. Duplicate the campaign to run it with other dates or conditions."
+msgstr ""
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:196
+msgid "{0} other enabled rule(s) target Item Group {1}."
+msgstr ""
+
+#: raso_sync/tasks/send.py:353
 msgid "{0} records of {1} were sent to RASO"
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:989
+#: raso_sync/utils/product_discounts.py:990
+#: raso_sync/utils/product_discounts.py:999
+msgid "{0} unit(s): {1}"
 msgstr ""
 

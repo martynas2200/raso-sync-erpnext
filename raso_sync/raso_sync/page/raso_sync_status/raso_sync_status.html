@@ -1,0 +1,113 @@
+<div class="container raso-sync-status">
+    <div class="overview-description">
+        <p>{{__("Manage and monitor RASO Sync status from this overview page.")}}</p>
+    </div>
+    <div class="form-container">
+        <div id="sync-status-banner" class="sync-status-banner idle">
+            <span class="indicator"></span>
+            <span id="sync-status-text">{{__("Synchronization is running")}}</span>
+        </div>
+
+        <div class="status-cards">
+            <div class="status-card">
+                <h5>{{__("Last Sale Import")}}</h5>
+                <div class="value" id="last-sale-import"></div>
+            </div>
+            <div class="status-card">
+                <h5>{{__("Last Data Export")}}</h5>
+                <div class="value" id="last-data-export"></div>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <h4>{{__("Manual Sync and other actions")}}</h4>
+            <div class="action-buttons" id="sync-buttons">
+                <button class="btn btn-sm btn-success" id="send-btn">
+                    <svg class="icon icon-sm" aria-hidden="true">
+                        <use href="#icon-send"></use>
+                    </svg>
+                    {{__("Send Data")}}
+                </button>
+                <button class="btn btn-sm btn-info" id="fetch-btn">
+                    <svg class="icon icon-sm" aria-hidden="true">
+                        <use href="#icon-arrow-down-from-line"></use>
+                    </svg>
+                    {{__("Get Data")}}
+                </button>
+                <div class="divider"></div>
+                <button class="btn btn-sm btn-default" id="test-connection-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-plug"></use>
+                        </svg>
+                        {{__("Test Connection")}}
+                </button>
+                <button class="btn btn-sm btn-default" id="check-logs-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-logs"></use>
+                        </svg>
+                        {{__("Check Logs")}}
+                </button>
+                <button class="btn btn-sm btn-default" id="open-scheduled-jobs-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-clipboard-clock"></use>
+                        </svg>
+                        {{__("Scheduled Jobs")}}
+                </button>
+                <button class="btn btn-sm btn-default" id="reconciliation-report-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-table"></use>
+                        </svg>
+                        {{__("Reconciliation Report")}}
+                </button>
+            </div>
+            <div class="action-group">
+                <div id="send-options" class="sync-options">
+                    <label>{{__("Data Type:")}}</label>
+                    <select class="form-control form-control-sm" id="send-type">
+                        <option value="all">{{__("All Data Types")}}</option>
+                        <option value="good_prices">{{__("Good Prices")}}</option>
+                        <option value="goods">{{__("Goods (Items)")}}</option>
+                        <option value="good_groups">{{__("Good Groups")}}</option>
+                        <option value="group_discounts">{{__("Group Discounts")}}</option>
+                        <option value="partners">{{__("Customers")}}</option>
+                    </select>
+                    <label>{{__("Sync Mode:")}}</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="radio" name="send-mode" value="full" id="fullsync-radio">
+                                {{__("Full Sync (takes a long time - sends all data)")}}
+                            </label>
+                        </div>
+                        <div class="checkbox">
+                            <label>
+                                <input type="radio" name="send-mode" value="today" id="today-radio" checked>
+                                {{__("Send all changes of today")}}
+                            </label>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-sm btn-primary" id="execute-send-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-check"></use>
+                        </svg>
+                        {{__("Execute Send")}}
+                    </button>
+                    <button class="btn btn-sm btn-default" id="cancel-send-btn">
+                        <svg class="icon icon-sm" aria-hidden="true">
+                            <use href="#icon-x"></use>
+                        </svg>
+                        {{__("Cancel")}}
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="action-section queued-docs-section">
+            <h4>{{__("Pending Documents (to be sent)")}}</h4>
+            <div id="queued-docs-indicator" class="alert alert-info hidden"></div>
+            <div id="queued-docs-container" class="queued-docs-container">
+                <p class="empty-state">{{__("No pending documents to be sent")}}</p>
+            </div>
+        </div>
+    </div>
+</div>

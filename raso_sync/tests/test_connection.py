@@ -170,3 +170,43 @@ def test_connection_manager_keeps_sites_isolated(fake_frappe, monkeypatch):
 	assert first is not second
 	assert set(manager._connections) == {"first.local", "second.local"}
 	manager.reset()
+
+
+def test_interactive_connection_is_what_get_connection_returns(fake_frappe, monkeypatch):
+	mod = import_connection_module()
+	manager = mod.MSSQLConnectionManager
+	fake_frappe.local = type("Local", (), {"site": "test.local"})()
+	monkeypatch.setattr(
+		manager,
+		"_get_config_from_settings",
+		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+	)
+
+	with mod.interactive_connection() as request_connection:
+		# Helpers that resolve their own connection get the request one.
+		assert manager.get_connection() is request_connection
+		assert request_connection.login_timeout == mod.INTERACTIVE_LOGIN_TIMEOUT
+		# The per-site cache stays untouched while a request scope is active.
+		assert manager._connections == {}
+
+	# The override is gone afterwards.
+	cached = manager.get_connection()
+	assert cached is not request_connection
+	assert manager._connections == {"test.local": cached}
+
+
+def test_job_session_ignores_a_request_scope(fake_frappe, monkeypatch):
+	mod = import_connection_module()
+	manager = mod.MSSQLConnectionManager
+	fake_frappe.local = type("Local", (), {"site": "test.local"})()
+	monkeypatch.setattr(
+		manager,
+		"_get_config_from_settings",
+		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+	)
+
+	with mod.interactive_connection() as request_connection:
+		with manager.session() as session_connection:
+			assert session_connection is not request_connection
+			assert session_connection.login_timeout == mod.DEFAULT_LOGIN_TIMEOUT
+			assert session_connection._session_depth == 1

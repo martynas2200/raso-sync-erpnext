@@ -6,7 +6,7 @@ from frappe.utils import cint, flt
 
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 
-from .utils import summarize_import_results
+from . import summarize_import_results
 
 
 def _get_text(node, tag_name):

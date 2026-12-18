@@ -1,8 +1,12 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import cint
 
 from raso_sync.utils.scheduler_manager import create_or_update_scheduled_job, disable_scheduled_job
+
+SETTINGS_DOCTYPE = "RASO Sync Settings"
+DEFAULT_CLEANUP_DAYS = 7
 
 
 class RASOSyncSettings(Document):
@@ -48,6 +52,12 @@ class RASOSyncSettings(Document):
 			settings = frappe.new_doc("RASO Sync Settings")
 			settings.insert(ignore_permissions=True)
 			return settings
+
+	@staticmethod
+	def get_cleanup_days():
+		"""Days after the end date before an ended discount is removed. 0 keeps it forever."""
+		value = frappe.db.get_single_value(SETTINGS_DOCTYPE, "discount_cleanup_days")
+		return cint(value) if value is not None else DEFAULT_CLEANUP_DAYS
 
 	@staticmethod
 	def update_last_sale_import():

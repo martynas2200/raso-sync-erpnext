@@ -1,4 +1,8 @@
-Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data in sync using resilient background jobs, a persisted send queue, and configurable scheduling.
+<p align="center">
+  <img src="./raso_sync/public/raso_icon.svg" alt="Raso Sync Logo" width="200" style="width:200px; height:auto;" />
+</p>
+
+Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data in sync using background jobs, a persisted send queue, and configurable scheduling.
 
 ## Features
 
@@ -6,9 +10,12 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
 - Background jobs for fetch, send, and full-sync flows
 - Manual run support
 - Settings page for POS integration behaviour and sync intervals
-- Overview page for day-to-day sync inspection
+- Dashboard workspace with sales and Z report metrics
+- Reconciliation report comparing Z reports against imported Sales Invoices
+- Status page indicating last import/export times with links to do diagnostics
 - Logging
 - Employee to Sales Person mapping
+- Sending new employee data for access and login credentials
 - Payment Method mapping
 - Default item handling for unmatched items
 
@@ -20,18 +27,28 @@ Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data
   - Item Group
   - Item
   - Item Price
-- Import of Sales and Returns from RASO to ERPNext, creating Sales Invoices with relevant items and payments
-- Import of Z Reports from RASO into the `Z Report` doctype
+  - Product discounts (from `RASO Product Discount` doctype)
+  - Group discounts and sale prohibitions (from `RASO Group Discount` doctype)
+- Import of POS Sales, Invoices and Returns to ERPNext doctypes
+- Import of Z Reports
 
 ## Installation
 
 - Scheduler must be enabled in Frappe setup to run background jobs.
-- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`. Each task writes to its own file under site logs directory, e.g. `logs/raso_sync.fetch.log`.
-- Precision of Field `Rate` in `Sales Invoice Item` doctype must be increased to at least 3 decimal places to avoid rounding issues.
 - Consider enabling `Allow Negative Stock` if auto submit of Sales Invoices is desired.
-- Consider making `uom` field in `Item Barcode` doctype mandatory, otherwise item prices might not be sent.
+- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
+- The two ERPNext-side requirements are applied by the app as `Property Setter` records tagged with the `Raso Sync` module, created on install and re-checked on every migrate (an existing setter is never overwritten):
+  - **`Sales Invoice Item` → `rate` → `precision` = 4** — rates imported from RASO carry more decimals than ERPNext's currency default of 2, so the extra digits would be rounded away.
+  - **`Item Barcode` → `uom` → `reqd` = 1** — prices are matched on the barcode's UOM, so a barcode without one never gets a price sent.
 
 Python dependencies are installed by bench itself. A custom image (see [Frappe Docker documentation](https://github.com/frappe/frappe_docker)) is only required when pip cannot find a wheel for the target platform.
+
+### RASO Retail server requirements
+
+- The server must use data provider `KVITAS` (config `63`) with imports enabled (config `61 = 1`).
+- Consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
+- Disable the composite group code setting (config `28 = 0`).
+
 
 ### Bench Commands for local development
 
@@ -41,14 +58,31 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 
 ## Pages
 
-- `/desk/raso-sync-overview` - RASO Sync Dashboard
+- `/desk/raso-dashboard` - RASO Dashboard workspace: gives figures on turnover, receipts and refunds.
+- `/desk/raso-sync-status` - RASO Sync status page: last import/export, manual send and fetch, pending documents, diagnostics
+- `/desk/query-report/RASO Reconciliation` - RASO Reconciliation report: per-day comparison of Z report turnover and receipt counts against the imported Sales Invoices
 - `/desk/raso-sync-settings` - RASO Sync Settings
 
 ## Constraints
 
 - Items are not sent to RASO if they do not have a barcode and the UOM for that barcode set.
+- `ExtraQty` (usually deposit packages) is `deposit_package_count` multiplied by the barcode UOM's conversion factor when the barcode is sold in a non-stock UOM.
 - Item names are cut off after 80 characters so they fit in two lines on the receipt.
 - When picking the price, if multiple valid prices exist for the same item and price list, the one with the most recent `valid_from` date is selected; if there are ties, the most recently modified price is used (ordered by `ip.valid_from DESC, ip.modified DESC`).
+- Item prices are always sent without `DateFrom`/`DateTo` (DataType 4). ERPNext resolves which price is effective on the current date and RASO receives that single price, so the POS never has to interpret validity windows. Dated rows belong to DataType 7, where the dates are part of the row identity; a packet mixing both date classes is discarded by RASO.
+- A barcode sold in a non-stock UOM is priced from its own active `Item Price` if one exists, otherwise from a derived `stock-UOM price × conversion factor` row rounded to 2 decimals. Package attributes (`PackageContentBarcode`/`PackageContentQty`) are never sent, because RASO over-counts when the same item is scanned in mixed UOMs (the bug needs to be reported); the goods `Name` instead carries a `UOM {factor}x` prefix, within the 80-character cut.
+- A price change takes effect at the next send. Editing an `Item Price` queues it immediately, but a price that changes purely because a `valid_from`/`valid_upto` window opened or closed fires no document event, so the nightly full sync is what propagates it. Keep `full_sync_time` enabled when using validity windows, otherwise an expiring `valid_upto` never reaches RASO and the discount price stays on the till.
+- Item groups: only the subtree below the configured `Sync Root Item Group` is exported (at any depth), and the root group itself is never sent. Its direct children are sent as `Level` 1 without `ParentCode`, so they become top-level groups in RASO.
+- Keep the item group tree shallow, **never more than 10 levels below the sync root** as the POS stops resolving ancestry after 10 hops upward. Three levels or fewer for anything that relies on level filters or composite codes (should be disabled). Deeper groups still take part in group-based discount membership, but drop out of those features.
+
+## Group Discounts and Sale Prohibitions (DataType 6)
+
+`RASO Group Discount` defines group discounts and sale prohibitions for the POS.
+
+- `Discount Type = Sale Prohibition` blocks the item group, including every group below it, while any enabled window matches. This is the usual alcohol time-restriction path.
+- `Discount Type = Group Discount` applies the percentage to every matching line.
+- `Schedule Mode = Weekly` repeats on the selected days. Fill both times for a daily window, or leave them empty for the whole day.
+- `Schedule Mode = Period` is one continuous window between two dates - it does not mean "every day between those dates".
 
 ## Background Jobs & Task Logs
 
@@ -67,6 +101,15 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
   - This replaces the earlier approach that used cache marks + a 15-minute recent-modified window. No oversending, and the DB-backed queue is more trustworthy and resilient because pending changes survive process restarts, scheduler delays, worker failures, etc.
 - Full Sync Task `raso_sync.tasks.full_sync.execute_full_sync_task`
   - Run once daily at configured time (`full_sync_time` setting), mostly needed for item price records so the day to day price changes are reflected in RASO (fields of `valid_from`, `valid_to`).
+  - RASO config `65` ("ar naudoti pilną prekių sinchronizaciją") decides what `FullSync=1` does: at `1` it upserts **and** disables, at `0` (the shipped default) it only **inserts** missing rows and **disables** the ones absent from the packet, so existing rows are never refreshed. Despite the "goods only" wording the flag gates the goods import, both price imports and the discount imports.
+  - Item prices are sent as two passes, and both are load-bearing at config `65 = 0`. Because prices carry no `DateFrom`/`DateTo`, a barcode keeps **one** RASO row for its whole life, so a row left over from an expired discount is *matched*, never missing:
+    - the `date_from` pass (`FullSync=0`) is the only one that **updates** it to the price that is valid now — that is how a discount ending and the price going back up reaches the till;
+    - the plain pass (`FullSync=1`) **inserts** prices that just became valid and **disables** rows for products ERPNext no longer prices.
+  - Item prices change validity by the passage of time alone, which fires no document event, so the nightly run is the only thing that propagates an expiring item price to RASO.
+  - `GoodsGroups` are sent once, as its import procedure never reads config `65`, so `FullSync=1` always upserts and disables.
+  - Group discounts (`RASO Group Discount`) are sent once, after groups and goods. The builder always emits `FullSync=\"0\"` with the complete set of rules (disabled ones included), which is safe under either value of config `65`.
+  - Goods (`Item`) are sent twice for the same reason: the `date_from` pass (`FullSync=0`) is the only one that **updates** existing goods and re-enables goods that came back into the assortment, while the plain pass (`FullSync=1`) only inserts goods missing from RASO and **disables** the goods absent from the packet (deleted or `disabled` items).
+  - If RASO config `65` is `1`, the full packet already refreshes existing rows too, so the `date_from` pass is redundant for goods and prices. The app does cannot read or mirror that flag as `ms.ConfigValues` is not present in the database this app connects to. Both passes are therefore always sent, which is correct for `65 = 0` and merely redundant for `65 = 1`.
 - Maintenance Task `raso_sync.tasks.maintenance.execute_maintenance_task`
   - Runs daily to check for previous import errors (RASO export Status 3 "Error" and 4 "Partial Success") and retry processing them.
 
@@ -77,19 +120,21 @@ Syncing is using done via direct database access to RASO's SQL Server database u
 However, for advanced setups, the app provides XML API endpoints; In that case, a custom client must be implemented.
 
 ### Export Endpoint
-**URL**: `/api/method/raso_sync.api.exporter.export`
+**URL**: `/api/method/raso_sync.api.exporter.get`
 **Method**: GET/POST
 **Parameters**:
-- `DataType` (required): 1, 2, 3, or 4
+- `DataType` (required): 1, 2, 3, 4, 5, or 6
 - `FullSync` (optional): 1 for full sync, 0 for incremental
-- `recentModified` (required when FullSync=0): ISO datetime
+- `dateFrom` (required when FullSync=0): ISO datetime; only records whose `modified` is at or after it are exported.
 
-| DataType | Description    | Frappe DocType    |
-|----------|----------------|-------------------|
-| 1        | Partners       | `Customer`        |
-| 2        | GoodsGroups    | `Item Group`      |
-| 3        | Goods          | `Item`            |
-| 4        | GoodsPrices    | `Item Price`      |
+| DataType | Description    | Frappe DocType         |
+|----------|----------------|------------------------|
+| 1        | Partners       | `Customer`             |
+| 2        | GoodsGroups    | `Item Group`           |
+| 3        | Goods          | `Item`                 |
+| 4        | GoodsPrices    | `Item Price`           |
+| 5        | Discounts      | `RASO Product Discount`|
+| 6        | GDiscounts     | `RASO Group Discount`  |
 
 
 ### Import Endpoint
@@ -98,18 +143,15 @@ However, for advanced setups, the app provides XML API endpoints; In that case, 
 **Method**: POST
 **Content-Type**: application/xml
 **Request Body**: XML payload (raw body)
-**Type Detection**: inferred from XML root element (request `DataType` is not used by this endpoint)
-- `SalesSync` → processed by sales importer (sales/returns are inferred later per record)
+**Type Detection**: the root element of the payload decides what it is; there is no `DataType` parameter to pass
+- `SalesSync` → processed by sales importer (sales/returns are inferred later per record; a root carrying partner attributes is a client invoice)
 - `SalesZReportsDataSync` → processed by Z-report importer
-**Supported Internal Types**:
-- Type 0: SalesSync payload route
-- Type 3: Return records (handled within sales import flow)
-- Type 5: SalesZReportsDataSync payload route
+- Any other root element → rejected as unsupported
 **Validation / Request Errors**:
 - Rejects request if `Content-Type` is not exactly `application/xml`
 - Rejects request if body is empty
 - Rejects request if XML is malformed
-- Rejects request if type cannot be inferred from XML root
+- Rejects request if the root element is not one of the two supported payloads
 **Response**: JSON Object
 ```json
 {

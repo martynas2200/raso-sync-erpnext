@@ -19,13 +19,15 @@
     "column_break_5",
     "use_shop_no_and_pos_no",
     "item_section",
-    "parent_item_group",
+    "root_item_group",
     "item_tax_template_mappings",
     "item_prefix",
     "column_break_10",
     "deposit_package_item",
     "price_list",
     "shop_no",
+    "discount_section",
+    "discount_cleanup_days",
     "sync_status_section",
     "last_sale_import",
     "column_break_6",
@@ -147,11 +149,11 @@
       "options": "RASO Item Tax Mapping"
     },
     {
-      "fieldname": "parent_item_group",
+      "fieldname": "root_item_group",
       "fieldtype": "Link",
-      "label": "Parent Item Group",
+      "label": "Sync Root Item Group",
       "options": "Item Group",
-      "description": "Select the parent item group for sellable items. Only item groups under this parent will be synced to RASO."
+      "description": "All item groups below this group are synced to RASO. The group itself is not exported."
     },
     {
       "fieldname": "column_break_10",
@@ -177,6 +179,18 @@
       "label": "Shop No",
       "default": "1",
       "description": "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
+    },
+    {
+      "fieldname": "discount_section",
+      "fieldtype": "Section Break",
+      "label": "Discount Sync Settings"
+    },
+    {
+      "fieldname": "discount_cleanup_days",
+      "fieldtype": "Int",
+      "label": "Remove Ended Discounts After (Days)",
+      "default": "7",
+      "description": "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
     },
     {
       "fieldname": "sync_status_section",
@@ -252,21 +266,21 @@
       "fieldname": "sql_client_settings_section",
       "fieldtype": "Section Break",
       "label": "Synchronization Settings",
-      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers.<br>In other words, ERPNext sends data to the secondary RR database, and RR updates its main database within 10 (default setting) minutes. <br>RR exports new data to the secondary database every 20 (default setting) minutes, meaning if a sale is made in RR, it may take up to 20 minutes before it exported, and then an additional interval defined here before it appears in ERPNext."
+      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers, the delay in each direction is described on the interval fields below."
     },
     {
       "fieldname": "full_sync_time",
       "fieldtype": "Time",
       "label": "Full Sync Time",
       "default": "06:23",
-      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off."
+      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
     },
     {
       "fieldname": "fetch_sales_interval_minutes",
       "fieldtype": "Int",
       "label": "Fetch Sales Interval (Minutes)",
       "default": "0",
-      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.",
+      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config <b>73</b> (<i>IMPORTAS/EKSPORTAS: trečiųjų šalių periodinio duomenų eksporto intervalas (sekundėmis)</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext.",
       "non_negative": 1
     },
     {
@@ -284,7 +298,7 @@
       "fieldtype": "Int",
       "label": "Send Check Interval (Minutes)",
       "default": "0",
-      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.",
+      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is <b>GetDataPeriod</b> in RR's <i>settings.xml</i>, in <b>minutes</b> (shipped value GetDataPeriod=15, default 30).",
       "non_negative": 1
     },
     {
@@ -346,9 +360,9 @@
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2026-09-28 12:00:00.000000",
+  "modified": "2026-12-08 12:00:00.000000",
   "modified_by": "Administrator",
-  "module": "RASO Sync",
+  "module": "Raso Sync",
   "name": "RASO Sync Settings",
   "owner": "Administrator",
   "permissions": [
