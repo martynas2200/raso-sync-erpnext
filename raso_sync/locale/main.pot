@@ -691,7 +691,7 @@ msgstr ""
 
 #. Description of the 'POS Department No' (Int) field in DocType 'Item Group'
 #: raso_sync/fixtures/custom_field.json:150
-msgid "Department number for POS categorization"
+msgid "Selects which fiscal block counter counts sales of these items"
 msgstr ""
 
 #. Description of the 'Additional Counter 21' (Currency) field in DocType 'Z
@@ -1125,7 +1125,7 @@ msgstr ""
 #. Description of the 'Is Visible in Catalog' (Check) field in DocType 'Item
 #. Group'
 #: raso_sync/fixtures/custom_field.json:286
-msgid "Indicates if items in this group are visible in the POS catalog"
+msgid msgid "Indicates if items in this group are visible in the POS catalog. <br>If group belongs to a parent group that is not visible, this group will also not be visible."
 msgstr ""
 
 #: raso_sync/data_imports/sales.py:512
@@ -1543,7 +1543,7 @@ msgstr ""
 
 #. Label of the pos_section (Section Break) field in DocType 'Item Group'
 #: raso_sync/fixtures/custom_field.json:106
-msgid "POS Section"
+msgid "RASO Group Settings"
 msgstr ""
 
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
@@ -2184,10 +2184,10 @@ msgstr ""
 msgid "Schedules"
 msgstr ""
 
-#. Description of the 'POS Section' (Section Break) field in DocType 'Item
-#. Group'
+#. Description of the 'RASO Group Settings' (Section Break) field in DocType
+#. 'Item Group'
 #: raso_sync/fixtures/custom_field.json:82
-msgid "Section for POS related fields"
+msgid "RASO settings for this Item Group"
 msgstr ""
 
 #: raso_sync/utils/product_discounts.py:466

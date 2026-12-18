@@ -688,8 +688,8 @@ msgstr "Skyriaus 2 dalis 30 dienų"
 
 #. Description of the 'POS Department No' (Int) field in DocType 'Item Group'
 #: raso_sync/fixtures/custom_field.json:150
-msgid "Department number for POS categorization"
-msgstr "Padalinio numeris, naudojamas POS kategorizavimui"
+msgid "Selects which fiscal block counter counts sales of these items"
+msgstr "Nurodo, kuris fiskalinio bloko skaitiklis skaičiuoja šių prekių pardavimus"
 
 #. Description of the 'Additional Counter 21' (Currency) field in DocType 'Z
 #. Report'
@@ -1120,9 +1120,8 @@ msgstr "Nurodo, ar šios grupės prekes galima grąžinti"
 #. Description of the 'Is Visible in Catalog' (Check) field in DocType 'Item
 #. Group'
 #: raso_sync/fixtures/custom_field.json:286
-msgid "Indicates if items in this group are visible in the POS catalog"
-msgstr "Nurodo, ar šios grupės prekės matomos POS kataloge"
-
+msgid "Indicates if items in this group are visible in the POS catalog. <br>If group belongs to a parent group that is not visible, this group will also not be visible."
+msgstr "Nurodo, ar šios grupės prekės matomos POS kataloge. <br>Jei grupė priklauso tėvinei grupei, kuri nėra matoma, ši grupė taip pat nebus matoma."
 #: raso_sync/data_imports/sales.py:512
 msgid "Insufficient stock for item"
 msgstr "Nepakanka atsargų prekei"
@@ -1536,8 +1535,8 @@ msgstr "POS kvitas"
 
 #. Label of the pos_section (Section Break) field in DocType 'Item Group'
 #: raso_sync/fixtures/custom_field.json:106
-msgid "POS Section"
-msgstr "POS sekcija"
+msgid "RASO Group Settings"
+msgstr "RASO grupės nustatymai"
 
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
@@ -2177,11 +2176,11 @@ msgstr "Suplanuotos užduotys"
 msgid "Schedules"
 msgstr "Tvarkaraščiai"
 
-#. Description of the 'POS Section' (Section Break) field in DocType 'Item
-#. Group'
+#. Description of the 'RASO Group Settings' (Section Break) field in DocType
+#. 'Item Group'
 #: raso_sync/fixtures/custom_field.json:82
-msgid "Section for POS related fields"
-msgstr "POS susijusių laukų sekcija"
+msgid "RASO settings for this Item Group"
+msgstr "RASO nustatymai šiai prekių grupei"
 
 #: raso_sync/utils/product_discounts.py:466
 msgid "Select a Discount Type."
