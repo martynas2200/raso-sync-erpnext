@@ -108,6 +108,14 @@ def item_row(**overrides):
 		({"weekdays": "135"}, [item_row()], "outside"),
 		({"time_from": "08:00:00", "time_to": "10:00:00"}, [item_row()], "outside"),
 		({"time_from": "08:00:00", "time_to": "18:00:00"}, [item_row()], "running"),
+		# Midnight timedelta is 0
+		({"time_from": "00:00:00", "time_to": "09:00:00"}, [item_row()], "outside"),
+		({"time_from": "00:00:00", "time_to": "18:00:00"}, [item_row()], "running"),
+		(
+			{"time_from": datetime.timedelta(0), "time_to": datetime.timedelta(hours=9)},
+			[item_row()],
+			"outside",
+		),
 	],
 )
 def test_product_status(module, overrides, rows, expected):

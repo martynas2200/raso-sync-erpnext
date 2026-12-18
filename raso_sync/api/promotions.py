@@ -6,7 +6,7 @@ from frappe.utils import cint, get_time, getdate, now_datetime, unique
 from frappe.utils import strip as clean_string
 from frappe.utils.nestedset import get_ancestors_of
 
-from raso_sync.data_exports import RULE_TYPE_PROHIBITION, weekdays_for_schedule
+from raso_sync.data_exports import RULE_TYPE_PROHIBITION, has_value, weekdays_for_schedule
 from raso_sync.data_exports.good_prices import barcode_prices
 
 PRODUCT_DOCTYPE = "RASO Product Discount"
@@ -317,7 +317,7 @@ def _span_status(date_from, date_to, moment):
 
 def _inside_window(time_from, time_to, moment):
 	"""True when ``moment`` is inside the optional daily window (open when absent)."""
-	if not (time_from and time_to):
+	if not (has_value(time_from) and has_value(time_to)):
 		return True
 	return get_time(time_from) <= moment.time() <= get_time(time_to)
 
