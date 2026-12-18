@@ -4,11 +4,17 @@ import importlib
 import re
 import sqlite3
 import sys
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import pytest
 
 PARAM_RE = re.compile(r"%\((\w+)\)s")
+
+# Derived from today so the "To Date is in the past" warning in collect_issues
+# never makes these fixtures rot.
+WINDOW_START = date.today() + timedelta(days=1)
+WINDOW_END = date.today() + timedelta(days=8)
 
 SCHEMA = """
 CREATE TABLE "tabRASO Product Discount" (
@@ -110,8 +116,8 @@ def campaign(**overrides):
 		"card_required": 0,
 		"card_type": None,
 		"card_group": "",
-		"date_from": "2026-12-05",
-		"date_to": "2026-12-12",
+		"date_from": WINDOW_START.isoformat(),
+		"date_to": WINDOW_END.isoformat(),
 		"time_from": None,
 		"time_to": None,
 		"weekdays": "1234567",
@@ -148,8 +154,8 @@ def test_new_price_row(pd):
 	assert row["DiscountAmount"] == "0"
 	assert row["Amount"] == "9999"
 	assert row["Weekdays"] == "1234567"
-	assert row["StartsAt"] == "2026-12-05T00:00:00"
-	assert row["EndsAt"] == "2026-12-12T23:59:59"
+	assert row["StartsAt"] == f"{WINDOW_START}T00:00:00"
+	assert row["EndsAt"] == f"{WINDOW_END}T23:59:59"
 	assert row["BasedOnTime"] == 0
 	assert row["Enabled"] == 1
 	assert row["AppliesToProduct"] == 0
@@ -172,8 +178,8 @@ def test_percentage_beats_nothing_and_daily_window_sets_based_on_time(pd):
 	assert row["DiscountAmount"] == "15"
 	assert row["Quantity"] == "5"
 	assert row["BasedOnTime"] == 1
-	assert row["StartsAt"] == "2026-12-05T18:00:00"
-	assert row["EndsAt"] == "2026-12-12T22:00:00"
+	assert row["StartsAt"] == f"{WINDOW_START}T18:00:00"
+	assert row["EndsAt"] == f"{WINDOW_END}T22:00:00"
 
 
 def test_every_barcode_of_an_item_becomes_a_row(pd):
@@ -237,7 +243,7 @@ def test_bundle_roles_and_empty_status(pd):
 		items=[
 			{"item_code": "TRIGGER", "enabled": 1, "role": "Trigger Good"},
 			{"item_code": "TARGET", "enabled": 1, "role": "Discounted Good"},
-			{"item_code": "SAME", "enabled": 1, "role": "Same Good"},
+			{"item_code": "SAME", "enabled": 1, "role": "Trigger & Discount"},
 		],
 	)
 	rows = pd.build_rows(
@@ -464,8 +470,8 @@ def test_same_item_on_two_uoms_is_not_a_repeat(pd):
 
 
 def test_item_identity_covers_the_columns_the_form_locks(pd):
-	row = {"item_code": " ITEM-1 ", "uom": " Nos ", "role": " Same Good ", "set_group": "2"}
-	assert pd.item_identity(row) == ("ITEM-1", "Nos", "Same Good", 2)
+	row = {"item_code": " ITEM-1 ", "uom": " Nos ", "role": " Trigger & Discount ", "set_group": "2"}
+	assert pd.item_identity(row) == ("ITEM-1", "Nos", "Trigger & Discount", 2)
 
 
 def test_changed_units_per_set_changes_the_row_quantity(pd):
@@ -747,14 +753,24 @@ def test_bundle_without_target_is_an_error(pd):
 
 
 def test_receipt_threshold_needs_a_money_step(pd):
-	doc = campaign(
+	# Amount is the basket sum step: any positive value is valid (50 = "for every
+	# 50 EUR of the basket"), but 0 divides by zero inside the till.
+	zero = campaign(
+		discount_type="Receipt Threshold",
+		amount_cap=0,
+		new_price=0.01,
+		items=[{"item_code": "ITEM-1", "enabled": 1}],
+	)
+	issues = pd.collect_issues(zero, {"ITEM-1": barcodes("111")})
+	assert any("must be greater than 0" in message for message in messages(issues, "error"))
+
+	below_hundred = campaign(
 		discount_type="Receipt Threshold",
 		amount_cap=50,
 		new_price=0.01,
 		items=[{"item_code": "ITEM-1", "enabled": 1}],
 	)
-	issues = pd.collect_issues(doc, {"ITEM-1": barcodes("111")})
-	assert any("at least 100" in message for message in messages(issues, "error"))
+	assert messages(pd.collect_issues(below_hundred, {"ITEM-1": barcodes("111")}), "error") == []
 
 
 def test_gift_step_may_be_a_small_money_amount(pd):
@@ -845,8 +861,8 @@ def add_campaign(db, name, **overrides):
 		"store_code": "",
 		"pos_type": "All",
 		"card_required": 0,
-		"date_from": "2026-12-05",
-		"date_to": "2026-12-12",
+		"date_from": WINDOW_START.isoformat(),
+		"date_to": WINDOW_END.isoformat(),
 		"weekdays": "1234567",
 		"quantity": 1,
 		"new_price": 4.99,
@@ -907,7 +923,7 @@ def test_exporter_builds_one_packet_with_full_sync_zero(exporter_module):
 	assert [row.findtext("Enabled") for row in rows] == ["1", "0"]
 	assert all(row.findtext("Type") == "5" for row in rows)
 	assert rows[0].findtext("Amount") == "9999"
-	assert rows[0].findtext("StartsAt") == "2026-12-05T00:00:00"
+	assert rows[0].findtext("StartsAt") == f"{WINDOW_START}T00:00:00"
 	assert rows[0].findtext("RecDate") == "2026-12-04T10:00:00"
 	# One campaign, shared AID, one ID per row: the till keys on neither.
 	assert {row.findtext("AID") for row in rows} == {"20261204120000001"}
