@@ -1,13 +1,16 @@
 from collections import Counter
+from datetime import timedelta
 
 import frappe
+from frappe.utils import get_datetime, now_datetime
 from frappe.utils.background_jobs import is_job_enqueued
 
 from ..db.connection import mssql_session
 from ..utils.app_logging import get_logger
-from . import get_exports, process_export_record, with_msgprint_logging
+from . import get_exports, process_export_record, update_export_status, with_msgprint_logging
 
 logger = get_logger("raso_sync.fetch")
+STUCK_PROCESSING_MINUTES = 60
 
 
 def execute_maintenance_task():
@@ -81,14 +84,22 @@ def execute_maintenance_task_worker(inform_user=False):
 		raise e  # job is marked as Failed.
 
 
+def is_stuck_processing(export_record):
+	changed = export_record.get("EditDate") or export_record.get("RecDate")
+	if not changed:
+		return False
+	return get_datetime(changed) <= now_datetime() - timedelta(minutes=STUCK_PROCESSING_MINUTES)
+
+
 def check_for_errors_in_previous_imports():
 	"""
-	Check for errors in previous imports by querying exports with Status = 3 (Error) or 4 (Partial Success).
-	Attempts to retry processing these exports.
+	Retry exports with Status 3 (Error), 4 (Partial Success), or 2 (Processing)
+	left stuck past STUCK_PROCESSING_MINUTES.
 
-	Returns the list of error export records that were processed
+	Returns the list of export records that were processed
 	"""
 	error_exports = get_exports(status=3) + get_exports(status=4)
+	error_exports += [record for record in get_exports(status=2) if is_stuck_processing(record)]
 
 	if not error_exports:
 		return []
@@ -106,7 +117,13 @@ def check_for_errors_in_previous_imports():
 		except Exception:
 			results["failed"] += 1
 			logger.exception("Error while retrying export %d record", sync_id)
-			frappe.log_error("RASO Retry of Failed Export")
+			document = frappe.log_error("RASO Retry of Failed Export")
+			error_name = document.name if document else ""
+			message = f"See error log {error_name} for details in ERPNext."
+			try:
+				update_export_status(sync_id, status=3, message=message)
+			except Exception:
+				logger.error("Could not reset export %s to Error", sync_id)
 
 	logger.info(
 		"Maintenance task completed. Processed: %s, Success: %s, Partial: %s, Failed: %s",

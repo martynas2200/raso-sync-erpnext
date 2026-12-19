@@ -29,68 +29,36 @@ class QueueMark:
 		return {"docname": self.docname, "marked_at": self.marked_at}
 
 
-# Supported export data types
-RASO_TYPES = {
-	"partners": 1,
-	"good_groups": 2,
-	"goods": 3,
-	"good_prices": 4,
-	"product_discounts": 5,
-	"group_discounts": 6,
-}
-
-# Reverse mapping: export code -> RASO_TYPES key
-CODE_TO_RASO_TYPE = {code: name for name, code in RASO_TYPES.items()}
-
-# Mapping from ERPNext DocType to RASO_TYPES numeric codes
+# ERPNext DocType -> RASO DataType code
 DOCTYPE_TO_RASO_TYPE = {
-	"Customer": RASO_TYPES["partners"],
-	"Item Group": RASO_TYPES["good_groups"],
-	"Item": RASO_TYPES["goods"],
-	"Item Price": RASO_TYPES["good_prices"],
-	"RASO Group Discount": RASO_TYPES["group_discounts"],
-	"RASO Product Discount": RASO_TYPES["product_discounts"],
+	"Customer": 1,
+	"Item Group": 2,
+	"Item": 3,
+	"Item Price": 4,
+	"RASO Product Discount": 5,
+	"RASO Group Discount": 6,
 }
-
-# Reverse mapping: export code -> DocType
 CODE_TO_DOCTYPE = {code: doctype for doctype, code in DOCTYPE_TO_RASO_TYPE.items()}
 QUEUE_DOCTYPE = "RASO Sync Queue Doc"
 
 
-def _resolve_export_type_code(exp_t):
-	if isinstance(exp_t, str):
-		return RASO_TYPES.get(exp_t)
-	if isinstance(exp_t, int) and exp_t in CODE_TO_RASO_TYPE:
-		return exp_t
-	return None
+def _normalize_export_types(export_type: int | str | list[int | str] | None) -> list[int]:
+	"""Return the RASO DataType codes to export; 0 (or None / "") means every type."""
+	if export_type in (None, "", 0, "0"):
+		return list(CODE_TO_DOCTYPE)
 
-
-def _export_code_to_key(exp_code: int) -> str | None:
-	return CODE_TO_RASO_TYPE.get(exp_code)
-
-
-def _normalize_export_types(export_type: str | int | list[str | int] | None) -> list[str]:
-	if export_type is None or export_type == "all":
-		raw_types = list(RASO_TYPES.keys())
-	elif isinstance(export_type, str | int):
-		raw_types = [export_type]
-	elif not isinstance(export_type, list):
-		raise TypeError("export_type must be a string, integer, list, or None.")
-	else:
-		raw_types = export_type
-
-	types_to_export = []
-	for exp_t in raw_types:
-		code = _resolve_export_type_code(exp_t)
-		if code is None:
-			raise ValueError(f"Invalid export type: {exp_t}.")
-
-		name = _export_code_to_key(code)
-		if not name:
-			raise ValueError(f"Could not normalize export type: {exp_t}.")
-
-		if name not in types_to_export:
-			types_to_export.append(name)
+	raw_types = export_type if isinstance(export_type, list | tuple) else [export_type]
+	types_to_export: list[int] = []
+	for raw_type in raw_types:
+		try:
+			code = int(raw_type)
+		except (TypeError, ValueError):
+			raise ValueError(f"Invalid export type: {raw_type}.") from None
+		if code not in CODE_TO_DOCTYPE:
+			raise ValueError(
+				f"Invalid export type: {raw_type}. Expected 0 (all) or {sorted(CODE_TO_DOCTYPE)}."
+			)
+		types_to_export.append(code)
 
 	return types_to_export
 
@@ -160,7 +128,7 @@ def _cleanup_persisted_queue_docs(
 
 
 def execute_send_task(
-	export_type=None,
+	export_type=0,
 	date_from=None,
 	queue_marks=None,
 	full_sync_doctypes=None,
@@ -272,9 +240,9 @@ def process_queued_marks():
 	full_sync_doctypes: list[str] = []
 
 	for doctype, info in marks.items():
-		export_type = DOCTYPE_TO_RASO_TYPE.get(doctype)
-		if export_type and export_type not in needs_export:
-			needs_export.append(export_type)
+		data_type = DOCTYPE_TO_RASO_TYPE.get(doctype)
+		if data_type and data_type not in needs_export:
+			needs_export.append(data_type)
 
 		queue_marks[doctype] = info.get("marks") or []
 
@@ -294,7 +262,7 @@ def process_queued_marks():
 @mssql_session
 @with_msgprint_logging(logger)
 def execute_send_task_worker(
-	export_type: str | int | list[str | int] | None = None,
+	export_type: int | str | list[int | str] = 0,
 	date_from: str | None = None,
 	queue_marks: dict[str, list[QueueMark]] | None = None,
 	full_sync_doctypes: list[str] | None = None,
@@ -306,8 +274,8 @@ def execute_send_task_worker(
 	Worker function that performs the actual export and sending.
 
 	Args:
-	    export_type (str | int | list[str | int] | None): Type(s) of data to export,
-	        as names or numeric codes, or None for all types
+	    export_type (int | str | list[int | str]): RASO DataType code(s) to export
+	        (see DOCTYPE_TO_RASO_TYPE), or 0 for every type
 		    date_from (str, optional): Only records modified at or after this timestamp
 		        (YYYY-MM-DD or ISO datetime)
 	    queue_marks (dict[str, list[QueueMark]] | None): Queue marks captured before enqueueing
@@ -325,34 +293,32 @@ def execute_send_task_worker(
 
 		logger.info("Started for %s", types_to_export)
 
-		for exp_type in types_to_export:
+		for data_type in types_to_export:
 			try:
-				exp_code = _resolve_export_type_code(exp_type)
-				doctype = CODE_TO_DOCTYPE.get(exp_code)
+				doctype = CODE_TO_DOCTYPE[data_type]
 				target_docnames = [mark.docname for mark in (queue_marks or {}).get(doctype, [])]
 				force_full_sync = doctype in full_sync_doctypes_set
 
 				record_count = export_and_send_type(
-					export_type=exp_type,
+					export_type=data_type,
 					date_from=date_from,
 					docnames=target_docnames,
 					force_full_sync=force_full_sync,
 				)
 
 				results["total_exported"] += record_count
-				if doctype:
-					_cleanup_persisted_queue_docs(
-						doctype,
-						(queue_marks or {}).get(doctype, []),
-					)
-					if record_count:
-						_mark_sent(doctype, target_docnames)
+				_cleanup_persisted_queue_docs(
+					doctype,
+					(queue_marks or {}).get(doctype, []),
+				)
+				if record_count:
+					_mark_sent(doctype, target_docnames)
 				frappe.publish_realtime(
 					event="msgprint",
 					message={
 						"message": frappe._("{0} records of {1} were sent to RASO").format(
 							record_count,
-							frappe._(CODE_TO_DOCTYPE.get(_resolve_export_type_code(exp_type), exp_type)),
+							frappe._(doctype),
 						),
 						"alert": 1,
 					},
@@ -362,8 +328,8 @@ def execute_send_task_worker(
 			except RASOServerUnavailableError:
 				raise
 			except Exception as e:
-				results["errors"].append(f"Export type {exp_type} failed: {e!s}")
-				logger.exception("Failed to export and send type %s", exp_type)
+				results["errors"].append(f"Export type {data_type} failed: {e!s}")
+				logger.exception("Failed to export and send type %s", data_type)
 
 		logger.info("Send Task is completed. Exported records %s", results["total_exported"])
 		if results["total_exported"] > 0:
@@ -398,13 +364,13 @@ def _mark_sent(doctype: str, docnames: list[str]) -> None:
 
 
 def export_and_send_type(
-	export_type, date_from=None, docnames: list[str] | None = None, force_full_sync=False
+	export_type: int, date_from=None, docnames: list[str] | None = None, force_full_sync=False
 ):
 	"""
 	Export a single data type from ERPNext and send to RASO.
 
 	Args:
-	    export_type (str): Type of data to export RASO_TYPE
+	    export_type (int): RASO DataType code to export (see DOCTYPE_TO_RASO_TYPE)
 	    date_from (str, optional): Only records modified at or after this timestamp
 
 	Returns the number of records exported
@@ -413,9 +379,8 @@ def export_and_send_type(
 	    Exception: If export or send fails
 	"""
 
-	export_type = _resolve_export_type_code(export_type)
-	if export_type is None:
-		raise ValueError("Invalid export type. Must be one of the defined keys or numbers in RASO_TYPES.")
+	if export_type not in CODE_TO_DOCTYPE:
+		raise ValueError(f"Invalid export type: {export_type}. Expected one of {sorted(CODE_TO_DOCTYPE)}.")
 
 	if force_full_sync:
 		export_data = export_for_raso(export_type, full_sync=1)

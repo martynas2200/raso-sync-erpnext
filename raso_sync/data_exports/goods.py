@@ -45,7 +45,7 @@ def _get_barcode_uom_info(item_names, price_list):
 					AND ip.selling = 1
 					AND (ip.valid_from IS NULL OR ip.valid_from <= %(today)s)
 					AND (ip.valid_upto IS NULL OR ip.valid_upto >= %(today)s)
-					AND (%(price_list)s IS NULL OR ip.price_list = %(price_list)s)
+					AND ip.price_list = %(price_list)s
 			) AS has_active_price
 		FROM `tabItem Barcode` ib
 		INNER JOIN `tabItem` i ON i.name = ib.parent
@@ -206,9 +206,8 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 			SubElement(goods_elem, "Text").text = row.get("description", "")
 
 		SubElement(goods_elem, "CommentRequired").text = "0"
-		SubElement(goods_elem, "IsWeighing").text = (
-			"1" if row.get("stock_uom") and "kg" in row.get("stock_uom", "").lower() else "0"
-		)  # TODO unit setting
+		stock_uom = (row.get("stock_uom") or "").lower()
+		SubElement(goods_elem, "IsWeighing").text = "1" if "kg" in stock_uom or "kilogr" in stock_uom else "0"
 		SubElement(goods_elem, "Enabled").text = "0" if row.get("disabled") else "1"
 		SubElement(goods_elem, "ChangePriceManually").text = "0"
 		add_date(goods_elem, row.get("modified"), "EditDate")

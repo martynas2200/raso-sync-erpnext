@@ -25,15 +25,16 @@ def cron_format_every_n_minutes(n):
 	Returns:
 		str: Cron format string
 	"""
+	if n == 1440:
+		return "0 0 * * *"
+
 	if n <= 59:
 		# Direct minute-based cron
 		return f"*/{n} * * * *"
-	else:
-		hours = n // 60
-		minutes = n % 60
-		# Approximate: run every N hours
-		# NOTE: not perfect here.
-		return f"{minutes} */{hours} * * *"
+
+	hours = n // 60
+	minutes = n % 60
+	return f"{minutes} */{hours} * * *"
 
 
 def create_or_update_scheduled_job(method, interval=0, enabled=True, cron_format=None):

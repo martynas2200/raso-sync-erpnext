@@ -1,12 +1,16 @@
+from datetime import time as dt_time
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint
+from frappe.utils import cint, get_time
 
 from raso_sync.utils.scheduler_manager import create_or_update_scheduled_job, disable_scheduled_job
 
 SETTINGS_DOCTYPE = "RASO Sync Settings"
 DEFAULT_CLEANUP_DAYS = 7
+MIN_INTERVAL_MINUTES = 10
+MAX_INTERVAL_MINUTES = 1440
 
 
 class RASOSyncSettings(Document):
@@ -14,13 +18,19 @@ class RASOSyncSettings(Document):
 		"""
 		Validate settings before saving
 		"""
-		# Validate fetch_sales_interval_minutes
-		if self.fetch_sales_interval_minutes is not None:
-			interval = self.fetch_sales_interval_minutes
-			if interval != 0 and (interval < 10 or interval > 1440):
-				frappe.throw(
-					_("Fetch Sales Interval must be either 0 (disabled) or between 10 and 1440 minutes")
+		self.validate_interval("fetch_sales_interval_minutes", _("Fetch Sales Interval (Minutes)"))
+		self.validate_interval("send_check_interval_minutes", _("Send Check Interval (Minutes)"))
+
+	def validate_interval(self, fieldname: str, label: str):
+		interval = getattr(self, fieldname, None)
+		if interval is None:
+			return
+		if interval != 0 and not MIN_INTERVAL_MINUTES <= interval <= MAX_INTERVAL_MINUTES:
+			frappe.throw(
+				_("{0} must be either 0 (disabled) or between {1} and {2} minutes").format(
+					label, MIN_INTERVAL_MINUTES, MAX_INTERVAL_MINUTES
 				)
+			)
 
 	def on_update(self):
 		"""
@@ -58,6 +68,23 @@ class RASOSyncSettings(Document):
 		"""Days after the end date before an ended discount is removed. 0 keeps it forever."""
 		value = frappe.db.get_single_value(SETTINGS_DOCTYPE, "discount_cleanup_days")
 		return cint(value) if value is not None else DEFAULT_CLEANUP_DAYS
+
+	@staticmethod
+	def get_item_group_sync_root():
+		"""Configured Sync Root Item Group row: ``name``, ``lft``, ``rgt``, ``raso_id``."""
+		root_name = frappe.db.get_single_value(SETTINGS_DOCTYPE, "root_item_group")
+		if not root_name:
+			frappe.throw(_("Configure the Sync Root Item Group in RASO Sync Settings."))
+
+		root = frappe.db.get_value("Item Group", root_name, ["name", "lft", "rgt", "raso_id"], as_dict=True)
+		if not root or not root.get("lft") or not root.get("rgt"):
+			frappe.throw(
+				_(
+					"Configured Sync Root Item Group {0} was not found or has no nested-set bounds (lft/rgt)."
+				).format(root_name)
+			)
+
+		return root
 
 	@staticmethod
 	def update_last_sale_import():
@@ -147,11 +174,12 @@ class RASOSyncSettings(Document):
 		time_value = getattr(self, time_string, None) if time_string else None
 		interval_value = getattr(self, interval, None) if interval else None
 
-		if time_value and str(time_value).strip() and str(time_value)[0:5] != "00:00":
+		parsed_time = get_time(time_value) if time_value else None
+
+		if parsed_time and parsed_time != dt_time.min:
 			# Time string-based scheduling
 			try:
-				parts = str(time_value).split(":")
-				cron_expression = f"{parts[1]} {parts[0]} * * *"
+				cron_expression = f"{parsed_time.minute} {parsed_time.hour} * * *"
 				create_or_update_scheduled_job(
 					method=method,
 					cron_format=cron_expression,

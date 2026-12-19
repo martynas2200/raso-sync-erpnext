@@ -1,8 +1,8 @@
 [
  {
   "doctype": "Dashboard Chart",
-  "name": "RASO Z Turnover Daily",
-  "chart_name": "RASO Z Turnover Daily",
+  "name": "RASO Z Turnover",
+  "chart_name": "RASO Z Turnover",
   "chart_type": "Sum",
   "document_type": "Z Report",
   "based_on": "date",
@@ -16,5 +16,20 @@
   "module": "Raso Sync",
   "color": "#2490ef",
   "empty_state_message": "No Z reports received yet."
+ },
+ {
+  "doctype": "Dashboard Chart",
+  "name": "RASO Receipts by Hour",
+  "chart_name": "RASO Receipts by Hour",
+  "chart_type": "Custom",
+  "source": "RASO Receipts by Hour",
+  "timeseries": 0,
+  "type": "Bar",
+  "filters_json": "{\"period\": \"Last Month\", \"weekday\": \"All\"}",
+  "custom_options": "{\"axisOptions\": {\"xIsSeries\": 1}}",
+  "is_public": 1,
+  "module": "Raso Sync",
+  "color": "#2490ef",
+  "empty_state_message": "No receipts in this period."
  }
 ]

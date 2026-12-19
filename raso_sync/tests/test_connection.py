@@ -61,7 +61,7 @@ def test_connect_raises_validation_error_on_generic_pymssql_error(fake_frappe, f
 	]
 
 
-def test_update_sync_status_publishes_expected_event(fake_frappe):
+def test_update_sync_status_publishes_expected_event(fake_frappe, fake_pymssql):
 	mod = import_connection_module()
 
 	mod.MSSQLConnection._update_sync_status(True)
@@ -153,7 +153,7 @@ def test_mssql_session_closes_connection_when_worker_raises(
 	assert manager._connections == {}
 
 
-def test_connection_manager_keeps_sites_isolated(fake_frappe, monkeypatch):
+def test_connection_manager_keeps_sites_isolated(fake_frappe, fake_pymssql, monkeypatch):
 	mod = import_connection_module()
 	manager = mod.MSSQLConnectionManager
 	monkeypatch.setattr(
@@ -172,7 +172,7 @@ def test_connection_manager_keeps_sites_isolated(fake_frappe, monkeypatch):
 	manager.reset()
 
 
-def test_interactive_connection_is_what_get_connection_returns(fake_frappe, monkeypatch):
+def test_interactive_connection_is_what_get_connection_returns(fake_frappe, fake_pymssql, monkeypatch):
 	mod = import_connection_module()
 	manager = mod.MSSQLConnectionManager
 	fake_frappe.local = type("Local", (), {"site": "test.local"})()
@@ -195,7 +195,7 @@ def test_interactive_connection_is_what_get_connection_returns(fake_frappe, monk
 	assert manager._connections == {"test.local": cached}
 
 
-def test_job_session_ignores_a_request_scope(fake_frappe, monkeypatch):
+def test_job_session_ignores_a_request_scope(fake_frappe, fake_pymssql, monkeypatch):
 	mod = import_connection_module()
 	manager = mod.MSSQLConnectionManager
 	fake_frappe.local = type("Local", (), {"site": "test.local"})()

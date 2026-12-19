@@ -1,21 +1,21 @@
 {
   "name": "raso_sync",
-  "version": "0.0.3",
-  "description": "RASO POS System Sync API for ERPNext",
+  "version": "1.0.0",
+  "description": "RASO Sync app for ERPNext",
   "main": "raso_sync/public/js/raso_sync.js",
   "scripts": {
     "build": "echo 'No build steps required'"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/martynas2200/raso-sync.git"
+    "url": "git+https://github.com/martynas2200/raso-sync-erpnext.git"
   },
   "keywords": ["erpnext", "raso", "pos", "sync"],
   "author": "Martynas Miliauskas",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/martynas2200/raso-sync/issues"
+    "url": "https://github.com/martynas2200/raso-sync-erpnext/issues"
   },
-  "homepage": "https://github.com/martynas2200/raso-sync#readme"
+  "homepage": "https://github.com/martynas2200/raso-sync-erpnext#readme"
 }
 

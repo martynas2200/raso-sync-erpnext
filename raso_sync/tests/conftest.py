@@ -182,12 +182,26 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 	model_module.document = document_module  # type: ignore[attr-defined]
 	module.model = model_module  # type: ignore[attr-defined]
 
+	# Minimal werkzeug stand-in: the exporter module imports Response at import time.
+	werkzeug_module = types.ModuleType("werkzeug")
+	wrappers_module = types.ModuleType("werkzeug.wrappers")
+
+	class Response:
+		def __init__(self, *args, **kwargs):
+			self.args = args
+			self.kwargs = kwargs
+
+	wrappers_module.Response = Response  # type: ignore[attr-defined]
+	werkzeug_module.wrappers = wrappers_module  # type: ignore[attr-defined]
+
 	# Make available to imports
 	monkeypatch.setitem(sys.modules, "frappe", module)
 	monkeypatch.setitem(sys.modules, "frappe.translate", translate_module)
 	monkeypatch.setitem(sys.modules, "frappe.utils", utils_module)
 	monkeypatch.setitem(sys.modules, "frappe.model", model_module)
 	monkeypatch.setitem(sys.modules, "frappe.model.document", document_module)
+	monkeypatch.setitem(sys.modules, "werkzeug", werkzeug_module)
+	monkeypatch.setitem(sys.modules, "werkzeug.wrappers", wrappers_module)
 	return module
 
 

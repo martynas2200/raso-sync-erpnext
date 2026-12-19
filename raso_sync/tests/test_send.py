@@ -16,11 +16,8 @@ def import_send_module(fake_frappe, monkeypatch):
 
 	background_jobs = types.ModuleType("frappe.utils.background_jobs")
 	background_jobs.is_job_enqueued = lambda job_id: False  # type: ignore[attr-defined]
-	frappe_utils = types.ModuleType("frappe.utils")
+	frappe_utils = fake_frappe.utils
 	frappe_utils.background_jobs = background_jobs  # type: ignore[attr-defined]
-	frappe_utils.flt = lambda value, precision=None: float(value or 0)  # type: ignore[attr-defined]
-	frappe_utils.cint = lambda value, default=0: int(value or default)  # type: ignore[attr-defined]
-	fake_frappe.utils = frappe_utils
 
 	document = types.ModuleType("frappe.model.document")
 	document.Document = type("Document", (), {})  # type: ignore[attr-defined]
@@ -60,7 +57,7 @@ def test_export_and_send_type_rejects_error_payload(fake_frappe, fake_pymssql, m
 	monkeypatch.setattr(mod, "insert_to_raso", lambda *a, **kw: pytest.fail("error payload must not be sent"))
 
 	with pytest.raises(Exception, match="boom"):
-		mod.export_and_send_type("good_prices", force_full_sync=True)
+		mod.export_and_send_type(4, force_full_sync=True)
 
 
 def test_export_and_send_type_sends_valid_payload(fake_frappe, fake_pymssql, monkeypatch):
@@ -75,7 +72,7 @@ def test_export_and_send_type_sends_valid_payload(fake_frappe, fake_pymssql, mon
 		mod, "insert_to_raso", lambda data_type, sync_data: sent.update(data_type=data_type, data=sync_data)
 	)
 
-	assert mod.export_and_send_type("good_prices", force_full_sync=True) == 1
+	assert mod.export_and_send_type(4, force_full_sync=True) == 1
 	assert sent["data_type"] == 4
 	assert 'FullSync="1"' in sent["data"]
 
@@ -87,7 +84,20 @@ def test_send_worker_does_not_do_discount_housekeeping(fake_frappe, fake_pymssql
 	monkeypatch.setattr(mod, "export_and_send_type", lambda **kwargs: 0)
 	monkeypatch.setattr(mod, "_cleanup_persisted_queue_docs", lambda *args, **kwargs: None)
 
-	mod.execute_send_task_worker.__wrapped__(export_type="product_discounts")
+	mod.execute_send_task_worker.__wrapped__(export_type=5)
 
 	assert not hasattr(mod, "_cleanup_expired_product_discounts")
 	assert not hasattr(mod, "_cleanup_expired_group_discounts")
+
+
+def test_normalize_export_types_uses_zero_for_every_type(fake_frappe, fake_pymssql, monkeypatch):
+	mod = import_send_module(fake_frappe, monkeypatch)
+
+	assert mod._normalize_export_types(0) == [1, 2, 3, 4, 5, 6]
+	assert mod._normalize_export_types("0") == [1, 2, 3, 4, 5, 6]
+	assert mod._normalize_export_types("4") == [4]
+	assert mod._normalize_export_types(["4", 5]) == [4, 5]
+	assert mod._normalize_export_types([]) == []
+
+	with pytest.raises(ValueError, match="Invalid export type: 7"):
+		mod._normalize_export_types(7)

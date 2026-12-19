@@ -6,7 +6,7 @@ import frappe
 from frappe.utils.background_jobs import is_job_enqueued
 
 from raso_sync.tasks.fetch import execute_fetch_task_worker
-from raso_sync.tasks.send import execute_send_task_worker
+from raso_sync.tasks.send import DOCTYPE_TO_RASO_TYPE, execute_send_task_worker
 from raso_sync.utils.app_logging import get_logger
 
 logger = get_logger("raso_sync.full_sync")
@@ -40,15 +40,15 @@ def execute_full_sync_task_worker():
 
 	Worker function that performs the full sync importing and fetching.
 	"""
-	execute_fetch_task_worker()
-	execute_send_task_worker("partners")
+	execute_fetch_task_worker(ignore_workhours=True)
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Customer"])
 	# GoodsGroups ignores config 65, thus FullSync=1 always upserts and disables
-	execute_send_task_worker("good_groups")
-	execute_send_task_worker("goods", date_from="2000-01-01")
-	execute_send_task_worker("goods")
-	execute_send_task_worker("good_prices", date_from="2000-01-01")
-	execute_send_task_worker("good_prices")
-	execute_send_task_worker("group_discounts")
-	execute_send_task_worker("product_discounts")
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Item Group"])
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Item"], date_from="2000-01-01")
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Item"])
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Item Price"], date_from="2000-01-01")
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["Item Price"])
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["RASO Group Discount"])
+	execute_send_task_worker(DOCTYPE_TO_RASO_TYPE["RASO Product Discount"])
 	logger.info("Full Sync Task Completed.")
 	return {"status": "completed"}

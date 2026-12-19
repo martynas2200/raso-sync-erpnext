@@ -5,6 +5,7 @@ from frappe.utils.background_jobs import is_job_enqueued
 from ..data_exports import system_today
 from ..db.connection import interactive_connection
 from ..tasks.send import DOCTYPE_TO_RASO_TYPE, QUEUE_DOCTYPE
+from .permission import requires_sync_role
 
 SEND_SCHEDULER_METHOD = "raso_sync.tasks.send.process_queued_marks"
 
@@ -35,6 +36,7 @@ def _get_queue_mark_rows() -> list[dict]:
 
 
 @frappe.whitelist()
+@requires_sync_role
 def test_connection():
 	"""Test the connection to RASO database"""
 	settings = frappe.get_single("RASO Sync Settings")
@@ -64,11 +66,12 @@ def test_connection():
 
 
 @frappe.whitelist()
+@requires_sync_role
 def manual_send(data_type, mode):
 	"""
 	Manually trigger send of data to RASO
 	Args:
-	    data_type: Type of data to send (goods, good_prices, good_groups, group_discounts, partners, all)
+	    data_type: Type of data to send: "all" or an int
 	    mode: Sync mode (fullsync or today)
 	"""
 	try:
@@ -104,6 +107,7 @@ def manual_send(data_type, mode):
 
 
 @frappe.whitelist()
+@requires_sync_role
 def manual_fetch():
 	"""Manually trigger fetch of data from RASO"""
 	try:
@@ -131,6 +135,7 @@ def manual_fetch():
 
 
 @frappe.whitelist()
+@requires_sync_role
 def get_sync_status():
 	"""Get current sync status including dates, sync state, and some pending queue marks."""
 	try:

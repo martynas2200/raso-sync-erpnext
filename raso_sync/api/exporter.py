@@ -3,6 +3,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 import frappe
 from werkzeug.wrappers import Response
 
+from raso_sync.api.permission import requires_sync_role
 from raso_sync.data_exports.good_groups import good_groups
 from raso_sync.data_exports.good_prices import good_prices
 from raso_sync.data_exports.goods import goods
@@ -22,6 +23,7 @@ def format_xml_response(root):
 
 
 @frappe.whitelist(allow_guest=False, methods=["GET", "POST"])
+@requires_sync_role
 def get():
 	"""
 	Main API endpoint for RASO sync data - Returns XML directly

@@ -2,26 +2,34 @@ import xml.etree.ElementTree as ET
 
 import frappe
 
+from raso_sync.api.permission import requires_sync_role
 from raso_sync.data_imports.sales import sales_internal
 from raso_sync.data_imports.z_reports import z_report_internal
 
+XML_MIMETYPES = ("application/xml", "text/xml")
+
 
 @frappe.whitelist(allow_guest=False)
+@requires_sync_role
 def import_data():
 	"""
-	Public API endpoint to accept RASO POS sales data.
+	Public API endpoint to import RASO XML payloads.
 
 	Returns:
 	    dict: Response with status and message
 	"""
-	if not frappe.request.content_type == "application/xml":
+	if (frappe.request.mimetype or "").lower() not in XML_MIMETYPES:
+		frappe.local.response["http_status_code"] = 415
 		return {
 			"status": "error",
 			"message": "Invalid content type. Expected application/xml.",
 		}
 
 	xml_data = (frappe.request.data or b"").decode("utf-8")
-	return import_data_internal(xml_data=xml_data)
+	result = import_data_internal(xml_data=xml_data)
+	if result.get("status") == "error":
+		frappe.local.response["http_status_code"] = 422 if result.get("results") else 400
+	return result
 
 
 def import_data_internal(xml_data=None):

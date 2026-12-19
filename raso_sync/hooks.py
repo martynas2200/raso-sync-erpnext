@@ -98,3 +98,12 @@ scheduler_events = {
 	]
 }
 # Other tasks scheduled dynamically in RasoSyncSettings.on_update()
+
+standard_help_items = [
+	{
+		"item_label": "RASO Sync Documentation",
+		"item_type": "Route",
+		"route": "https://github.com/martynas2200/raso-sync-erpnext#readme",
+		"is_standard": 1,
+	},
+]

@@ -88,11 +88,25 @@ class DiscountDb:
 		return rows if as_dict else [tuple(row.values()) for row in rows]
 
 
+ROOT_GROUP = {"name": "Sync Root", "lft": 1, "rgt": 100, "raso_id": "1"}
+
+
 @pytest.fixture
 def discount_module(fake_frappe):
 	db = DiscountDb()
-	fake_frappe.db = SimpleNamespace(sql=db.sql)
+	fake_frappe.db = SimpleNamespace(
+		sql=db.sql,
+		get_single_value=lambda doctype, field: ROOT_GROUP["name"],
+		get_value=lambda doctype, name, fields=None, as_dict=False: dict(ROOT_GROUP),
+	)
+
+	def throw(message, exc=None):
+		raise fake_frappe.ValidationError(message)
+
+	fake_frappe.throw = throw
+	sys.modules.pop("raso_sync.data_exports", None)
 	sys.modules.pop("raso_sync.data_exports.group_discounts", None)
+	sys.modules.pop("raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings", None)
 	return db, importlib.import_module("raso_sync.data_exports.group_discounts")
 
 
@@ -109,7 +123,7 @@ def helpers(fake_frappe):
 # --------------------------------------------------------------------------- helpers
 
 
-def add_group(db, name, raso_id, lft=1, rgt=2):
+def add_group(db, name, raso_id, lft=2, rgt=3):
 	db.insert("tabItem Group", name=name, raso_id=raso_id, lft=lft, rgt=rgt)
 
 
@@ -327,6 +341,28 @@ def test_row_without_weekdays_is_skipped(discount_module):
 	add_schedule(db, "RGD-00001", 1)  # no weekday flags at all
 
 	assert len(mod.group_discounts(full_sync=1).findall("GDiscounts")) == 0
+
+
+def test_group_outside_the_configured_root_is_sent_disabled(discount_module):
+	db, mod = discount_module
+	add_group(db, "Outside", "11", lft=101, rgt=102)
+	add_rule(db, "RGD-00001", "Outside", discount_percent=5)
+	add_schedule(db, "RGD-00001", 1, **weekday_flags("1"))
+
+	rows = rows_by_id(mod.group_discounts(full_sync=1))
+	assert list(rows) == ["20261124100000001"]
+	# The row keeps its key (ID, StoreCode, ExtraInfo) so RASO disables an existing
+	# row instead of keeping an orphaned active one.
+	assert rows["20261124100000001"].findtext("Enabled") == "0"
+	assert rows["20261124100000001"].findtext("ExtraInfo") == "11"
+
+
+def test_missing_root_setting_is_an_error(discount_module, fake_frappe):
+	_db, mod = discount_module
+	fake_frappe.db.get_single_value = lambda *args: None
+
+	with pytest.raises(fake_frappe.ValidationError, match="Sync Root Item Group"):
+		mod.group_discounts(full_sync=1)
 
 
 def test_docnames_filter_limits_the_packet(discount_module):

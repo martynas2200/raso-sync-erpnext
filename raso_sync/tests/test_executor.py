@@ -214,7 +214,7 @@ def test_send_task_logs_error_details(fake_frappe, monkeypatch):
 	)
 
 	mod.execute_send_task_worker(
-		export_type=["partners", "goods"],
+		export_type=[1, 3],
 		queue_marks={
 			"Customer": [mod.QueueMark("C-1", "2024-01-01")],
 			"Item": [mod.QueueMark("I-1", "2024-01-01")],
@@ -222,5 +222,5 @@ def test_send_task_logs_error_details(fake_frappe, monkeypatch):
 	)
 
 	logged = "\n".join(str(part) for entry in fake_frappe.logged_errors for part in entry)
-	assert "boom for partners" in logged
-	assert "boom for goods" in logged
+	assert "boom for 1" in logged
+	assert "boom for 3" in logged

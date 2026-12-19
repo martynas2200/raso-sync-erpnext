@@ -182,23 +182,61 @@ function apply_prefilled_item(frm) {
     });
 }
 
+const SKIP_SAVE_CONFIRM_KEY = "raso_sync.product_discount.skip_save_confirm";
+
+// The first save makes the campaign live, so the consequence is spelled out here.
+function confirm_first_save() {
+    if (localStorage.getItem(SKIP_SAVE_CONFIRM_KEY) === "1") {
+        return Promise.resolve(true);
+    }
+
+    return new Promise((resolve) => {
+        const dialog = new frappe.ui.Dialog({
+            title: __("Confirmation"),
+            fields: [
+                {
+                    fieldname: "warning",
+                    fieldtype: "HTML",
+                    options: `<p>${frappe.utils.escape_html(
+                        __(
+                            "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
+                        )
+                    )}</p>`,
+                },
+                {
+                    fieldname: "skip_confirmation",
+                    fieldtype: "Check",
+                    label: __("Don't ask again on this browser"),
+                    default: 0,
+                },
+            ],
+            primary_action_label: __("Save"),
+            primary_action(values) {
+                if (values.skip_confirmation) {
+                    localStorage.setItem(SKIP_SAVE_CONFIRM_KEY, "1");
+                }
+                resolve(true);
+                dialog.hide();
+            },
+            secondary_action_label: __("Cancel"),
+            secondary_action() {
+                dialog.hide();
+            },
+            onhide() {
+                resolve(false);
+            },
+        });
+        dialog.show();
+    });
+}
+
 frappe.ui.form.on("RASO Product Discount", {
-    // The first save makes the campaign live, so the consequence is spelled out here.
-    // TODO: Add a checkbox to save a setting into localStorage for power users.
     async validate(frm) {
         if (!frm.is_new()) {
             return;
         }
 
-        frappe.validated = await new Promise((resolve) => {
-            frappe.confirm(
-                __(
-                    "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
-                ),
-                () => resolve(true),
-                () => resolve(false)
-            );
-        });
+        frappe.validated = await confirm_first_save();
     },
     refresh(frm) {
         apply_prefilled_item(frm);

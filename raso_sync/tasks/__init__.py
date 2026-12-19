@@ -59,14 +59,12 @@ from .fetch import (
 	update_export_status,
 )
 from .send import (
-	RASO_TYPES,
 	execute_send_task,
 	export_and_send_type,
 	insert_to_raso,
 )
 
 __all__ = [
-	"RASO_TYPES",
 	"MsgprintHandler",
 	"execute_fetch_task",
 	"execute_send_task",

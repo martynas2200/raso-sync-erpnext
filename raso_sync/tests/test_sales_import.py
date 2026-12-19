@@ -391,20 +391,27 @@ def test_get_existing_invoice_returns_none_when_the_receipt_is_new(fake_frappe, 
 	assert mod.get_existing_invoice("48-2-228105") is None
 
 
+PARTNER = {"code": "300512345", "name": "UAB Nemuno maistas", "vat": "LT300512345"}
+
+
 @pytest.mark.parametrize(
-	("existing", "customer", "expected_plan"),
+	("existing", "customer", "partner", "expected_plan"),
 	[
-		(None, "CUST-1", "create"),
-		(SimpleNamespace(docstatus=1, customer="CUST-1"), "CUST-1", "skip"),
-		(SimpleNamespace(docstatus=0, customer="CUST-1"), "CUST-1", "skip"),
-		(SimpleNamespace(docstatus=0, customer="DEFAULT"), "CUST-1", "replace"),
-		(SimpleNamespace(docstatus=1, customer="DEFAULT"), "CUST-1", "amend"),
+		(None, "CUST-1", PARTNER, "create"),
+		(None, "CUST-1", None, "create"),
+		(SimpleNamespace(docstatus=1, customer="CUST-1"), "CUST-1", PARTNER, "skip"),
+		(SimpleNamespace(docstatus=0, customer="CUST-1"), "CUST-1", PARTNER, "skip"),
+		(SimpleNamespace(docstatus=0, customer="DEFAULT"), "CUST-1", PARTNER, "replace"),
+		(SimpleNamespace(docstatus=1, customer="DEFAULT"), "CUST-1", PARTNER, "amend"),
+		# A late type 0 payload must not re-attribute a correctly attributed invoice
+		(SimpleNamespace(docstatus=1, customer="CUST-1"), "DEFAULT", None, "skip"),
+		(SimpleNamespace(docstatus=0, customer="CUST-1"), "DEFAULT", None, "skip"),
 	],
 )
-def test_plan_for_existing_invoice(fake_frappe, monkeypatch, existing, customer, expected_plan):
+def test_plan_for_existing_invoice(fake_frappe, monkeypatch, existing, customer, partner, expected_plan):
 	mod = import_sales_module(fake_frappe, monkeypatch)
 
-	assert mod.plan_for_existing_invoice(existing, customer) == expected_plan
+	assert mod.plan_for_existing_invoice(existing, customer, partner) == expected_plan
 
 
 def test_set_issued_invoice_type_marks_returns_as_credit_invoices(fake_frappe, monkeypatch):
@@ -494,3 +501,93 @@ def test_anonymous_payload_still_validates_payments(fake_frappe, monkeypatch):
 
 	assert result["status"] == "error"
 	assert "Payment validation failed" in result["message"]
+
+
+def test_sales_internal_does_not_commit_failed_records(fake_frappe, monkeypatch):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	events = []
+	monkeypatch.setattr(
+		mod,
+		"process_sales",
+		lambda sale, type, partner: {"receipt_no": "228105", "status": "error", "message": "boom"},
+	)
+	monkeypatch.setattr(
+		mod.RASOSyncSettings, "update_last_sale_import", staticmethod(lambda: None), raising=False
+	)
+	fake_frappe.db = SimpleNamespace(
+		commit=lambda: events.append("commit"), rollback=lambda: events.append("rollback")
+	)
+
+	result = mod.sales_internal(xml_data=PARTNER_ROOT)
+
+	assert result["status"] == "error"
+	assert events == []
+
+
+@pytest.mark.parametrize(
+	("docstatus", "expected_events"),
+	[(0, ["delete", "insert", "rollback"]), (1, ["cancel", "insert", "rollback"])],
+)
+def test_process_sales_rolls_back_when_replacing_an_existing_invoice_fails(
+	fake_frappe, monkeypatch, docstatus, expected_events
+):
+	mod = import_sales_module(fake_frappe, monkeypatch)
+	events = []
+
+	settings = SimpleNamespace(
+		default_customer="DEFAULT-CUST",
+		debit_to_account="Debtors",
+		debit_to_account_returns=None,
+		invoice_price_list="Standard Selling",
+		default_naming_series="POS-.#####",
+		vat_account=None,
+		rounding_codes=None,
+		add_payments_to_invoices=0,
+		employee_mappings=None,
+		submit_sales_documents=1,
+		use_shop_no_and_pos_no=False,
+	)
+	monkeypatch.setattr(mod.RASOSyncSettings, "get_settings", staticmethod(lambda: settings))
+	monkeypatch.setattr(mod, "resolve_customer", lambda partner: "CUST-NEW")
+	monkeypatch.setattr(
+		mod,
+		"get_existing_invoice",
+		lambda receipt: SimpleNamespace(name="OLD-INV", docstatus=docstatus, customer="CUST-OLD"),
+	)
+
+	fake_frappe.db = SimpleNamespace(
+		get_single_value=lambda *args, **kwargs: None,
+		get_value=lambda *args, **kwargs: SimpleNamespace(enabled=1, selling=1),
+		rollback=lambda: events.append("rollback"),
+		commit=lambda: events.append("commit"),
+	)
+	fake_frappe.get_cached_value = lambda *args, **kwargs: "EUR"
+	fake_frappe.get_meta = lambda doctype: SimpleNamespace(has_field=lambda fieldname: False)
+	fake_frappe.delete_doc = lambda *args, **kwargs: events.append("delete")
+	fake_frappe.get_doc = lambda doctype, name: SimpleNamespace(cancel=lambda: events.append("cancel"))
+
+	class FailingInvoice:
+		company = "Test Co"
+
+		def __init__(self):
+			self.items = []
+			self.flags = SimpleNamespace()
+
+		def append(self, *args, **kwargs):
+			pass
+
+		def insert(self, set_name=None):
+			events.append("insert")
+			raise RuntimeError("insert failed")
+
+	fake_frappe.new_doc = lambda doctype: FailingInvoice()
+
+	sale = ET.fromstring(
+		'<Sales ReceiptNo="100" SaleDate="2026-12-18" SaleTime="10:00:00" ShopNo="1" PosNo="1" />'
+	)
+
+	result = mod.process_sales(sale, 0, {"code": "C", "name": "N", "vat": "V", "invoice_no": ""})
+
+	assert result["status"] == "error"
+	assert result["message"] == "insert failed"
+	assert events == expected_events

@@ -6,33 +6,11 @@
   "editable_grid": 1,
   "engine": "InnoDB",
   "field_order": [
-    "general_section",
-    "warehouse_name",
-    "debit_to_account",
-    "debit_to_account_returns",
-    "vat_account",
-    "column_break_4",
-    "default_customer",
-    "default_item",
-    "default_naming_series",
-    "invoice_price_list",
-    "column_break_5",
-    "use_shop_no_and_pos_no",
-    "item_section",
-    "root_item_group",
-    "item_tax_template_mappings",
-    "item_prefix",
-    "column_break_10",
-    "deposit_package_item",
-    "price_list",
-    "shop_no",
-    "discount_section",
-    "discount_cleanup_days",
     "sync_status_section",
     "last_sale_import",
     "column_break_6",
     "last_data_export",
-    "sql_client_section",
+    "connection_section",
     "ip",
     "port",
     "database_name",
@@ -40,17 +18,35 @@
     "database_username",
     "database_password",
     "encryption",
-    "sql_client_settings_section",
-    "full_sync_time",
+    "sync_settings_section",
     "fetch_sales_interval_minutes",
+    "working_hours_from",
+    "working_hours_to",
     "submit_sales_documents",
     "column_break_8",
     "send_check_interval_minutes",
-    "working_hours_section",
-    "working_hours_from",
-    "column_break_9",
-    "working_hours_to",
-    "item_mapping_section",
+    "full_sync_time",
+    "accounting_section",
+    "debit_to_account",
+    "debit_to_account_returns",
+    "column_break_5",
+    "vat_account",
+    "invoice_defaults_section",
+    "default_customer",
+    "default_item",
+    "default_naming_series",
+    "column_break_4",
+    "invoice_price_list",
+    "use_shop_no_and_pos_no",
+    "item_sync_section",
+    "root_item_group",
+    "deposit_package_item",
+    "item_tax_template_mappings",
+    "column_break_10",
+    "price_list",
+    "shop_no",
+    "discount_sync_section",
+    "discount_cleanup_days",
     "payment_mapping_section",
     "add_payments_to_invoices",
     "rounding_codes",
@@ -60,16 +56,135 @@
   ],
   "fields": [
     {
-      "fieldname": "general_section",
+      "fieldname": "sync_status_section",
       "fieldtype": "Section Break",
-      "label": "Accounting Settings"
+      "collapsible": 1,
+      "label": "Sync Status"
     },
     {
-      "fieldname": "warehouse_name",
-      "fieldtype": "Link",
-      "label": "Warehouse",
-      "options": "Warehouse",
+      "fieldname": "last_sale_import",
+      "fieldtype": "Datetime",
+      "label": "Last Sale Import",
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_6",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "last_data_export",
+      "fieldtype": "Datetime",
+      "label": "Last Data Export",
+      "read_only": 1
+    },
+    {
+      "fieldname": "connection_section",
+      "fieldtype": "Section Break",
+      "collapsible": 1,
+      "label": "RASO Server Connection",
+      "description": "Microsoft SQL Server connection to the RASO RETAIL server."
+    },
+    {
+      "fieldname": "ip",
+      "fieldtype": "Data",
+      "label": "Server IP Address",
       "reqd": 1
+    },
+    {
+      "fieldname": "port",
+      "fieldtype": "Int",
+      "label": "Port",
+      "default": 8181,
+      "reqd": 1
+    },
+    {
+      "fieldname": "database_name",
+      "fieldtype": "Data",
+      "label": "Database Name",
+      "default": "MS3_TOPSHOP_IMG",
+      "reqd": 1
+    },
+    {
+      "fieldname": "column_break_7",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "database_username",
+      "fieldtype": "Data",
+      "label": "Database Username",
+      "default": "IE_USER",
+      "reqd": 1
+    },
+    {
+      "fieldname": "database_password",
+      "fieldtype": "Password",
+      "label": "Database Password",
+      "reqd": 1
+    },
+    {
+      "fieldname": "encryption",
+      "fieldtype": "Select",
+      "label": "Database Encryption",
+      "options": "off\nrequest\nrequire",
+      "default": "off",
+      "description": "Encryption mode for database connection (off: disabled, request: use if available, require: encrypted only)"
+    },
+    {
+      "fieldname": "sync_settings_section",
+      "fieldtype": "Section Break",
+      "label": "Synchronization Settings",
+      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers, the delay in each direction is described on the interval fields below."
+    },
+    {
+      "fieldname": "fetch_sales_interval_minutes",
+      "fieldtype": "Int",
+      "label": "Fetch Sales Interval (Minutes)",
+      "default": "0",
+      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config 73 (<i>trečiųjų šalių periodinio duomenų eksporto intervalas</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext.",
+      "non_negative": 1
+    },
+    {
+      "fieldname": "working_hours_from",
+      "fieldtype": "Time",
+      "label": "Working Hours From",
+      "description": "Start time to fetch sales documents when business hours begin"
+    },
+    {
+      "fieldname": "working_hours_to",
+      "fieldtype": "Time",
+      "label": "Working Hours To",
+      "description": "End time to stop fetching sales documents when business hours end"
+    },
+    {
+      "fieldname": "submit_sales_documents",
+      "fieldtype": "Check",
+      "label": "Auto Submit Sales Documents",
+      "default": 1,
+      "description": "Leave unchecked to keep imported Sales Invoices in Draft for review."
+    },
+    {
+      "fieldname": "column_break_8",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "send_check_interval_minutes",
+      "fieldtype": "Int",
+      "label": "Send Check Interval (Minutes)",
+      "default": "0",
+      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is GetDataPeriod in RR's <i>settings.xml</i>, in minutes.",
+      "non_negative": 1
+    },
+    {
+      "fieldname": "full_sync_time",
+      "fieldtype": "Time",
+      "label": "Full Sync Time",
+      "default": "06:23",
+      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
+    },
+    {
+      "fieldname": "accounting_section",
+      "fieldtype": "Section Break",
+      "label": "Accounting Settings"
     },
     {
       "fieldname": "debit_to_account",
@@ -88,6 +203,10 @@
       "link_filters": "[[\"Account\", \"account_type\", \"=\", \"Receivable\"]]"
     },
     {
+      "fieldname": "column_break_5",
+      "fieldtype": "Column Break"
+    },
+    {
       "fieldname": "vat_account",
       "fieldtype": "Link",
       "label": "VAT account",
@@ -95,8 +214,10 @@
       "description": "Please note that when importing, by using actual amount of tax, tax breakup per item table shows misleading values."
     },
     {
-      "fieldname": "column_break_4",
-      "fieldtype": "Column Break"
+      "fieldname": "invoice_defaults_section",
+      "fieldtype": "Section Break",
+      "label": "Invoice Defaults",
+      "description": "Values used for Sales Invoices created from RASO sales."
     },
     {
       "fieldname": "default_customer",
@@ -120,15 +241,15 @@
       "description": "Naming series for Sales Invoices created from RASO sales (e.g., EKA-.YYYY.- for EKA-2025-0001)"
     },
     {
+      "fieldname": "column_break_4",
+      "fieldtype": "Column Break"
+    },
+    {
       "fieldname": "invoice_price_list",
       "fieldtype": "Link",
       "label": "Invoice Price List",
       "options": "Price List",
       "description": "Price list to use for imported Sales Invoices. If left empty, the Selling Settings price list is used."
-    },
-    {
-      "fieldname": "column_break_5",
-      "fieldtype": "Column Break"
     },
     {
       "fieldname": "use_shop_no_and_pos_no",
@@ -138,22 +259,30 @@
       "description": "If checked, receipt_no field will contain ShopNo and PosNo, used in preventing duplicate receipts."
     },
     {
-      "fieldname": "item_section",
+      "fieldname": "item_sync_section",
       "fieldtype": "Section Break",
       "label": "Item Sync Settings"
-    },
-    {
-      "fieldname": "item_tax_template_mappings",
-      "fieldtype": "Table",
-      "label": "Item Tax Template to Fiscal Module Mapping",
-      "options": "RASO Item Tax Mapping"
     },
     {
       "fieldname": "root_item_group",
       "fieldtype": "Link",
       "label": "Sync Root Item Group",
       "options": "Item Group",
-      "description": "All item groups below this group are synced to RASO. The group itself is not exported."
+      "description": "All item groups below this group are synced to RASO. The group itself is not exported.",
+      "reqd": 1
+    },
+    {
+      "fieldname": "deposit_package_item",
+      "fieldtype": "Link",
+      "label": "Package Deposit Item",
+      "options": "Item",
+      "description": "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
+    },
+    {
+      "fieldname": "item_tax_template_mappings",
+      "fieldtype": "Table",
+      "label": "Item Tax Template to Fiscal Module Mapping",
+      "options": "RASO Item Tax Mapping"
     },
     {
       "fieldname": "column_break_10",
@@ -167,13 +296,6 @@
       "description": "Select the price list to use for syncing item prices to RASO. Only prices from this list will be exported."
     },
     {
-      "fieldname": "deposit_package_item",
-      "fieldtype": "Link",
-      "label": "Package Deposit Item",
-      "options": "Item",
-      "description": "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
-    },
-    {
       "fieldname": "shop_no",
       "fieldtype": "Data",
       "label": "Shop No",
@@ -181,8 +303,9 @@
       "description": "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
     },
     {
-      "fieldname": "discount_section",
+      "fieldname": "discount_sync_section",
       "fieldtype": "Section Break",
+      "collapsible": 1,
       "label": "Discount Sync Settings"
     },
     {
@@ -191,136 +314,6 @@
       "label": "Remove Ended Discounts After (Days)",
       "default": "7",
       "description": "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
-    },
-    {
-      "fieldname": "sync_status_section",
-      "fieldtype": "Section Break",
-      "label": "Sync Status"
-    },
-    {
-      "fieldname": "last_sale_import",
-      "fieldtype": "Datetime",
-      "label": "Last Sale Import",
-      "read_only": 1
-    },
-    {
-      "fieldname": "column_break_6",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "last_data_export",
-      "fieldtype": "Datetime",
-      "label": "Last Data Export",
-      "read_only": 1
-    },
-    {
-      "fieldname": "sql_client_section",
-      "fieldtype": "Section Break",
-      "label": "Microsoft SQL Client Connection"
-    },
-    {
-      "fieldname": "ip",
-      "fieldtype": "Data",
-      "label": "Server IP Address",
-      "reqd": 1
-    },
-    {
-      "fieldname": "port",
-      "fieldtype": "Int",
-      "label": "Port",
-      "default": 8181,
-      "reqd": 1
-    },
-    {
-      "fieldname": "database_name",
-      "fieldtype": "Data",
-      "label": "Database Name",
-      "reqd": 1,
-      "description": "Usually MS3_TOPSHOP_IMG"
-    },
-    {
-      "fieldname": "column_break_7",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "database_username",
-      "fieldtype": "Data",
-      "label": "Database Username",
-      "reqd": 1
-    },
-    {
-      "fieldname": "database_password",
-      "fieldtype": "Password",
-      "label": "Database Password",
-      "reqd": 1
-    },
-    {
-      "fieldname": "encryption",
-      "fieldtype": "Select",
-      "label": "Database Encryption",
-      "options": "off\nrequest\nrequire",
-      "default": "off",
-      "description": "Encryption mode for database connection (off: disabled, request: use if available, require: encrypted only)"
-    },
-    {
-      "fieldname": "sql_client_settings_section",
-      "fieldtype": "Section Break",
-      "label": "Synchronization Settings",
-      "description": "These settings define synchronization intervals and behavior on the <b>ERPNext side only</b>. RASO RETAIL (RR) has its own independent schedulers, the delay in each direction is described on the interval fields below."
-    },
-    {
-      "fieldname": "full_sync_time",
-      "fieldtype": "Time",
-      "label": "Full Sync Time",
-      "default": "06:23",
-      "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
-    },
-    {
-      "fieldname": "fetch_sales_interval_minutes",
-      "fieldtype": "Int",
-      "label": "Fetch Sales Interval (Minutes)",
-      "default": "0",
-      "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config <b>73</b> (<i>IMPORTAS/EKSPORTAS: trečiųjų šalių periodinio duomenų eksporto intervalas (sekundėmis)</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext.",
-      "non_negative": 1
-    },
-    {
-      "fieldname": "submit_sales_documents",
-      "fieldtype": "Check",
-      "label": "Auto Submit Sales Documents",
-      "default": 1
-    },
-    {
-      "fieldname": "column_break_8",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "send_check_interval_minutes",
-      "fieldtype": "Int",
-      "label": "Send Check Interval (Minutes)",
-      "default": "0",
-      "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is <b>GetDataPeriod</b> in RR's <i>settings.xml</i>, in <b>minutes</b> (shipped value GetDataPeriod=15, default 30).",
-      "non_negative": 1
-    },
-    {
-      "fieldname": "working_hours_section",
-      "fieldtype": "Section Break",
-      "label": "Working Hours"
-    },
-    {
-      "fieldname": "working_hours_from",
-      "fieldtype": "Time",
-      "label": "Working Hours From",
-      "description": "Start time to fetch sales documents when business hours begin"
-    },
-    {
-      "fieldname": "column_break_9",
-      "fieldtype": "Column Break"
-    },
-    {
-      "fieldname": "working_hours_to",
-      "fieldtype": "Time",
-      "label": "Working Hours To",
-      "description": "End time to stop fetching sales documents when business hours end"
     },
     {
       "fieldname": "payment_mapping_section",
@@ -338,6 +331,7 @@
       "fieldname": "rounding_codes",
       "fieldtype": "Data",
       "label": "Rounding Codes",
+      "default": "1001,1002",
       "description": "Comma-separated list of RASO payment codes that are used to indicate rounding."
     },
     {
@@ -360,7 +354,7 @@
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2026-12-08 12:00:00.000000",
+  "modified": "2026-12-18 21:00:00.000000",
   "modified_by": "Administrator",
   "module": "Raso Sync",
   "name": "RASO Sync Settings",

@@ -66,25 +66,12 @@ def sales_internal(xml_data=None):
 
 		response = {"status": "success", "message": "", "results": []}
 
-		for i, sale in enumerate(sales_nodes):
-			try:
-				type = get_sales_type(sale)
-				result = process_sales(sale, type, partner)
-				response["results"].append(result)
+		for sale in sales_nodes:
+			type = get_sales_type(sale)
+			result = process_sales(sale, type, partner)
+			response["results"].append(result)
+			if result.get("status") != "error":
 				frappe.db.commit()
-			except Exception as e:
-				frappe.db.rollback()
-				frappe.log_error(
-					"RASO Import Record Error",
-					f"Record {i}: {traceback.format_exc()}",
-				)
-				response["results"].append(
-					{
-						"receipt_no": sale.get("ReceiptNo", "Unknown"),
-						"status": "error",
-						"message": str(e),
-					}
-				)
 
 		RASOSyncSettings.update_last_sale_import()
 
@@ -317,7 +304,7 @@ def get_existing_invoice(receipt):
 	return rows[0] if rows else None
 
 
-def plan_for_existing_invoice(existing_invoice, customer):
+def plan_for_existing_invoice(existing_invoice, customer, partner):
 	"""Decide what an import has to do when the receipt is already booked.
 
 	Returns:
@@ -325,12 +312,14 @@ def plan_for_existing_invoice(existing_invoice, customer):
 	    ``replace`` (a draft, discarded and rebuilt) or ``amend`` (a submitted invoice, which has
 	    to be cancelled and re-booked as an amendment).
 
-	A late type 0 payload must never move a correctly attributed invoice back to the default
-	customer, so the stored invoice always wins over the freshly resolved one.
+	``partner`` is the client carried by the invoice, or ``None`` for just an anonymous receipt. An anonymous payload cannot attribute the invoice, so a late type 0 payload must
+	never move a correctly attributed invoice back to the default customer.
 	"""
 	if not existing_invoice:
 		return "create"
 	if existing_invoice.customer == customer:
+		return "skip"
+	if not partner:
 		return "skip"
 	if existing_invoice.docstatus == 1:
 		return "amend"
@@ -403,7 +392,7 @@ def process_sales(sales_node, type=0, partner=None):
 
 		# Check for an invoice already booked for this receipt
 		existing_invoice = get_existing_invoice(receipt)
-		plan = plan_for_existing_invoice(existing_invoice, customer)
+		plan = plan_for_existing_invoice(existing_invoice, customer, partner)
 		if plan == "skip":
 			return {
 				"receipt_no": receipt_no,
@@ -549,9 +538,11 @@ def process_sales(sales_node, type=0, partner=None):
 				"message": _("Invoice created but submission failed"),
 			}
 	except Exception as e:
+		frappe.db.rollback()
+		receipt_no = locals().get("receipt_no") or "Unknown"
 		frappe.log_error(f"RASO Receipt {receipt_no} Error", traceback.format_exc())
 		return {
-			"receipt_no": receipt_no if "receipt_no" in locals() else "Unknown",
+			"receipt_no": receipt_no,
 			"status": "error",
 			"message": str(e),
 		}

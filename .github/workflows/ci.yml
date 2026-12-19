@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Keep in sync with the ruff-pre-commit rev in .pre-commit-config.yaml.
+      - name: Ruff lint
+        uses: astral-sh/ruff-action@v4
+        with:
+          version: "0.8.1"
+          args: check
+
+      - name: Ruff format check
+        uses: astral-sh/ruff-action@v4
+        with:
+          version: "0.8.1"
+          args: format --check
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # The unit tests fake frappe/pymssql via conftest, so pytest is the only dependency
+      - name: Install test dependencies
+        run: pip install "pytest>=8"
+
+      - name: Run unit tests
+        run: python -m pytest raso_sync/tests

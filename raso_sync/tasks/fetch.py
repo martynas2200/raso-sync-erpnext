@@ -202,7 +202,6 @@ def process_export_record(export_record):
 	if not sync_data_str:
 		raise Exception(f"Empty SyncData for export {sync_id}")
 
-	logger.info("Processing export %s (Type: %s, Shop: %s)", sync_id, data_type, shop_no)
 	import_result = import_data_internal(xml_data=sync_data_str)
 	frappe.db.commit()
 

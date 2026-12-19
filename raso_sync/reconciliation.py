@@ -8,8 +8,7 @@ The receipt count assumes every imported POS invoice, refunds included, is one f
 """
 
 import frappe
-from frappe import _
-from frappe.utils import cint, flt, get_first_day, getdate
+from frappe.utils import add_days, add_months, cint, flt, get_first_day, getdate, nowdate
 
 Z_REPORT = "Z Report"
 SALES_INVOICE = "Sales Invoice"
@@ -70,13 +69,9 @@ def _invoice_rows(from_date, to_date) -> list[dict]:
 
 
 def _resolve_window(from_date, to_date) -> tuple:
-	"""Resolve the date window, defaulting to the first day of the previous month through today."""
-	start = (
-		getdate(from_date)
-		if from_date
-		else get_first_day(frappe.utils.add_months(frappe.utils.nowdate(), -1))
-	)
-	end = getdate(to_date) if to_date else getdate(frappe.utils.nowdate())
+	"""Resolve the date window, defaulting to the first day of the previous month through yesterday."""
+	start = getdate(from_date) if from_date else get_first_day(add_months(nowdate(), -1))
+	end = getdate(to_date) if to_date else getdate(add_days(nowdate(), -1))
 
 	if start > end:
 		start, end = end, start

@@ -14,9 +14,6 @@ def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	result = scan(from_date=filters.get("from_date"), to_date=filters.get("to_date"))
 
-	if result.get("message"):
-		return get_columns(), [], result["message"]
-
 	summary = [
 		{"label": _("Days checked"), "value": result["days_checked"], "datatype": "Int"},
 		{"label": _("Days differing"), "value": result["days_differing"], "datatype": "Int"},

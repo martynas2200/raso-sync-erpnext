@@ -94,18 +94,11 @@ class RASOGroupDiscount(Document):
 				)
 			)
 
-		root_name = getattr(frappe.get_single("RASO Sync Settings"), "root_item_group", None)
-		if not root_name:
-			return
-
-		root = frappe.db.get_value("Item Group", root_name, ["lft", "rgt"], as_dict=True)
-		if not root:
-			frappe.throw(_("Configured Sync Root Item Group {0} was not found.").format(root_name))
-
+		root = RASOSyncSettings.get_item_group_sync_root()
 		if not (group.get("lft") > root.get("lft") and group.get("rgt") < root.get("rgt")):
 			frappe.throw(
 				_("Item Group {0} is outside the synced Item Group subtree ({1}).").format(
-					self.item_group, root_name
+					self.item_group, root.get("name")
 				)
 			)
 

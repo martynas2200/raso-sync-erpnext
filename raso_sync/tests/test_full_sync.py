@@ -25,7 +25,7 @@ def import_full_sync_module(fake_frappe, monkeypatch):
 	)
 	for name, attrs in {
 		"raso_sync.tasks.fetch": {
-			"execute_fetch_task_worker": lambda: None,
+			"execute_fetch_task_worker": lambda **kw: None,
 			"execute_fetch_task": lambda *a, **kw: None,
 			"get_exports": lambda *a, **kw: None,
 			"process_export_record": lambda *a, **kw: None,
@@ -33,7 +33,14 @@ def import_full_sync_module(fake_frappe, monkeypatch):
 		},
 		"raso_sync.tasks.send": {
 			"execute_send_task_worker": lambda *a, **kw: None,
-			"RASO_TYPES": {},
+			"DOCTYPE_TO_RASO_TYPE": {
+				"Customer": 1,
+				"Item Group": 2,
+				"Item": 3,
+				"Item Price": 4,
+				"RASO Product Discount": 5,
+				"RASO Group Discount": 6,
+			},
 			"execute_send_task": lambda *a, **kw: None,
 			"export_and_send_type": lambda *a, **kw: None,
 			"insert_to_raso": lambda *a, **kw: None,
@@ -55,19 +62,19 @@ def test_full_sync_sends_prices_as_authoritative_full_sync(fake_frappe, monkeypa
 	monkeypatch.setattr(
 		mod, "execute_send_task_worker", lambda export_type, **kw: calls.append((export_type, kw))
 	)
-	monkeypatch.setattr(mod, "execute_fetch_task_worker", lambda: calls.append(("fetch", {})))
+	monkeypatch.setattr(mod, "execute_fetch_task_worker", lambda **kw: calls.append(("fetch", kw)))
 
 	mod.execute_full_sync_task_worker()
 
 	assert calls[0][0] == "fetch"
 
-	group_calls = [call for call in calls if call[0] == "good_groups"]
+	group_calls = [call for call in calls if call[0] == 2]
 	# The group import ignores RASO config 65, so FullSync=1 always upserts and
 	# disables: a delta pass would write every group twice.
 	assert len(group_calls) == 1
 	assert "date_from" not in group_calls[0][1]
 
-	price_calls = [call for call in calls if call[0] == "good_prices"]
+	price_calls = [call for call in calls if call[0] == 4]
 	# Two passes: the FullSync=0 delta is the only one that refreshes an existing price
 	# at RASO config 65 = 0, and the FullSync=1 packet inserts and disables.
 	assert len(price_calls) == 2

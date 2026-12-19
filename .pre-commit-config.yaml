@@ -63,6 +63,16 @@ repos:
                 raso_sync/public/js/lib/.*
             )$
 
+  - repo: local
+    hooks:
+      - id: pytest-unit
+        name: Run raso_sync unit tests
+        entry: python -m pytest raso_sync/tests -q
+        language: python
+        additional_dependencies: [pytest]
+        pass_filenames: false
+        files: ^raso_sync/.*\.py$
+
 ci:
     autoupdate_schedule: weekly
     skip: []

@@ -1,25 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="325" height="321" viewBox="0 0 325 321">
-  <!-- <path fill="#000000" fill-rule="evenodd" d="M0 0h325v321H0Zm50 50h225v221H50Z"/> -->
-  <!-- The original black border does look good, but comes across as a bit heavy, thus we do grey-700 color, and add rounded corners. -->
+  <defs>
+    <clipPath id="orange-diagonal-clip">
+      <polygon points="94,93 232,93 94,228" />
+      <path display="none" d="M94 93H232V142H207C193 142 182 142 182 142C182 143 193 154 207 168L232 193V228H196L143 174V228H94Z" />
+    </clipPath>
+  </defs>
   <path fill="#525252" fill-rule="evenodd" d="
-      M92.8571 0H232.1429
-      A92.8571 91.7143 0 0 1 325 91.7143
-      V229.2857
-      A92.8571 91.7143 0 0 1 232.1429 321
-      H92.8571
-      A92.8571 91.7143 0 0 1 0 229.2857
-      V91.7143
-      A92.8571 91.7143 0 0 1 92.8571 0Z
+      M92 0H232
+      A92 91 0 0 1 325 91
+      V229
+      A92 91 0 0 1 232 321
+      H92
+      A92 91 0 0 1 0 229
+      V91
+      A92 91 0 0 1 92 0Z
 
-      M92.8571 50H232.1429
-      A42.8571 41.7143 0 0 1 275 91.7143
-      V229.2857
-      A42.8571 41.7143 0 0 1 232.1429 271
-      H92.8571
-      A42.8571 41.7143 0 0 1 50 229.2857
-      V91.7143
-      A42.8571 41.7143 0 0 1 92.8571 50Z
+      M92 50H232
+      A42 41 0 0 1 275 91
+      V229
+      A42 41 0 0 1 232 271
+      H92
+      A42 41 0 0 1 50 229
+      V91
+      A42 41 0 0 1 92 50Z
     " />
-  <path fill="#eb5c2e"
-    d="M94 93H232V142H207C193.3 142 182 142.3 182 142.8C182 143.2 193.3 154.8 207 168.5L232 193.5V228H196.5L143 174.5V228H94Z" />
+  <path clip-path="url(#orange-diagonal-clip)" fill="#f97316" d="M136 93
+       H189
+       A42 41 0 0 1 232 134
+       V186
+       A42 41 0 0 1 189 228
+       H136
+       A42 41 0 0 1 94 186
+       V134
+       A42 41 0 0 1 136 93Z" />
 </svg>

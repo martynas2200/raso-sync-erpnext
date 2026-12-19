@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import importlib
+import re
+import sqlite3
 import sys
+from datetime import date, datetime
 from types import SimpleNamespace
+
+PARAM_RE = re.compile(r"%\((\w+)\)s")
 
 
 class FakeSettings:
@@ -199,3 +204,132 @@ def test_short_base_barcode_is_not_padded_into_package_content(fake_frappe):
 	assert goods.findtext("Name") == "PACK 6x Item 1"
 	assert goods.find("PackageContentBarcode") is None
 	assert goods.find("PackageContentQty") is None
+
+
+def test_is_weighing_matches_kg_and_kilogram_variants(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	install_db(
+		fake_frappe,
+		[
+			goods_row(stock_uom="Kg", uom="Nos", barcode="B1"),
+			goods_row(stock_uom="Kilogramas", uom="Nos", barcode="B2"),
+			goods_row(stock_uom="Nos", uom="Nos", barcode="B3"),
+		],
+		[],
+	)
+
+	root = mod.goods(1, None)
+
+	assert [goods.findtext("IsWeighing") for goods in root.findall("Goods")] == ["1", "1", "0"]
+
+
+class BarcodeUomDb:
+	"""Minimal SQLite stand-in that actually runs the barcode/UOM SQL."""
+
+	def __init__(self):
+		self.conn = sqlite3.connect(":memory:")
+		self.conn.row_factory = sqlite3.Row
+		self.conn.executescript(
+			"""
+			CREATE TABLE "tabItem" (name TEXT PRIMARY KEY, stock_uom TEXT);
+			CREATE TABLE "tabItem Barcode" (parent TEXT, barcode TEXT, uom TEXT);
+			CREATE TABLE "tabUOM Conversion Detail" (
+				parent TEXT, uom TEXT, conversion_factor REAL
+			);
+			CREATE TABLE "tabItem Price" (
+				name TEXT,
+				item_code TEXT,
+				uom TEXT,
+				price_list TEXT,
+				selling INTEGER,
+				price_list_rate REAL,
+				valid_from TEXT,
+				valid_upto TEXT
+			);
+			"""
+		)
+
+	def insert(self, table, **values):
+		columns = ", ".join(f'"{column}"' for column in values)
+		marks = ", ".join("?" for _ in values)
+		self.conn.execute(f'INSERT INTO "{table}" ({columns}) VALUES ({marks})', list(values.values()))
+
+	def sql(self, query, params=None, as_dict=False, **kwargs):
+		args = []
+
+		def bind(match):
+			value = (params or {})[match.group(1)]
+			if isinstance(value, set | tuple | list):
+				value = tuple(value)
+				args.extend(value)
+				return "(" + ", ".join("?" for _ in value) + ")"
+			if isinstance(value, datetime):
+				value = value.strftime("%Y-%m-%d %H:%M:%S")
+			elif isinstance(value, date):
+				value = value.isoformat()
+			args.append(value)
+			return "?"
+
+		translated = PARAM_RE.sub(bind, query)
+		rows = [dict(row) for row in self.conn.execute(translated, args).fetchall()]
+		return rows if as_dict else [tuple(row.values()) for row in rows]
+
+
+def install_barcode_uom_db(fake_frappe, price_list="Other"):
+	db = BarcodeUomDb()
+	db.insert("tabItem", name="ITEM-1", stock_uom="Nos")
+	db.insert("tabItem Barcode", parent="ITEM-1", barcode="BASE-BARCODE", uom="Nos")
+	db.insert("tabItem Barcode", parent="ITEM-1", barcode="PACK-BARCODE", uom="Pack")
+	db.insert("tabUOM Conversion Detail", parent="ITEM-1", uom="Pack", conversion_factor=6)
+	db.insert(
+		"tabItem Price",
+		name="IP-1",
+		item_code="ITEM-1",
+		uom="Pack",
+		price_list=price_list,
+		selling=1,
+		price_list_rate=12.0,
+		valid_from=None,
+		valid_upto=None,
+	)
+	fake_frappe.db = SimpleNamespace(sql=db.sql)
+	return db
+
+
+def test_active_price_only_counts_the_configured_price_list(fake_frappe):
+	"""One-list rule: prices from other lists must not suppress package detection."""
+	mod = import_goods_module(fake_frappe)
+	install_barcode_uom_db(fake_frappe, price_list="Other")
+
+	info = mod._get_barcode_uom_info({"ITEM-1"}, "Retail")
+
+	assert info[("ITEM-1", "Pack")].has_active_price is False
+	assert info[("ITEM-1", "Pack")].conversion_factor == 6
+	assert info[("ITEM-1", "Pack")].base_barcode == "BASE-BARCODE"
+
+
+def test_active_price_matches_the_configured_price_list(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	install_barcode_uom_db(fake_frappe, price_list="Retail")
+
+	info = mod._get_barcode_uom_info({"ITEM-1"}, "Retail")
+
+	assert info[("ITEM-1", "Pack")].has_active_price is True
+
+
+def test_no_price_list_matches_no_active_price(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	install_barcode_uom_db(fake_frappe, price_list="Retail")
+
+	for price_list in (None, ""):
+		info = mod._get_barcode_uom_info({"ITEM-1"}, price_list)
+		assert info[("ITEM-1", "Pack")].has_active_price is False
+
+
+def test_package_marked_without_price_list(fake_frappe):
+	mod = import_goods_module(fake_frappe, price_list=None)
+	install_db(fake_frappe, [goods_row()], [package_row(has_active_price=0)])
+
+	goods = mod.goods(1, None).find("Goods")
+
+	assert goods.findtext("Name") == "PACK 6x Item 1"
