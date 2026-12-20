@@ -16,6 +16,7 @@ from frappe.utils import (
 
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 from raso_sync.utils.product_discounts import (
+	DEFAULT_AMOUNT,
 	advert_quantity,
 	barcodes_for_items,
 	build_rows,
@@ -48,47 +49,33 @@ class RASOProductDiscount(Document):
 	def before_insert(self):
 		if not self.get("campaign_id"):
 			self.campaign_id = next_campaign_id()
-		self._assign_set_slots()
-
-	def _assign_set_slots(self):
-		"""Number Product Set rows automatically"""
-		if (self.get("discount_type") or "").strip() != "Product Set":
-			return
-
-		seen = set()
-		next_slot = 1
-		for row in self.get("items") or []:
-			slot = cint(row.get("set_group"))
-			if slot > 0 and slot not in seen:
-				seen.add(slot)
-				next_slot = max(next_slot, slot + 1)
-				continue
-
-			while next_slot in seen:
-				next_slot += 1
-			row.set_group = next_slot
-			seen.add(next_slot)
-			next_slot += 1
 
 	def validate(self):
 		self.promotion_name = clean_string(self.get("promotion_name"))
 		self.store_code = clean_string(self.get("store_code"))
 
-		self._default_advert_quantity()
+		self._normalize_advert_gate()
 		self._validate_issues()
 		self._validate_identity_frozen()
 		self._validate_item_identity()
 		self._validate_identity_unique()
 
-	def _default_advert_quantity(self):
-		"""Store the one-unit floor a gated receipt text actually sends."""
-		if not self.is_new():
-			return
+	def _normalize_advert_gate(self):
+		"""An advert with no goods should have no gate otherwise it is dismissed by the till."""
 		if clean_string(self.get("discount_type")) != "Receipt Text":
 			return
-		if not any(clean_string(row.get("item_code")) for row in self.get("items") or []):
+
+		if not self._has_items():
+			self.quantity = 0
+			if flt(self.get("amount_cap")) == DEFAULT_AMOUNT:
+				self.amount_cap = 0
 			return
-		self.quantity = advert_quantity(self)
+
+		if self.is_new():
+			self.quantity = advert_quantity(self)
+
+	def _has_items(self):
+		return any(clean_string(row.get("item_code")) for row in self.get("items") or [])
 
 	def on_trash(self):
 		frappe.throw(

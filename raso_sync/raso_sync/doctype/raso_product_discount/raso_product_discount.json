@@ -138,7 +138,7 @@
    "label": "Conditions"
   },
   {
-   "depends_on": "eval:doc.discount_type!='Product Set'",
+   "depends_on": "eval:doc.discount_type!='Product Set' && (doc.discount_type!='Receipt Text' || (doc.items && doc.items.length))",
    "description": "Meaning depends on the Discount Type.",
    "fieldname": "quantity",
    "fieldtype": "Float",
@@ -160,7 +160,7 @@
    "label": "Discount Percent"
   },
   {
-   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Gift','Receipt Text'].includes(doc.discount_type)",
+   "depends_on": "eval:['New Price','First N Units','Every Nth Unit','Receipt Threshold','Bundle','Gift','Receipt Text'].includes(doc.discount_type) && (doc.discount_type!='Receipt Text' || (doc.items && doc.items.length))",
    "description": "Caps how much of these goods one receipt can discount. Below 100 it counts units, 100 and above it counts money (base price times units). Set 9999 for no limit.",
    "fieldname": "amount_cap",
    "fieldtype": "Currency",
@@ -227,7 +227,6 @@
    "label": "Items"
   },
   {
-   "description": "Add one row per good. Bundle and Gift use Role, Product Set uses Units per Set, Receipt Text uses the rows only as the condition for printing, other types need only the Item.",
    "fieldname": "items",
    "fieldtype": "Table",
    "label": "Items",

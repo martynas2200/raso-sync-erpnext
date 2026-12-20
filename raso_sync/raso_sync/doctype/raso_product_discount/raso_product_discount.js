@@ -47,7 +47,7 @@ const TYPE_HINTS = {
         "Sells goods as one bundle: the Trigger Good unlocks the Discounted Good at the promo price."
     ),
     "Product Set": __(
-        "Sells a set of goods for one total price. Add one row per component: each row gets its own Set Slot, and a complete set needs one of every component."
+        "Sells a set of goods for one total price. Give each part of the set its own Set Slot; rows sharing a slot are alternatives, and a complete set needs one of every slot."
     ),
     Gift: __(
         "Gives the goods as a gift when a Trigger Good is in the basket and the receipt reaches the Amount."
@@ -74,45 +74,6 @@ function set_hints(frm) {
     frm.set_df_property("amount_cap", "description", AMOUNT_HINTS[type] || generic);
 }
 
-function assign_set_slots(frm) {
-    if (frm.doc.discount_type !== "Product Set") {
-        return;
-    }
-
-    const items = frm.doc.items || [];
-    const seen = new Set();
-    let next = 1;
-
-    // Walk in grid order
-    items.forEach((row) => {
-        const slot = Number(row.set_group) || 0;
-        if (slot > 0 && !seen.has(slot)) {
-            seen.add(slot);
-            next = Math.max(next, slot + 1);
-            return;
-        }
-
-        while (seen.has(next)) {
-            next += 1;
-        }
-        frappe.model.set_value(row.doctype, row.name, "set_group", next);
-        seen.add(next);
-        next += 1;
-    });
-}
-
-function close_set_slot_gaps(frm) {
-    if (frm.doc.discount_type !== "Product Set" || !frm.is_new()) {
-        return;
-    }
-
-    (frm.doc.items || []).forEach((row, index) => {
-        if (Number(row.set_group) !== index + 1) {
-            frappe.model.set_value(row.doctype, row.name, "set_group", index + 1);
-        }
-    });
-}
-
 function render_html(data) {
     if (data.error) {
         return `<div class="text-danger small">${frappe.utils.escape_html(data.error)}</div>`;
@@ -128,12 +89,20 @@ function render_html(data) {
     if (examples.length) {
         html += `<ul class="small mb-0">`;
         examples.slice(0, 8).forEach((example) => {
+            html += `<li><b>${frappe.utils.escape_html(example.product)}</b>`;
+            if ((example.printed || []).length) {
+                const printed = example.printed
+                    .map((line) => frappe.utils.escape_html(line))
+                    .join("\n");
+                html += `<pre class="mb-1">${printed}</pre>`;
+            }
             const lines = (example.lines || [])
                 .map((line) => `<li>${frappe.utils.escape_html(line)}</li>`)
                 .join("");
-            html += `<li><b>${frappe.utils.escape_html(
-                example.product
-            )}</b><ul>${lines}</ul></li>`;
+            if (lines) {
+                html += `<ul>${lines}</ul>`;
+            }
+            html += `</li>`;
         });
         html += "</ul>";
     }
@@ -251,34 +220,35 @@ frappe.ui.form.on("RASO Product Discount", {
     },
     discount_type: (frm) => {
         set_hints(frm);
-        assign_set_slots(frm);
         render_preview(frm);
     },
-    date_from: (frm) => render_preview(frm),
-    date_to: (frm) => render_preview(frm),
-    time_from: (frm) => render_preview(frm),
-    time_to: (frm) => render_preview(frm),
-    weekdays: (frm) => render_preview(frm),
-    quantity: (frm) => render_preview(frm),
-    new_price: (frm) => render_preview(frm),
-    discount_percent: (frm) => render_preview(frm),
-    amount_cap: (frm) => render_preview(frm),
-    receipt_text: (frm) => render_preview(frm),
+    date_from: render_preview,
+    date_to: render_preview,
+    time_from: render_preview,
+    time_to: render_preview,
+    weekdays: render_preview,
+    quantity: render_preview,
+    new_price: render_preview,
+    discount_percent: render_preview,
+    amount_cap: render_preview,
+    receipt_text: render_preview,
 });
 
+function on_items_changed(frm) {
+    // Used only receipt text type.
+    // Row changes do not refresh the parent form's depends_on
+    frm.layout?.refresh_dependency?.();
+    render_preview(frm);
+}
+
 frappe.ui.form.on("RASO Product Discount Item", {
-    item_code: (frm) => render_preview(frm),
-    uom: (frm) => render_preview(frm),
-    role: (frm) => render_preview(frm),
-    set_group: (frm) => render_preview(frm),
-    quantity_override: (frm) => render_preview(frm),
-    enabled: (frm) => render_preview(frm),
-    items_add: (frm) => {
-        assign_set_slots(frm);
-        render_preview(frm);
-    },
-    items_remove: (frm) => {
-        close_set_slot_gaps(frm);
-        render_preview(frm);
-    },
+    item_code: render_preview,
+    uom: render_preview,
+    role: render_preview,
+    set_group: render_preview,
+    quantity_override: render_preview,
+    enabled: render_preview,
+    items_add: on_items_changed,
+    items_remove: on_items_changed,
+    items_delete: on_items_changed,
 });

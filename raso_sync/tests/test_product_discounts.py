@@ -602,6 +602,60 @@ def test_first_n_units_preview_handles_a_budget_above_eight(pd):
 	assert lines == ["10 unit(s): 10,00 €", "11 unit(s): 13,00 €"]
 
 
+def test_receipt_text_preview_wraps_like_the_till(pd):
+	# The till splits the advert text on spaces only, at WIDTH - 5 columns, and
+	# frames it with a WIDTH - 1 wide '*' border.
+	text = "Laba diena, mūsų parduotuvėje šiandien visoms kavos prekėms taikoma 20 % nuolaida"
+	doc = campaign(discount_type="Receipt Text", receipt_text=text, items=[])
+	rows = pd.build_rows(doc, {})
+
+	printed = pd.build_examples(doc, rows, {})[0]["printed"]
+
+	assert printed == [
+		"*" * 47,
+		"Laba diena, mūsų parduotuvėje šiandien",
+		"visoms kavos prekėms taikoma 20 % nuolaida",
+		"*" * 47,
+	]
+
+
+def test_receipt_text_preview_cuts_at_hash_like_the_till(pd):
+	# The till cuts at '#' without trimming, so the space before it stays.
+	doc = campaign(discount_type="Receipt Text", receipt_text="Akcija #1", items=[])
+	rows = pd.build_rows(doc, {})
+
+	assert pd.build_examples(doc, rows, {})[0]["printed"] == ["*" * 47, "Akcija ", "*" * 47]
+
+
+def test_receipt_text_preview_keeps_a_short_hash_text(pd):
+	# The till only cuts at '#' when the text is longer than three characters.
+	doc = campaign(discount_type="Receipt Text", receipt_text="a#b", items=[])
+	rows = pd.build_rows(doc, {})
+
+	assert pd.build_examples(doc, rows, {})[0]["printed"] == ["*" * 47, "a#b", "*" * 47]
+
+
+def test_receipt_text_preview_keeps_an_overlong_word_whole(pd):
+	# splitIntoLines never breaks a word, so a word wider than the line stays whole.
+	assert pd.advert_print_lines("A" * 45) == ["A" * 45]
+
+
+def test_receipt_text_preview_shows_the_print_gate(pd):
+	doc = campaign(
+		discount_type="Receipt Text",
+		receipt_text="Akcija",
+		quantity=2,
+		amount_cap=10,
+		items=[{"item_code": "COFFEE", "enabled": 1}],
+	)
+	rows = pd.build_rows(doc, {"COFFEE": barcodes("2001")})
+
+	example = pd.build_examples(doc, rows, {})[0]
+
+	assert example["lines"] == ["Only when those goods reach 2 unit(s) or 10,00 €"]
+	assert example["printed"] == ["*" * 47, "Akcija", "*" * 47]
+
+
 # --------------------------------------------------------------------------- validation
 
 
@@ -725,21 +779,132 @@ def test_price_and_percent_ranges_are_checked(pd):
 
 
 def test_product_set_takes_only_the_total_price(pd):
-	items = [{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1}]
+	items = [
+		{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+		{"item_code": "ITEM-2", "enabled": 1, "set_group": 2, "quantity_override": 1},
+	]
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112")}
 
 	percent_only = campaign(
 		discount_type="Product Set", quantity=1, new_price=0, discount_percent=10, items=items
 	)
 	assert any(
 		"total set price" in message
-		for message in messages(pd.collect_issues(percent_only, {"ITEM-1": barcodes("111")}), "error")
+		for message in messages(pd.collect_issues(percent_only, barcodes_by_item), "error")
 	)
 
 	# A leftover percentage from a previous type is ignored, not rejected.
 	leftover = campaign(
 		discount_type="Product Set", quantity=1, new_price=5, discount_percent=10, items=items
 	)
-	assert messages(pd.collect_issues(leftover, {"ITEM-1": barcodes("111")}), "error") == []
+	assert messages(pd.collect_issues(leftover, barcodes_by_item), "error") == []
+
+
+def test_product_set_allows_shared_set_slots(pd):
+	# A slot is a pool: the till adds up the units of every row that shares it.
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-3", "enabled": 1, "set_group": 2, "quantity_override": 1},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112"), "ITEM-3": barcodes("113")}
+
+	assert messages(pd.collect_issues(doc, barcodes_by_item), "error") == []
+
+
+def test_product_set_requires_a_set_slot_on_every_row(pd):
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 2, "quantity_override": 1},
+			{"item_code": "ITEM-3", "enabled": 1},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112"), "ITEM-3": barcodes("113")}
+
+	issues = pd.collect_issues(doc, barcodes_by_item)
+
+	assert any("Set Slot number" in message for message in messages(issues, "error"))
+
+
+def test_product_set_needs_at_least_two_set_slots(pd):
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 1, "quantity_override": 1},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112")}
+
+	issues = pd.collect_issues(doc, barcodes_by_item)
+
+	assert any("at least two different Set Slots" in message for message in messages(issues, "error"))
+
+
+def test_product_set_slot_rows_must_share_units_per_set(pd):
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 1, "quantity_override": 2},
+			{"item_code": "ITEM-3", "enabled": 1, "set_group": 2, "quantity_override": 1},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112"), "ITEM-3": barcodes("113")}
+
+	issues = pd.collect_issues(doc, barcodes_by_item)
+
+	assert any("same Units per Set" in message for message in messages(issues, "error"))
+
+
+def test_product_set_slot_rows_treat_blank_units_as_one(pd):
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-3", "enabled": 1, "set_group": 2},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112"), "ITEM-3": barcodes("113")}
+
+	assert messages(pd.collect_issues(doc, barcodes_by_item), "error") == []
+
+
+def test_product_set_preview_marks_a_shared_slot(pd):
+	doc = campaign(
+		discount_type="Product Set",
+		new_price=8,
+		items=[
+			{"item_code": "ITEM-1", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-2", "enabled": 1, "set_group": 1, "quantity_override": 1},
+			{"item_code": "ITEM-3", "enabled": 1, "set_group": 2, "quantity_override": 1},
+		],
+	)
+	barcodes_by_item = {"ITEM-1": barcodes("111"), "ITEM-2": barcodes("112"), "ITEM-3": barcodes("113")}
+	rows = pd.build_rows(doc, barcodes_by_item)
+
+	examples = {
+		example["product"]: example["lines"]
+		for example in pd.build_examples(doc, rows, {"111": 4, "112": 5, "113": 3})
+	}
+
+	shared = "Slot shared by 2 goods - the first one in the basket gets the set price."
+	assert shared in examples["111"]
+	assert shared in examples["112"]
+	assert shared not in examples["113"]
+	# The slot is valued by its first good (4,00): 4,00 + 3,00 = 7,00 regular.
+	assert any("One complete set: 8,00 € (regular 7,00 €)" in line for line in examples["111"])
 
 
 def test_bundle_without_target_is_an_error(pd):

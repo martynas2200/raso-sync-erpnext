@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: RASO Sync VERSION\n"
 "Report-Msgid-Bugs-To: raso@ekranas.info\n"
-"POT-Creation-Date: 2026-12-19 14:25+0018\n"
-"PO-Revision-Date: 2026-12-19 14:25+0018\n"
+"POT-Creation-Date: 2026-12-20 14:35+0018\n"
+"PO-Revision-Date: 2026-12-20 14:35+0018\n"
 "Last-Translator: raso@ekranas.info\n"
 "Language-Team: raso@ekranas.info\n"
 "MIME-Version: 1.0\n"
@@ -52,35 +52,39 @@ msgstr ""
 msgid "5 (E)"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:783
+#: raso_sync/utils/product_discounts.py:777
 msgid "A Bundle needs at least one Discounted row."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:781
+#: raso_sync/utils/product_discounts.py:775
 msgid "A Bundle needs at least one Trigger row."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:793
+#: raso_sync/utils/product_discounts.py:787
 msgid "A Gift needs at least one Trigger row - the goods that qualify for it."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:797
+#: raso_sync/utils/product_discounts.py:791
 msgid "A Gift needs the gift on its own row: the till ignores a Gift with fewer than two rows, so Trigger & Discount cannot express one. Use a Discounted Good row plus at least one Trigger Good row."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:790
+#: raso_sync/utils/product_discounts.py:784
 msgid "A Gift takes exactly one Discounted row - the gift itself. To give several, raise Quantity."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:29 raso_sync/public/js/employee.js:157
+#: raso_sync/api/pos_users.py:28 raso_sync/public/js/employee.js:157
 msgid "A POS password is required."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:687
+#: raso_sync/utils/product_discounts.py:681
 msgid "A Product Set needs a total set price greater than 0."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:97
+#: raso_sync/utils/product_discounts.py:820
+msgid "A Product Set needs at least two different Set Slots - rows that share a slot are alternatives for one part of the set."
+msgstr ""
+
+#: raso_sync/api/pos_users.py:96
 msgid "A RASO user group code is required."
 msgstr ""
 
@@ -106,14 +110,14 @@ msgstr ""
 
 #. Name of a role
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:164
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:320
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:319
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:655
 msgid "Accounts Manager"
 msgstr ""
 
 #. Name of a role
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:152
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:308
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:307
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:664
 msgid "Accounts User"
 msgstr ""
@@ -124,16 +128,11 @@ msgstr ""
 msgid "Add Payments to Imported Records"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:482
+#: raso_sync/utils/product_discounts.py:476
 msgid "Add at least one item."
 msgstr ""
 
-#. Description of the 'Items' (Table) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:230
-msgid "Add one row per good. Bundle and Gift use Role, Product Set uses Units per Set, Receipt Text uses the rows only as the condition for printing, other types need only the Item."
-msgstr ""
-
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:179
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:148
 msgid "Added {0}. Choose the type and the dates."
 msgstr ""
 
@@ -279,7 +278,7 @@ msgstr ""
 msgid "All item groups below this group are synced to RASO. The group itself is not exported."
 msgstr ""
 
-#: raso_sync/public/js/promotions.js:113
+#: raso_sync/public/js/promotions.js:116
 msgid "All shops"
 msgstr ""
 
@@ -288,15 +287,15 @@ msgstr ""
 msgid "Amount"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:757
+#: raso_sync/utils/product_discounts.py:751
 msgid "Amount 0 switches the row off at the till. Use 9999 for 'no limit'."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:739
+#: raso_sync/utils/product_discounts.py:733
 msgid "Amount 9999 is the generic 'no limit' default; a Gift needs the basket sum that triggers it (e.g. 30), otherwise it will never fire."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:726
+#: raso_sync/utils/product_discounts.py:720
 msgid "Amount 9999 is the generic 'no limit' default; a Receipt Threshold needs the basket sum that opens the promo (e.g. 50), otherwise it will never fire."
 msgstr ""
 
@@ -325,23 +324,23 @@ msgstr ""
 msgid "Amount Without VAT 5"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:749
+#: raso_sync/utils/product_discounts.py:743
 msgid "Amount cannot be negative."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:736
+#: raso_sync/utils/product_discounts.py:730
 msgid "Amount is the receipt sum step for a Gift and must be greater than 0."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:719
+#: raso_sync/utils/product_discounts.py:713
 msgid "Amount is the receipt sum step for this type and must be greater than 0 (e.g. 50 means the promo applies for every 50 EUR of the basket)."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:355
+#: raso_sync/utils/product_discounts.py:349
 msgid "Amount must be greater than 0 for this discount type."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:760
+#: raso_sync/utils/product_discounts.py:754
 msgid "Amount {0} is compared with the quantity on the receipt, so the campaign stops working once more than {0} units are sold. Use 9999 for 'no limit'."
 msgstr ""
 
@@ -353,13 +352,7 @@ msgstr ""
 msgid "Are you sure you want to fetch data from RASO POS server?<br>Supported data types: Sales, Returns, Z Reports"
 msgstr ""
 
-#. Description of the 'Set Slot' (Int) field in DocType 'RASO Product Discount
-#. Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:69
-msgid "Assigned automatically: the slot this good fills in the set. Each row is one component and gets its own number."
-msgstr ""
-
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:112
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:116
 msgid "At least one enabled schedule row is required."
 msgstr ""
 
@@ -391,12 +384,12 @@ msgstr ""
 msgid "Basket sum that opens the promo: 50 gives one promo unit for every 50 EUR in the basket. Must be greater than 0."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:213
-#: raso_sync/utils/product_discounts.py:634
+#: raso_sync/utils/product_discounts.py:207
+#: raso_sync/utils/product_discounts.py:628
 msgid "Both From Date and To Date are required."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:102
+#: raso_sync/api/pos_users.py:101
 msgid "Both Name and Surname are required; RASO stores them separately."
 msgstr ""
 
@@ -416,7 +409,7 @@ msgstr ""
 msgid "Campaign ID"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:221
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:190
 #: raso_sync/raso_sync/page/raso_sync_status/raso_sync_status.html:101
 msgid "Cancel"
 msgstr ""
@@ -452,7 +445,7 @@ msgstr ""
 msgid "Card Type"
 msgstr ""
 
-#: raso_sync/public/js/promotions.js:51
+#: raso_sync/public/js/promotions.js:54
 msgid "Card only"
 msgstr ""
 
@@ -495,7 +488,7 @@ msgstr ""
 msgid "Check Logs"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:112
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:99
 msgid "Check the campaign"
 msgstr ""
 
@@ -533,7 +526,7 @@ msgstr ""
 msgid "Configured Sync Root Item Group {0} was not found or has no nested-set bounds (lft/rgt)."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:195
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:164
 msgid "Confirmation"
 msgstr ""
 
@@ -553,7 +546,7 @@ msgstr ""
 msgid "Connection test successful"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:1022
+#: raso_sync/utils/product_discounts.py:1055
 msgid "Counts towards the bundle: {0} trigger unit(s) in total (any Trigger Good)"
 msgstr ""
 
@@ -753,11 +746,11 @@ msgstr ""
 msgid "Discount Percent"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:683
+#: raso_sync/utils/product_discounts.py:677
 msgid "Discount Percent must be between 0 and 100."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:77
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:78
 msgid "Discount Percent must be greater than 0 and at most {0} for a group discount."
 msgstr ""
 
@@ -774,12 +767,12 @@ msgstr ""
 msgid "Discount Type"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:190
+#: raso_sync/utils/product_discounts.py:184
 msgid "Discount Type {0} is not supported."
 msgstr ""
 
 #. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:62
 msgid "Discounted Good"
 msgstr ""
 
@@ -800,7 +793,7 @@ msgstr ""
 msgid "Document Name"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:209
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:178
 msgid "Don't ask again on this browser"
 msgstr ""
 
@@ -836,7 +829,7 @@ msgstr ""
 msgid "Employee {0} is already linked to Sales Person {1}."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:86
+#: raso_sync/api/pos_users.py:85
 msgid "Employee {0} is {1}; only active employees can be passed to RASO."
 msgstr ""
 
@@ -863,6 +856,10 @@ msgstr ""
 msgid "End time to stop fetching sales documents when business hours end"
 msgstr ""
 
+#: raso_sync/public/js/promotions.js:13
+msgid "Ended"
+msgstr ""
+
 #. Label of the error_amount (Currency) field in DocType 'Z Report'
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:361
 msgid "Error Amount"
@@ -883,21 +880,21 @@ msgstr ""
 msgid "Every Nth Unit"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:773
+#: raso_sync/utils/product_discounts.py:767
 msgid "Every item row needs a Role."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:810
+#: raso_sync/utils/product_discounts.py:804
 msgid "Every row of a Product Set needs a Set Slot number (1, 2, 3, ...)."
 msgstr ""
 
 #. Description of the 'Sent Barcodes' (Long Text) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:270
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:269
 msgid "Every row the last send wrote: ProductCode|Quantity per line. A barcode that disappears from an Item is sent again with Enabled = 0."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:988
+#: raso_sync/utils/product_discounts.py:1021
 msgid "Every unit: {0} (regular {1})"
 msgstr ""
 
@@ -905,7 +902,7 @@ msgstr ""
 msgid "Execute Send"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:968
+#: raso_sync/utils/product_discounts.py:1001
 msgid "Extra units above complete sets stay at the regular price."
 msgstr ""
 
@@ -913,7 +910,7 @@ msgstr ""
 msgid "Failed to connect to RASO database: {0}"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:131
+#: raso_sync/api/pos_users.py:130
 msgid "Failed to send user to RASO. Please check the RASO connection and try again."
 msgstr ""
 
@@ -932,7 +929,7 @@ msgstr ""
 msgid "Fetch queued successfully"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:693
+#: raso_sync/utils/product_discounts.py:687
 msgid "Fill either New Price or Discount Percent, otherwise the campaign discounts nothing."
 msgstr ""
 
@@ -988,7 +985,7 @@ msgstr ""
 msgid "From Date"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:640
+#: raso_sync/utils/product_discounts.py:634
 msgid "From Date must be on or before To Date."
 msgstr ""
 
@@ -1000,7 +997,7 @@ msgstr ""
 msgid "From Time"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:653
+#: raso_sync/utils/product_discounts.py:647
 msgid "From Time must be earlier than To Time. A window that crosses midnight has to be split."
 msgstr ""
 
@@ -1029,7 +1026,7 @@ msgstr ""
 
 #. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/public/js/promotions.js:48
+#: raso_sync/public/js/promotions.js:51
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
 msgid "Gift"
 msgstr ""
@@ -1104,7 +1101,7 @@ msgstr ""
 msgid "ID"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:981
+#: raso_sync/utils/product_discounts.py:1014
 msgid "If a Trigger Good is present and the receipt reaches {0}, then {1} gift unit(s)"
 msgstr ""
 
@@ -1120,7 +1117,7 @@ msgstr ""
 msgid "If checked, receipt_no field will contain ShopNo and PosNo, used in preventing duplicate receipts."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:1017
+#: raso_sync/utils/product_discounts.py:1050
 msgid "If {0} trigger unit(s) in total (any Trigger Good) are present, then 1 unit at {1} (regular {2})"
 msgstr ""
 
@@ -1139,11 +1136,11 @@ msgstr ""
 msgid "Indicates if items in this group are visible in the POS catalog. <br>If group belongs to a parent group that is not visible, this group will also not be visible."
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:554
+#: raso_sync/data_imports/sales.py:552
 msgid "Insufficient stock for item"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:521
+#: raso_sync/data_imports/sales.py:519
 msgid "Invoice Creation Failed"
 msgstr ""
 
@@ -1158,19 +1155,19 @@ msgstr ""
 msgid "Invoice Price List"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:526
+#: raso_sync/data_imports/sales.py:524
 msgid "Invoice created (not submitted as per settings)"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:531
+#: raso_sync/data_imports/sales.py:529
 msgid "Invoice created and submitted"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:523
+#: raso_sync/data_imports/sales.py:521
 msgid "Invoice created but not submitted"
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:539
+#: raso_sync/data_imports/sales.py:537
 msgid "Invoice created but submission failed"
 msgstr ""
 
@@ -1202,15 +1199,15 @@ msgstr ""
 msgid "Item Group"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:87
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:91
 msgid "Item Group {0} does not exist."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:91
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:95
 msgid "Item Group {0} has no RASO ID yet. Save the group once and try again."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:99
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:103
 msgid "Item Group {0} is outside the synced Item Group subtree ({1})."
 msgstr ""
 
@@ -1237,7 +1234,7 @@ msgstr ""
 msgid "Item Tax Template to Fiscal Module Mapping"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:252
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:239
 msgid "Item rows cannot be removed once the campaign is saved ({0}). Untick Enabled on the row instead - that switches the discount off at the till."
 msgstr ""
 
@@ -1247,11 +1244,11 @@ msgstr ""
 msgid "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:527
+#: raso_sync/utils/product_discounts.py:521
 msgid "Item {0} has no barcode in UOM {1}."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:530
+#: raso_sync/utils/product_discounts.py:524
 msgid "Item {0} has no barcode. RASO identifies goods by barcode."
 msgstr ""
 
@@ -1289,7 +1286,7 @@ msgstr ""
 
 #. Label of the last_sent_on (Datetime) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:265
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:264
 msgid "Last Sent On"
 msgstr ""
 
@@ -1438,11 +1435,11 @@ msgstr ""
 msgid "New Price"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:691
+#: raso_sync/utils/product_discounts.py:685
 msgid "New Price and Discount Percent are both set - fill only one of them."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:681
+#: raso_sync/utils/product_discounts.py:675
 msgid "New Price cannot be negative."
 msgstr ""
 
@@ -1450,7 +1447,7 @@ msgstr ""
 msgid "No base price."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:487
+#: raso_sync/utils/product_discounts.py:481
 msgid "No item is enabled - the campaign will only switch rows off at the till."
 msgstr ""
 
@@ -1472,6 +1469,10 @@ msgstr ""
 msgid "Non-Fiscal Receipts Count"
 msgstr ""
 
+#: raso_sync/public/js/promotions.js:11
+msgid "Not now"
+msgstr ""
+
 #: raso_sync/api/promotions.py:100
 msgid "Not permitted to read {0}."
 msgstr ""
@@ -1483,7 +1484,7 @@ msgstr ""
 #. Product Discount'
 #. Label of the notes (Small Text) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:115
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:249
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:248
 msgid "Notes"
 msgstr ""
 
@@ -1497,15 +1498,15 @@ msgstr ""
 msgid "Offer"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:976
+#: raso_sync/utils/product_discounts.py:1009
 msgid "One complete set: {0} (regular {1})"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:975
+#: raso_sync/utils/product_discounts.py:1008
 msgid "One complete set: {0} instead of {1}"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:966
+#: raso_sync/utils/product_discounts.py:999
 msgid "One set: {0}"
 msgstr ""
 
@@ -1513,11 +1514,11 @@ msgstr ""
 msgid "Only the first units on the receipt get the promo price; the rest sell at the normal price."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:908
+#: raso_sync/utils/product_discounts.py:934
 msgid "Only when those goods reach {0} unit(s)"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:903
+#: raso_sync/utils/product_discounts.py:929
 msgid "Only when those goods reach {0} unit(s) or {1}"
 msgstr ""
 
@@ -1653,7 +1654,7 @@ msgstr ""
 
 #. Label of the section_break_preview (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:239
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:238
 msgid "Preview"
 msgstr ""
 
@@ -1699,7 +1700,7 @@ msgstr ""
 msgid "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:95
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:82
 msgid "Product discounts are never deleted by hand. Untick Enabled to switch the campaign off, or let the scheduled cleanup remove campaigns that ended more than {0} days ago."
 msgstr ""
 
@@ -1709,7 +1710,7 @@ msgstr ""
 msgid "Promo unit price. For a Product Set this is the total price of one complete set."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:939
+#: raso_sync/utils/product_discounts.py:965
 msgid "Promo unit price: {0} (base price not found)"
 msgstr ""
 
@@ -1724,11 +1725,11 @@ msgstr ""
 msgid "Promotion Name"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:614
+#: raso_sync/utils/product_discounts.py:608
 msgid "Promotion Name is required."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:616
+#: raso_sync/utils/product_discounts.py:610
 msgid "Promotion Name must be at most {0} characters."
 msgstr ""
 
@@ -1745,15 +1746,15 @@ msgstr ""
 msgid "Quantity"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:555
+#: raso_sync/utils/product_discounts.py:549
 msgid "Quantity and Amount measure the items on the campaign, and this one has none, so the text prints on every receipt. You may add items to print it only sometimes."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:704
+#: raso_sync/utils/product_discounts.py:698
 msgid "Quantity cannot be negative."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:701
+#: raso_sync/utils/product_discounts.py:695
 msgid "Quantity must be greater than 0 for this discount type."
 msgstr ""
 
@@ -1823,12 +1824,12 @@ msgid "RASO Payment Mapping"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:284
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:283
 msgid "RASO Product Discount"
 msgstr ""
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:91
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:89
 msgid "RASO Product Discount Item"
 msgstr ""
 
@@ -1914,7 +1915,7 @@ msgstr ""
 msgid "RASO code {0} is already mapped to {1}. Sending it would overwrite that POS user."
 msgstr ""
 
-#: raso_sync/data_imports/sales.py:537
+#: raso_sync/data_imports/sales.py:535
 msgid "RASO sale receipt {} Invoice Submission Failed"
 msgstr ""
 
@@ -1956,7 +1957,7 @@ msgstr ""
 
 #. Name of a role
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:176
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:332
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:331
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:381
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:646
@@ -1987,15 +1988,15 @@ msgstr ""
 msgid "Receipt Text"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:543
+#: raso_sync/utils/product_discounts.py:537
 msgid "Receipt Text contains '#' and the till drops everything after it, so the printed text will be cut short. Remove the '#'."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:537
+#: raso_sync/utils/product_discounts.py:531
 msgid "Receipt Text is required for a receipt text campaign."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:539
+#: raso_sync/utils/product_discounts.py:533
 msgid "Receipt Text must be at most {0} characters."
 msgstr ""
 
@@ -2010,12 +2011,8 @@ msgstr ""
 msgid "Receipt difference"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:1010
+#: raso_sync/utils/product_discounts.py:1043
 msgid "Receipt from {0}: 1 unit at {1}"
-msgstr ""
-
-#: raso_sync/utils/product_discounts.py:898
-msgid "Receipt prints: {0}"
 msgstr ""
 
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:29
@@ -2047,7 +2044,7 @@ msgstr ""
 msgid "Remove Ended Discounts After (Days)"
 msgstr ""
 
-#: raso_sync/public/js/promotions.js:75
+#: raso_sync/public/js/promotions.js:78
 msgid "Repeats weekly"
 msgstr ""
 
@@ -2056,7 +2053,7 @@ msgstr ""
 msgid "Reporting Code"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:625
+#: raso_sync/utils/product_discounts.py:619
 msgid "Reporting Code must be at most {0} characters, otherwise the whole packet is rejected by the import."
 msgstr ""
 
@@ -2136,7 +2133,7 @@ msgid "Returns & Cancellations"
 msgstr ""
 
 #. Label of the role (Select) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:62
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:61
 msgid "Role"
 msgstr ""
 
@@ -2151,11 +2148,11 @@ msgstr ""
 msgid "Row ID generated once and never changed."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:148
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:152
 msgid "Row {0}: From Date must be on or before To Date."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:128
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:132
 msgid "Row {0}: From Time must be earlier than To Time. A window that crosses midnight has to be split into two rows (for example 20:00-23:59:59 and 00:00-09:59:59)."
 msgstr ""
 
@@ -2167,20 +2164,28 @@ msgstr ""
 msgid "Row {0}: RASO ID {1} is used twice."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:146
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:150
 msgid "Row {0}: a Period schedule needs both dates."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:137
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:141
 msgid "Row {0}: clear the dates for a weekly schedule, or switch the Mode to Period."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:152
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:156
 msgid "Row {0}: select at least one weekday."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:124
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:128
 msgid "Row {0}: set both From Time and To Time, or leave both empty."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:828
+msgid "Rows in Set Slot {0} must have the same Units per Set."
+msgstr ""
+
+#: raso_sync/public/js/promotions.js:10
+msgid "Running now"
 msgstr ""
 
 #. Option for the 'Discount Type' (Select) field in DocType 'RASO Group
@@ -2216,15 +2221,15 @@ msgstr ""
 msgid "Sat"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:213
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:182
 msgid "Save"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:201
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:170
 msgid "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:164
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:168
 msgid "Schedule rows that were already sent cannot be removed ({0}). Untick Enabled on the row instead."
 msgstr ""
 
@@ -2239,7 +2244,7 @@ msgstr ""
 msgid "Schedules"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:464
+#: raso_sync/utils/product_discounts.py:458
 msgid "Select a Discount Type."
 msgstr ""
 
@@ -2261,7 +2266,7 @@ msgid "Self-checkout only"
 msgstr ""
 
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:49
-msgid "Sells a set of goods for one total price. Add one row per component: each row gets its own Set Slot, and a complete set needs one of every component."
+msgid "Sells a set of goods for one total price. Give each part of the set its own Set Slot; rows sharing a slot are alternatives, and a complete set needs one of every slot."
 msgstr ""
 
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:46
@@ -2301,7 +2306,7 @@ msgstr ""
 
 #. Label of the sent_barcodes (Long Text) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:274
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:273
 msgid "Sent Barcodes"
 msgstr ""
 
@@ -2311,23 +2316,25 @@ msgid "Server IP Address"
 msgstr ""
 
 #. Label of the set_group (Int) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:72
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:71
 msgid "Set Slot"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:818
-msgid "Set Slot {0} is used by more than one row. Give each component its own slot number."
-msgstr ""
-
-#: raso_sync/utils/product_discounts.py:647
+#: raso_sync/utils/product_discounts.py:641
 msgid "Set both From Time and To Time, or leave both empty."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:828
+#. Description of the 'Set Slot' (Int) field in DocType 'RASO Product Discount
+#. Item'
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:68
+msgid "Set slot number. Rows with the same number are alternatives for one part of the set - their units are pooled and the first one in the basket gets the set price."
+msgstr ""
+
+#: raso_sync/utils/product_discounts.py:814
 msgid "Set slot {0} needs a quantity greater than 0."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:953
+#: raso_sync/utils/product_discounts.py:980
 msgid "Set slot: {0}"
 msgstr ""
 
@@ -2336,7 +2343,7 @@ msgstr ""
 msgid "Settings"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:963
+#: raso_sync/utils/product_discounts.py:996
 msgid "Share of the {0} set price: {1}"
 msgstr ""
 
@@ -2356,6 +2363,10 @@ msgstr ""
 msgid "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
 msgstr ""
 
+#: raso_sync/utils/product_discounts.py:983
+msgid "Slot shared by {0} goods - the first one in the basket gets the set price."
+msgstr ""
+
 #. Label of the source_doctype (Link) field in DocType 'RASO Sync Queue Doc'
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:20
 msgid "Source DocType"
@@ -2372,6 +2383,10 @@ msgstr ""
 msgid "Start time to fetch sales documents when business hours begin"
 msgstr ""
 
+#: raso_sync/public/js/promotions.js:12
+msgid "Starts later"
+msgstr ""
+
 #. Label of a Sidebar Item
 #: raso_sync/raso_sync/sidebar/raso_sync/raso_sync.json:80
 msgid "Status"
@@ -2384,8 +2399,8 @@ msgstr ""
 msgid "Store Code"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:107
-#: raso_sync/utils/product_discounts.py:620
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:111
+#: raso_sync/utils/product_discounts.py:614
 msgid "Store Code must be at most {0} characters."
 msgstr ""
 
@@ -2398,9 +2413,13 @@ msgstr ""
 msgid "Surname"
 msgstr ""
 
+#: raso_sync/public/js/promotions.js:14
+msgid "Switched off"
+msgstr ""
+
 #. Label of the section_break_sync (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:260
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:259
 msgid "Sync"
 msgstr ""
 
@@ -2435,7 +2454,7 @@ msgstr ""
 
 #. Name of a role
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:140
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:296
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:295
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:70
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:371
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:636
@@ -2466,7 +2485,7 @@ msgstr ""
 msgid "Text printed on the receipt. Up to 256 characters."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:121
+#: raso_sync/api/pos_users.py:120
 msgid "The RASO server is unreachable, so the user was not sent. Nothing was saved; please try again once the server is back."
 msgstr ""
 
@@ -2474,15 +2493,15 @@ msgstr ""
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:263
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:250
 msgid "The row Quantity cannot change once the campaign is saved ({0}): the till merges on it, so a new value inserts a second campaign instead of updating this one. Duplicate the campaign to run it with another set size."
 msgstr ""
 
-#: raso_sync/api/pos_users.py:138
+#: raso_sync/api/pos_users.py:137
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:236
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:223
 msgid "These rows already exist in another campaign: {0}. The till would merge them instead of creating a new campaign - pick a different period or change Quantity/Card Required."
 msgstr ""
 
@@ -2496,11 +2515,11 @@ msgstr ""
 msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:957
+#: raso_sync/utils/product_discounts.py:990
 msgid "This good: {0} × {1} = {2} regular"
 msgstr ""
 
-#: raso_sync/api/pos_users.py:33 raso_sync/public/js/employee.js:163
+#: raso_sync/api/pos_users.py:32 raso_sync/public/js/employee.js:163
 msgid "This password is too long for RASO."
 msgstr ""
 
@@ -2538,7 +2557,7 @@ msgstr ""
 msgid "To Date"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:642
+#: raso_sync/utils/product_discounts.py:636
 msgid "To Date is in the past - the campaign is already over."
 msgstr ""
 
@@ -2550,12 +2569,12 @@ msgid "To Time"
 msgstr ""
 
 #. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:62
 msgid "Trigger & Discount"
 msgstr ""
 
 #. Option for the 'Role' (Select) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:63
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:62
 msgid "Trigger Good"
 msgstr ""
 
@@ -2605,17 +2624,17 @@ msgstr ""
 
 #. Description of the 'Units per Set' (Float) field in DocType 'RASO Product
 #. Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:78
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:77
 msgid "Units of this good in one set."
 msgstr ""
 
 #. Label of the quantity_override (Float) field in DocType 'RASO Product
 #. Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:82
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:80
 msgid "Units per Set"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:954
+#: raso_sync/utils/product_discounts.py:987
 msgid "Units per set: {0}"
 msgstr ""
 
@@ -2716,11 +2735,11 @@ msgstr ""
 msgid "Weekday"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:660
+#: raso_sync/utils/product_discounts.py:654
 msgid "Weekdays is required - an empty value switches the campaign off."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:663
+#: raso_sync/utils/product_discounts.py:657
 msgid "Weekdays may only contain the digits 1-7 (1 = Monday)."
 msgstr ""
 
@@ -2832,7 +2851,7 @@ msgstr ""
 msgid "require"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:579
+#: raso_sync/utils/product_discounts.py:573
 msgid "{0} barcode(s) that were already sent are no longer in this campaign; they will be switched off at the till on the next sync."
 msgstr ""
 
@@ -2840,15 +2859,15 @@ msgstr ""
 msgid "{0} cleared - not used by a sale prohibition."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:511
+#: raso_sync/utils/product_discounts.py:505
 msgid "{0} has barcodes in several UOMs. Use a percentage discount, or pick one UOM on the row, because one absolute price would be applied to every barcode."
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:604
+#: raso_sync/utils/product_discounts.py:598
 msgid "{0} is listed more than once - the till would receive the same row twice."
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:130
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:117
 msgid "{0} is locked: the campaign went live when it was first saved, and these fields are the till's identity for its rows. Duplicate the campaign to run it with other dates or conditions."
 msgstr ""
 
@@ -2856,7 +2875,7 @@ msgstr ""
 msgid "{0} must be either 0 (disabled) or between {1} and {2} minutes"
 msgstr ""
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:188
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:192
 msgid "{0} other enabled rule(s) target Item Group {1}."
 msgstr ""
 
@@ -2864,9 +2883,9 @@ msgstr ""
 msgid "{0} records of {1} were sent to RASO"
 msgstr ""
 
-#: raso_sync/utils/product_discounts.py:994
-#: raso_sync/utils/product_discounts.py:995
-#: raso_sync/utils/product_discounts.py:1005
+#: raso_sync/utils/product_discounts.py:1027
+#: raso_sync/utils/product_discounts.py:1028
+#: raso_sync/utils/product_discounts.py:1038
 msgid "{0} unit(s): {1}"
 msgstr ""
 

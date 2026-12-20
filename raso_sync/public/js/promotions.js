@@ -5,11 +5,11 @@ frappe.provide("frappe.raso");
 
 frappe.raso.promotions = (() => {
     const STATUS_LABELS = {
-        running: "Running now",
-        outside: "Not now",
-        scheduled: "Starts later",
-        ended: "Ended",
-        off: "Switched off",
+        running: () => __("Running now"),
+        outside: () => __("Not now"),
+        scheduled: () => __("Starts later"),
+        ended: () => __("Ended"),
+        off: () => __("Switched off"),
     };
 
     const STATUS_THEMES = {
@@ -21,7 +21,8 @@ frappe.raso.promotions = (() => {
     };
 
     function label(status) {
-        return status ? __(STATUS_LABELS[status] || status) : "";
+        const translate = STATUS_LABELS[status];
+        return translate ? translate() : status || "";
     }
 
     function theme(status) {

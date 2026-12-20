@@ -1,9 +1,6 @@
 """Rules that turn a ``RASO Product Discount`` into ``DiscountsSync`` rows.
 
-The till matches a row on ``(StoreCode, ProductCode, Quantity, CardRequired,
-StartsAt, EndsAt)`` - see ``Server/docs/discounts-sync-kvitas.md``. Everything
-that decides which rows a campaign produces lives here, so the exporter, the
-form validation and the form preview can never disagree.
+The till matches a row on ``(StoreCode, ProductCode,Quantity, CardRequired, StartsAt, EndsAt)``
 """
 
 import frappe
@@ -36,7 +33,7 @@ ROLE_BOTH = "Trigger & Discount"
 
 POS_TYPE_CODES = {"All": None, "POS only": "0", "Self-checkout only": "1"}
 
-#: RASO reads ``Type`` as a string, so the mapping is one-way and exact.
+#: RASO reads ``Type`` as a string
 POS_TYPES = {
 	NEW_PRICE: {"type": "5", "pricing": "unit"},
 	FIRST_N_UNITS: {"type": "6", "pricing": "unit"},
@@ -48,19 +45,16 @@ POS_TYPES = {
 	RECEIPT_TEXT: {"type": "8", "pricing": "none"},
 }
 
-#: Types where ``Amount`` is a receipt money step: for 50 it replaces the safety cap
-#: entirely, for 10 it is the gift step (the generic cap still applies there).
-THRESHOLD_TYPES = {"50", "10"}
-#: Types where ``Price`` is the total price of one set, not a unit price.
-SET_TYPES = {"9"}
-#: Used where ``Amount`` is only a safety cap (0 would skip the row). Never valid for
-#: type 50, where the till divides by ``Amount`` - that type needs a real money step.
+THRESHOLD_TYPES = {"50", "10"}  #: Types where ``Amount`` is a receipt money step
+MIN_SET_SLOTS = 2
 DEFAULT_AMOUNT = 9999
 ID_ROW_SPACE = 1000
 NAME_MAX_LENGTH = 256
 AMOUNT_QUANTITY_CAP_LIMIT = 100
 DISCOUNT_PERCENT_LIMIT = 100
 RECEIPT_TEXT_MAX_LENGTH = 256
+RECEIPT_WIDTH = 48
+ADVERT_TRANSLATE_MAX_LENGTH = 3  #: An advert text up to this length is looked up in the till's translation table instead of being cut at ``#``.
 STORE_CODE_MAX_LENGTH = 20
 ACODE_MAX_LENGTH = 80
 #: Only used by the form preview, never sent.
@@ -354,8 +348,8 @@ def _amount(campaign, type_code):
 			# nothing; type 10 never gifts. Refuse instead of sending a dead row.
 			raise ValueError(_("Amount must be greater than 0 for this discount type."))
 		return format_decimal(value)
-	if type_code in SET_TYPES:
-		# Type 9 ignores Amount; keep it away from the "0 disables the row" trap.
+	if type_code == "9":
+		# Product Set ignores Amount
 		return format_decimal(DEFAULT_AMOUNT)
 
 	value = campaign.get("amount_cap")
@@ -749,8 +743,8 @@ def _validate_amount(campaign, type_code, error, warning):
 			error(_("Amount cannot be negative."))
 		return
 
-	if type_code in SET_TYPES:
-		# Type 9 ignores Amount; keep it away from the "0 disables the row" trap.
+	if type_code == "9":
+		# Product Set ignores Amount
 		return
 
 	if amount == 0:
@@ -809,23 +803,29 @@ def _validate_set(type_code, items, error):
 	if any(cint(row.get("set_group")) <= 0 for row in items):
 		error(_("Every row of a Product Set needs a Set Slot number (1, 2, 3, ...)."))
 
-	seen_slots = set()
+	units_by_slot = {}
 	for row in items:
 		slot = cint(row.get("set_group"))
-		if slot > 0:
-			if slot in seen_slots:
-				error(
-					_(
-						"Set Slot {0} is used by more than one row. Give each component its own slot number."
-					).format(slot)
-				)
-				break
-			seen_slots.add(slot)
-
-	for row in items:
+		if slot <= 0:
+			continue
 		quantity = row.get("quantity_override")
-		if has_value(quantity) and flt(quantity) <= 0:
-			error(_("Set slot {0} needs a quantity greater than 0.").format(row.get("set_group") or "?"))
+		units = flt(quantity) if has_value(quantity) else 1
+		if units <= 0:
+			error(_("Set slot {0} needs a quantity greater than 0.").format(slot))
+			continue
+		units_by_slot.setdefault(slot, set()).add(format_decimal(units))
+
+	if units_by_slot and len(units_by_slot) < MIN_SET_SLOTS:
+		error(
+			_(
+				"A Product Set needs at least two different Set Slots - rows that share a slot are"
+				" alternatives for one part of the set."
+			)
+		)
+
+	for slot, units in units_by_slot.items():
+		if len(units) > 1:
+			error(_("Rows in Set Slot {0} must have the same Units per Set.").format(slot))
 
 
 def barcode_base_prices(barcodes):
@@ -849,6 +849,7 @@ def build_examples(campaign, rows, prices):
 		return [
 			{
 				"product": campaign.get("promotion_name") or adverts[0]["ProductCode"],
+				"printed": _advert_printed(adverts),
 				"lines": _advert_lines(adverts),
 			}
 		]
@@ -864,19 +865,18 @@ def build_examples(campaign, rows, prices):
 
 
 def _set_totals(rows, prices):
-	"""Regular value and allocated share per set slot, for the type 9 preview.
-
-	The till splits the total set price proportionally to each slot's regular
-	value, so the preview has to look at every slot, not only the row it prints.
-	"""
+	"""Regular value and allocated share per set slot, for the type 9 preview."""
 	groups = {}
 	for row in rows:
-		group = cint(row.get("Group"))
+		slot = cint(row.get("Group"))
 		quantity = flt(row.get("Quantity"))
-		base = prices.get(row.get("ProductCode"))
-		if not group or quantity <= 0 or not base or group in groups:
+		if not slot or quantity <= 0:
 			continue
-		groups[group] = {"quantity": quantity, "own": base * quantity}
+		info = groups.setdefault(slot, {"quantity": quantity, "own": 0, "goods": 0})
+		info["goods"] += 1
+		base = prices.get(row.get("ProductCode"))
+		if not info["own"] and base:
+			info["own"] = base * quantity
 
 	regular_total = sum(info["own"] for info in groups.values())
 	set_price = flt(rows[0]["Price"]) if rows else 0
@@ -893,20 +893,46 @@ def _money(value):
 	return f"{value:.2f} €".replace(".", ",")
 
 
+def advert_print_lines(text, width=RECEIPT_WIDTH):
+	"""Lines the till prints for advert block as in RR."""
+	text = text or ""
+	if len(text) > ADVERT_TRANSLATE_MAX_LENGTH and "#" in text:
+		text = text.split("#", 1)[0]
+	if not text:
+		return []
+
+	limit = width - 5
+	words = text.split(" ")
+	lines = []
+	current = words[0]
+	for word in words[1:]:
+		if len(current) + len(word) + 1 > limit:
+			lines.append(current)
+			current = word
+		else:
+			current = f"{current} {word}"
+	lines.append(current)
+	return lines
+
+
+def _advert_printed(rows):
+	border = "*" * (RECEIPT_WIDTH - 1)
+	return [border, *advert_print_lines(rows[0].get("Name")), border]
+
+
 def _advert_lines(rows):
 	row = rows[0]
-	lines = [_("Receipt prints: {0}").format(row["Name"])]
 	quantity = flt(row["Quantity"])
 	value = flt(row["Price"])
 	if quantity > 0 and value > 0:
-		lines.append(
+		return [
 			_("Only when those goods reach {0} unit(s) or {1}").format(
 				format_decimal(quantity), _money(value)
 			)
-		)
-	elif quantity > 0:
-		lines.append(_("Only when those goods reach {0} unit(s)").format(format_decimal(quantity)))
-	return lines
+		]
+	if quantity > 0:
+		return [_("Only when those goods reach {0} unit(s)").format(format_decimal(quantity))]
+	return []
 
 
 def _example_lines(row, base_price, set_totals=None):
@@ -948,9 +974,16 @@ def _set_lines(row, base_price, set_totals):
 	price = flt(row["Price"])
 	quantity = flt(row["Quantity"])
 	slot = cint(row.get("Group"))
+	group = set_totals["groups"].get(slot) if set_totals else None
 	lines = []
 	if slot:
 		lines.append(_("Set slot: {0}").format(slot))
+	if group and group["goods"] > 1:
+		lines.append(
+			_("Slot shared by {0} goods - the first one in the basket gets the set price.").format(
+				group["goods"]
+			)
+		)
 	lines.append(_("Units per set: {0}").format(format_decimal(quantity)))
 	if base_price and quantity > 0:
 		lines.append(
@@ -959,7 +992,7 @@ def _set_lines(row, base_price, set_totals):
 			)
 		)
 
-	if set_totals and set_totals["regular_total"] and (group := set_totals["groups"].get(slot)):
+	if set_totals and set_totals["regular_total"] and group:
 		lines.append(_("Share of the {0} set price: {1}").format(_money(price), _money(group["allocated"])))
 		lines.append(_complete_set_line(set_totals))
 	else:
