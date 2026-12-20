@@ -13,7 +13,6 @@ from raso_sync.data_exports.product_discounts import product_discounts
 
 
 def format_xml_response(root):
-	"""Format XML with proper declaration and pretty printing"""
 	# Ensure all text values in the XML are strings
 	for elem in root.iter():
 		if elem.text is not None and not isinstance(elem.text, str):

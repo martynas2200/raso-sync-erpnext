@@ -5,6 +5,13 @@ import frappe
 from frappe.utils import get_datetime, now_datetime
 from frappe.utils.background_jobs import is_job_enqueued
 
+from raso_sync.raso_sync.doctype.raso_group_discount.raso_group_discount import (
+	cleanup_expired_group_discounts,
+)
+from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
+	cleanup_expired_campaigns,
+)
+
 from ..db.connection import mssql_session
 from ..utils.app_logging import get_logger
 from . import get_exports, process_export_record, update_export_status, with_msgprint_logging
@@ -14,9 +21,6 @@ STUCK_PROCESSING_MINUTES = 60
 
 
 def execute_maintenance_task():
-	"""
-	Enqueue the maintenance task to check and retry previous import errors.
-	"""
 	job_id = "raso_sync_maintenance_task_worker"
 
 	if is_job_enqueued(job_id):
@@ -31,14 +35,6 @@ def execute_maintenance_task():
 
 
 def cleanup_expired_discounts() -> None:
-	"""Delete discount campaigns and group rules that ended long ago."""
-	from raso_sync.raso_sync.doctype.raso_group_discount.raso_group_discount import (
-		cleanup_expired_group_discounts,
-	)
-	from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
-		cleanup_expired_campaigns,
-	)
-
 	removed = {}
 	for doctype, cleanup in (
 		("RASO Product Discount", cleanup_expired_campaigns),

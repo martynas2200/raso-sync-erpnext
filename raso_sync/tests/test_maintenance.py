@@ -11,8 +11,6 @@ import pytest
 import raso_sync
 
 MODULE_PATH = "raso_sync.tasks.maintenance"
-PRODUCT_PATH = "raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount"
-GROUP_PATH = "raso_sync.raso_sync.doctype.raso_group_discount.raso_group_discount"
 
 
 @pytest.fixture
@@ -38,34 +36,28 @@ def maintenance(fake_frappe, fake_pymssql, monkeypatch):
 
 @pytest.fixture
 def cleanups(maintenance, monkeypatch):
-	"""Both doctype cleanups replaced by recorders, in call order."""
-	product = importlib.import_module(PRODUCT_PATH)
-	group = importlib.import_module(GROUP_PATH)
+	"""Both cleanups replaced by recorders, in call order."""
 	called = []
 
-	monkeypatch.setattr(product, "cleanup_expired_campaigns", lambda: called.append("product") or 2)
-	monkeypatch.setattr(group, "cleanup_expired_group_discounts", lambda: called.append("group") or 1)
-	return called, group
+	monkeypatch.setattr(maintenance, "cleanup_expired_campaigns", lambda: called.append("product") or 2)
+	monkeypatch.setattr(maintenance, "cleanup_expired_group_discounts", lambda: called.append("group") or 1)
+	return called
 
 
 def test_it_runs_both_cleanups(maintenance, cleanups):
-	called, _group = cleanups
-
 	assert maintenance.cleanup_expired_discounts() is None
-	assert called == ["product", "group"]
+	assert cleanups == ["product", "group"]
 
 
 def test_one_failure_does_not_stop_the_other(maintenance, cleanups, monkeypatch):
-	called, group = cleanups
-
 	def boom():
 		raise RuntimeError("db is down")
 
-	monkeypatch.setattr(group, "cleanup_expired_group_discounts", boom)
+	monkeypatch.setattr(maintenance, "cleanup_expired_group_discounts", boom)
 
 	maintenance.cleanup_expired_discounts()
 
-	assert called == ["product"]
+	assert cleanups == ["product"]
 
 
 def test_it_is_registered_on_daily_maintenance():

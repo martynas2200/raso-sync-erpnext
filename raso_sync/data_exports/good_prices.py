@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+from datetime import date, datetime
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
@@ -5,31 +7,36 @@ import frappe
 from raso_sync.data_exports import add_date, parse_date_from, system_today
 
 
-def barcode_prices(
-	price_list,
-	item_codes=None,
-	barcodes=None,
-	price_docnames=None,
-	modified_since=None,
-	today=None,
-):
+@dataclass(frozen=True)
+class PriceQuery:
+	"""Filters for :func:`barcode_prices`; only ``price_list`` is required."""
+
+	price_list: str | None
+	item_codes: list[str] | None = None
+	barcodes: list[str] | None = None
+	price_docnames: list[str] | None = None
+	modified_since: datetime | None = None
+	today: date | None = None
+
+
+def barcode_prices(query: PriceQuery):
 	"""The price the till receives for every barcode right now.
 
 	One row per barcode: the UOM's own active price when it has one, otherwise the
 	stock-UOM price multiplied by that UOM's conversion factor. A barcode whose UOM
 	has neither gets no row, because the till cannot charge it either.
 
-	:param  price_list: is required as only one list is ever exported, so
-	an empty value yields no rows instead of every selling list's prices.
+	An empty ``query.price_list`` yields no rows instead of every selling list's
+	prices, because only one list is ever exported.
 
 	Returns rows of ``item_code, barcode, uom, qty, price, modified``.
 	"""
-	today = today or system_today()
+	today = query.today or system_today()
 
-	if not price_list:
+	if not query.price_list:
 		return []
 
-	params = {"today": today, "price_list": price_list}
+	params = {"today": today, "price_list": query.price_list}
 
 	direct_filters = [
 		"ip.selling = 1",
@@ -41,21 +48,21 @@ def barcode_prices(
 	# The derived half is driven by the barcode, so its filters are its own.
 	derived_filters = []
 
-	if item_codes:
+	if query.item_codes:
 		direct_filters.append("ib.parent IN %(item_codes)s")
 		derived_filters.append("AND ib.parent IN %(item_codes)s")
-		params["item_codes"] = tuple(item_codes)
+		params["item_codes"] = tuple(query.item_codes)
 
-	if barcodes:
+	if query.barcodes:
 		direct_filters.append("ib.barcode IN %(barcodes)s")
 		derived_filters.append("AND ib.barcode IN %(barcodes)s")
-		params["barcodes"] = tuple(barcodes)
+		params["barcodes"] = tuple(query.barcodes)
 
-	if modified_since:
+	if query.modified_since:
 		direct_filters.append("ip.modified >= %(modified)s")
-		params["modified"] = modified_since.strftime("%Y-%m-%d %H:%M:%S")
+		params["modified"] = query.modified_since.strftime("%Y-%m-%d %H:%M:%S")
 
-	if price_docnames:
+	if query.price_docnames:
 		direct_filters.append("ip.name IN %(price_docnames)s")
 		derived_filters.append(
 			"""AND ib.parent IN (
@@ -64,7 +71,7 @@ def barcode_prices(
 						WHERE ip2.name IN %(price_docnames)s
 					)"""
 		)
-		params["price_docnames"] = tuple(price_docnames)
+		params["price_docnames"] = tuple(query.price_docnames)
 
 	# NOTE: The first subquery is needed in case of multiple valid prices per item/barcode to get the latest one.
 	return frappe.db.sql(
@@ -179,12 +186,6 @@ def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None =
 	Barcodes whose UOM has no price of its own are sent with the stock-UOM
 	price multiplied by the conversion factor; a barcode keeping its own
 	active price is never recomputed.
-
-	Parameters:
-	- full_sync: 1 for full sync, 0 for incremental
-	- date_from: only documents modified at or after this timestamp
-	- docnames: export only these documents
-
 	"""
 	settings = frappe.get_single("RASO Sync Settings")
 	shop_no = settings.shop_no or "1"
@@ -195,26 +196,21 @@ def good_prices(full_sync: int = 1, date_from=None, docnames: list[str] | None =
 	root.set("FullSync", str(full_sync))
 
 	for price in barcode_prices(
-		price_docnames=docnames,
-		modified_since=date_from,
-		price_list=settings.price_list,
-	):
-		_append_price_row(
-			root,
-			shop_no=shop_no,
-			barcode=price.get("barcode", ""),
-			qty=price.get("qty", 0),
-			price=price.get("price", 0.0),
-			modified=price.get("modified"),
+		PriceQuery(
+			price_list=settings.price_list,
+			price_docnames=docnames,
+			modified_since=date_from,
 		)
+	):
+		_append_price_row(root, shop_no, price)
 
 	return root
 
 
-def _append_price_row(root, shop_no, barcode, qty, price, modified):
+def _append_price_row(root, shop_no, row):
 	price_elem = SubElement(root, "GoodsPrices")
 
-	SubElement(price_elem, "GoodsCode").text = barcode.strip()
+	SubElement(price_elem, "GoodsCode").text = str(row.get("barcode") or "").strip()
 	SubElement(price_elem, "ShopNo").text = shop_no
 
 	#! Do NOT emit DateFrom/DateTo here.
@@ -222,7 +218,7 @@ def _append_price_row(root, shop_no, barcode, qty, price, modified):
 	# DataType 7 prices identify a row by goods + shop + qty + DateFrom + DateTo, so changing a validity window inserts a new row and leaves the old one enabled, where overlapping windows resolve to the cheapest price.
 	# ERPNext is the authority instead: it decides which price applies today and that single undated row is what we send.
 
-	SubElement(price_elem, "Qty").text = str(qty)
-	SubElement(price_elem, "Price").text = str(price)
+	SubElement(price_elem, "Qty").text = str(row.get("qty", 0))
+	SubElement(price_elem, "Price").text = str(row.get("price", 0.0))
 	SubElement(price_elem, "Enabled").text = "1"
-	add_date(price_elem, modified, "EditDate")
+	add_date(price_elem, row.get("modified"), "EditDate")

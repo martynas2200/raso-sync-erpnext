@@ -2,8 +2,6 @@
 Provision RASO POS users from an ERPNext Employee.
 """
 
-import re
-
 import frappe
 from frappe import _
 
@@ -79,7 +77,6 @@ def pass_employee_to_raso(
 	first_name=None,
 	last_name=None,
 ):
-	"""Send one Employee to RASO as a POS user."""
 	frappe.has_permission("Employee", "write", doc=employee, throw=True)
 	employee_doc = frappe.get_doc("Employee", employee)
 

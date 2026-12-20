@@ -73,7 +73,7 @@ WEEKLY = {
 
 
 @pytest.fixture
-def module(fake_frappe):
+def module(fake_frappe, monkeypatch):
 	nestedset = types.ModuleType("frappe.utils.nestedset")
 	nestedset.get_ancestors_of = lambda doctype, name: []
 	fake_frappe.utils.nestedset = nestedset
@@ -81,7 +81,21 @@ def module(fake_frappe):
 	# ``good_prices`` holds the base-price query and caches ``frappe`` too.
 	for name in (MODULE_PATH, "raso_sync.data_exports", "raso_sync.data_exports.good_prices"):
 		sys.modules.pop(name, None)
-	sys.modules["frappe.utils.nestedset"] = nestedset
+	monkeypatch.setitem(sys.modules, "frappe.utils.nestedset", nestedset)
+
+	# ``promotions`` imports these Frappe endpoints at module level.
+	api_module = types.ModuleType("frappe.api")
+	v2_module = types.ModuleType("frappe.api.v2")
+	v2_module.document_list = lambda doctype: []
+	api_module.v2 = v2_module
+	desk_module = types.ModuleType("frappe.desk")
+	reportview_module = types.ModuleType("frappe.desk.reportview")
+	reportview_module.compress = lambda rows: {"keys": [], "values": [], "user_info": {}}
+	desk_module.reportview = reportview_module
+	monkeypatch.setitem(sys.modules, "frappe.api", api_module)
+	monkeypatch.setitem(sys.modules, "frappe.api.v2", v2_module)
+	monkeypatch.setitem(sys.modules, "frappe.desk", desk_module)
+	monkeypatch.setitem(sys.modules, "frappe.desk.reportview", reportview_module)
 
 	fake_frappe.PermissionError = type("PermissionError", (Exception,), {})
 	fake_frappe.has_permission = lambda *args, **kwargs: True
@@ -343,17 +357,12 @@ def test_list_view_query_args_are_mapped_generically(module):
 
 def test_the_rows_are_compressed_like_the_list_view_response(module, monkeypatch):
 	calls = {}
-	desk_module = types.ModuleType("frappe.desk")
-	reportview_module = types.ModuleType("frappe.desk.reportview")
 
 	def compress(rows):
 		calls["rows"] = rows
 		return {"keys": ["name", "raso_status"], "values": [["RGD-1", "running"]], "user_info": {}}
 
-	reportview_module.compress = compress
-	desk_module.reportview = reportview_module
-	monkeypatch.setitem(sys.modules, "frappe.desk", desk_module)
-	monkeypatch.setitem(sys.modules, "frappe.desk.reportview", reportview_module)
+	monkeypatch.setattr(module, "compress", compress)
 
 	rows = [{"name": "RGD-1", "raso_status": "running"}]
 
@@ -370,18 +379,12 @@ def test_the_list_query_runs_through_frappe_document_list(module, fake_frappe, m
 	fake_frappe.local = types.SimpleNamespace(form_dict=original_form_dict)
 	calls = {}
 
-	api_module = types.ModuleType("frappe.api")
-	v2_module = types.ModuleType("frappe.api.v2")
-
 	def document_list(doctype):
 		calls["doctype"] = doctype
 		calls["form_dict"] = fake_frappe.local.form_dict
 		return [{"name": "RGD-1"}]
 
-	v2_module.document_list = document_list
-	api_module.v2 = v2_module
-	monkeypatch.setitem(sys.modules, "frappe.api", api_module)
-	monkeypatch.setitem(sys.modules, "frappe.api.v2", v2_module)
+	monkeypatch.setattr(module, "document_list", document_list)
 
 	rows = module._document_list("RASO Group Discount", {"fields": ["name"], "limit": 20})
 

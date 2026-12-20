@@ -1,17 +1,4 @@
-"""
-Background Tasks
-----------------
-1. Fetch Task (fetch.py)
-   - Retrieves exported data from RASO
-   - Imports to ERPNext
-   - Updates status in RASO database
-   - ONE-WAY: RASO → ERPNext
-
-2. Send Task (send.py)
-   - Exports data from ERPNext
-   - Sends to RASO
-   - ONE-WAY: ERPNext → RASO
-"""
+"""Background Tasks"""
 
 import functools
 import logging
@@ -52,13 +39,13 @@ def with_msgprint_logging(logger):
 	return decorator
 
 
-from .fetch import (
+from .fetch import (  # noqa: E402
 	execute_fetch_task,
 	get_exports,
 	process_export_record,
 	update_export_status,
 )
-from .send import (
+from .send import (  # noqa: E402
 	execute_send_task,
 	export_and_send_type,
 	insert_to_raso,

@@ -10,7 +10,7 @@ import datetime
 import sys
 import types
 from collections.abc import Callable, Iterable
-from typing import Any, Optional
+from typing import Any
 
 import pytest
 
@@ -169,6 +169,10 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 	utils_module.now_datetime = datetime.datetime.now  # type: ignore[attr-defined]
 	utils_module.now = datetime.datetime.now  # type: ignore[attr-defined]
 	utils_module.get_system_timezone = lambda: "UTC"  # type: ignore[attr-defined]
+
+	user_module = types.ModuleType("frappe.utils.user")
+	user_module.get_users_with_role = lambda role: []  # type: ignore[attr-defined]
+	utils_module.user = user_module  # type: ignore[attr-defined]
 	module.utils = utils_module  # type: ignore[attr-defined]
 
 	model_module = types.ModuleType("frappe.model")
@@ -198,6 +202,7 @@ def fake_frappe(monkeypatch: pytest.MonkeyPatch):
 	monkeypatch.setitem(sys.modules, "frappe", module)
 	monkeypatch.setitem(sys.modules, "frappe.translate", translate_module)
 	monkeypatch.setitem(sys.modules, "frappe.utils", utils_module)
+	monkeypatch.setitem(sys.modules, "frappe.utils.user", user_module)
 	monkeypatch.setitem(sys.modules, "frappe.model", model_module)
 	monkeypatch.setitem(sys.modules, "frappe.model.document", document_module)
 	monkeypatch.setitem(sys.modules, "werkzeug", werkzeug_module)

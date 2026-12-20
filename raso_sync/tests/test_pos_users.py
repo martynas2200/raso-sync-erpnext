@@ -10,8 +10,6 @@ from datetime import datetime
 
 import pytest
 
-import raso_sync
-
 
 class FakeEmployee:
 	status = "Active"

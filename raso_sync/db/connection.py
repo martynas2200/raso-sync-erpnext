@@ -1,7 +1,8 @@
 import functools
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import Any, ClassVar
+from dataclasses import dataclass, replace
+from typing import ClassVar
 
 import frappe
 import pymssql
@@ -16,47 +17,32 @@ DEFAULT_LOGIN_TIMEOUT = 60
 INTERACTIVE_LOGIN_TIMEOUT = 10
 
 
-class MSSQLConnection:
-	"""
-	Manages a single MSSQL connection.
-	Uses context managers for safe cursor operations.
-	"""
+@dataclass(frozen=True)
+class MSSQLConfig:
+	host: str
+	user: str
+	password: str
+	database: str
+	port: int = 1433
+	encryption: str = "request"
+	login_timeout: int = DEFAULT_LOGIN_TIMEOUT
 
-	def __init__(
-		self,
-		host: str,
-		user: str,
-		password: str,
-		database: str,
-		port: int = 1433,
-		encryption: str = "request",
-		login_timeout: int = DEFAULT_LOGIN_TIMEOUT,
-	):
-		"""
-		Initialize connection configuration.
-		"""
-		self.host = host
-		self.user = user
-		self.password = password
-		self.database = database
-		self.port = port
-		self.encryption = encryption
-		self.login_timeout = login_timeout
+
+class MSSQLConnection:
+	def __init__(self, config: MSSQLConfig):
+		self.host = config.host
+		self.user = config.user
+		self.password = config.password
+		self.database = config.database
+		self.port = config.port
+		self.encryption = config.encryption
+		self.login_timeout = config.login_timeout
 		self._connection: pymssql.Connection | None = None
 		self._is_connected = False
 		# Number of job-scoped sessions currently using this connection
 		self._session_depth = 0
 
 	def _connect(self) -> pymssql.Connection:
-		"""
-		Create a new MSSQL connection.
-
-		Returns:
-		    pymssql.Connection: Active database connection
-
-		Raises:
-		    frappe.ValidationError: If connection fails
-		"""
 		try:
 			logger.info(
 				f"Opening MSSQL connection to host={self.host}, port={self.port}, "
@@ -94,18 +80,11 @@ class MSSQLConnection:
 			raise frappe.ValidationError(f"Database connection failed: {e!s}") from e
 
 	def connect(self) -> pymssql.Connection:
-		"""
-		Get or create an active connection.
-
-		Returns:
-		    pymssql.Connection: Active database connection
-		"""
 		if self._connection is None or not self._is_connected:
 			self._connection = self._connect()
 		return self._connection
 
 	def close(self):
-		"""Close the active connection if it exists."""
 		if self._connection is not None:
 			try:
 				self._connection.close()
@@ -120,14 +99,10 @@ class MSSQLConnection:
 				self._update_sync_status(is_running=False)
 
 	def is_connected(self) -> bool:
-		"""Check if connection is active."""
 		return self._is_connected and self._connection is not None
 
 	@staticmethod
 	def _update_sync_status(is_running: bool):
-		"""
-		Send a real-time notification to the front-end about the synchronisation status.
-		"""
 		frappe.publish_realtime("raso_sync_status_update", {"is_running": is_running})
 
 	@contextmanager
@@ -135,14 +110,6 @@ class MSSQLConnection:
 		"""
 		Context manager for database cursor operations.
 		Automatically handles commit/rollback and cursor cleanup.
-
-		Yields:
-		    pymssql.Cursor: Database cursor
-
-		Example:
-		    with connection.cursor() as cursor:
-		        cursor.execute("SELECT * FROM table")
-		        results = cursor.fetchall()
 		"""
 		conn = self.connect()
 		cursor = conn.cursor()
@@ -181,12 +148,6 @@ class MSSQLConnectionManager:
 
 	@staticmethod
 	def _get_site_key() -> str:
-		"""
-		Get unique key for current Frappe site.
-
-		Returns:
-		    str: Site identifier
-		"""
 		return frappe.local.site if hasattr(frappe.local, "site") else "default"
 
 	@staticmethod
@@ -195,12 +156,6 @@ class MSSQLConnectionManager:
 		Get the connection for the current site.
 
 		Inside interactive_connection() that request's own short-timeout connection wins; otherwise one connection per site is created and cached, which is what job workers reuse through @mssql_session.
-
-		Returns:
-		    MSSQLConnection: Connection instance for current site
-
-		Raises:
-		    frappe.ValidationError: If configuration is invalid
 		"""
 		override = MSSQLConnectionManager._interactive.get()
 		if override is not None:
@@ -230,50 +185,26 @@ class MSSQLConnectionManager:
 		return connection
 
 	@staticmethod
-	def _create_connection(config: dict[str, Any], login_timeout: int | None = None) -> MSSQLConnection:
-		"""Build a connection instance from settings config, without caching it."""
-		return MSSQLConnection(
-			host=config["host"],
-			user=config["user"],
-			password=config["password"],
-			database=config["database"],
-			port=config.get("port", 1433),
-			encryption=config.get("encryption", "request"),
-			login_timeout=(
-				login_timeout
-				if login_timeout is not None
-				else config.get("login_timeout", DEFAULT_LOGIN_TIMEOUT)
-			),
-		)
+	def _create_connection(config: MSSQLConfig, login_timeout: int | None = None) -> MSSQLConnection:
+		if login_timeout is not None:
+			config = replace(config, login_timeout=login_timeout)
+		return MSSQLConnection(config)
 
 	@staticmethod
 	def new_connection(login_timeout: int | None = None) -> MSSQLConnection:
-		"""Create a connection instance that is NOT registered in the per-site cache.
-
-		Raises:
-		    frappe.ValidationError: If configuration is invalid
-		"""
+		"""Create a connection instance that is NOT registered in the per-site cache."""
 		return MSSQLConnectionManager._create_connection(
 			MSSQLConnectionManager._get_config_from_settings(), login_timeout=login_timeout
 		)
 
 	@staticmethod
-	def _get_config_from_settings() -> dict[str, Any]:
-		"""
-		Retrieve MSSQL configuration from Frappe settings.
-
-		Returns:
-		    dict: Configuration dictionary
-
-		Raises:
-		    frappe.ValidationError: If settings are not properly configured
-		"""
+	def _get_config_from_settings() -> MSSQLConfig:
 		try:
 			settings_doc = frappe.get_doc("RASO Sync Settings")
 		except frappe.DoesNotExistError:
 			raise frappe.ValidationError(
 				"RASO Sync Settings document not found. Please create and configure it."
-			)
+			) from None
 
 		# Validate required fields
 		required_fields = {
@@ -293,25 +224,17 @@ class MSSQLConnectionManager:
 				f"Missing required MSSQL configuration fields: {', '.join(missing_fields)}"
 			)
 
-		config = {
-			"host": settings_doc.ip,
-			"user": settings_doc.database_username,
-			"password": settings_doc.get_password("database_password"),
-			"database": settings_doc.database_name,
-			"port": settings_doc.port or 1433,
-			"encryption": settings_doc.encryption or "request",
-		}
-
-		return config
+		return MSSQLConfig(
+			host=settings_doc.ip,
+			user=settings_doc.database_username,
+			password=settings_doc.get_password("database_password"),
+			database=settings_doc.database_name,
+			port=settings_doc.port or 1433,
+			encryption=settings_doc.encryption or "request",
+		)
 
 	@staticmethod
 	def close_connection(site_key: str | None):
-		"""
-		Close connection for specific site or current site.
-
-		Args:
-		    site_key: Site identifier (uses current site if None)
-		"""
 		if site_key is None:
 			site_key = MSSQLConnectionManager._get_site_key()
 
@@ -322,14 +245,12 @@ class MSSQLConnectionManager:
 
 	@staticmethod
 	def close_all():
-		"""Close all active connections across all sites."""
 		for site_key in list(MSSQLConnectionManager._connections.keys()):
 			MSSQLConnectionManager.close_connection(site_key)
 		logger.info("All MSSQL connections closed")
 
 	@staticmethod
 	def reset():
-		"""Reset all connections (close and clear)."""
 		MSSQLConnectionManager.close_all()
 		MSSQLConnectionManager._connections.clear()
 

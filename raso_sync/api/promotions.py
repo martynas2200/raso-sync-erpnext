@@ -2,12 +2,14 @@
 
 import frappe
 from frappe import _
+from frappe.api.v2 import document_list
+from frappe.desk.reportview import compress
 from frappe.utils import cint, get_time, getdate, now_datetime, unique
 from frappe.utils import strip as clean_string
 from frappe.utils.nestedset import get_ancestors_of
 
 from raso_sync.data_exports import RULE_TYPE_PROHIBITION, has_value, weekdays_for_schedule
-from raso_sync.data_exports.good_prices import barcode_prices
+from raso_sync.data_exports.good_prices import PriceQuery, barcode_prices
 
 PRODUCT_DOCTYPE = "RASO Product Discount"
 PRODUCT_ITEM_DOCTYPE = "RASO Product Discount Item"
@@ -134,7 +136,7 @@ def base_price(item_code):
 
 	price_list = frappe.db.get_single_value("RASO Sync Settings", "price_list") or ""
 	prices = {}
-	for row in barcode_prices(item_codes=[item_code], price_list=price_list):
+	for row in barcode_prices(PriceQuery(price_list=price_list, item_codes=[item_code])):
 		uom = clean_string(row.get("uom"))
 		if uom and row.get("price") is not None and uom not in prices:
 			prices[uom] = row.get("price")
@@ -146,14 +148,12 @@ def base_price(item_code):
 
 
 def product_status(campaign, item_rows, moment):
-	"""Status of one campaign for one item, given that item's rows."""
 	if not cint(campaign.get("enabled")) or not any(row["enabled"] for row in item_rows):
 		return STATUS_OFF
 	return _campaign_window_status(campaign, moment)
 
 
 def _campaign_window_status(campaign, moment):
-	"""Status from a campaign's own dates, weekdays and daily window."""
 	status = _span_status(campaign.get("date_from"), campaign.get("date_to"), moment)
 	if status:
 		return status
@@ -168,7 +168,6 @@ def _campaign_window_status(campaign, moment):
 
 
 def product_statuses(names, moment=None):
-	"""``{campaign_name: status}`` for the given RASO Product Discount campaigns at ``moment``."""
 	names = [name for name in names if name]
 	if not names:
 		return {}
@@ -220,7 +219,6 @@ def group_status(rule, schedules, moment):
 
 
 def group_statuses(names, moment=None):
-	"""``{rule_name: status}`` for the given RASO Group Discount rules at ``moment``."""
 	names = [name for name in names if name]
 	if not names:
 		return {}
@@ -247,9 +245,6 @@ def group_statuses(names, moment=None):
 
 
 def _document_list(doctype, args):
-	"""Run Frappe's standard document list endpoint with ``args`` as the request form."""
-	from frappe.api.v2 import document_list
-
 	form_dict = frappe.local.form_dict
 	try:
 		frappe.local.form_dict = args
@@ -268,8 +263,6 @@ def _v2_query(args):
 def _compress_rows(rows):
 	"""Shape rows like ``frappe.desk.reportview.get`` returns (``keys``/``values``/``user_info``)."""
 	# Both v16 and v17 list views read this shape from a custom ``listview.method``.
-	from frappe.desk.reportview import compress
-
 	return compress(rows)
 
 

@@ -1,4 +1,6 @@
-from typing import NamedTuple
+"""GoodsSync - items and barcodes (data type 3)."""
+
+from dataclasses import dataclass
 from xml.etree.ElementTree import Element, SubElement
 
 import frappe
@@ -6,20 +8,38 @@ from frappe.utils import flt
 
 from raso_sync.data_exports import add_date, format_decimal, parse_date_from, system_today
 
+NAME_MAX_LENGTH = 80
+DEFAULT_VAT_CODE = "1"
+DEFAULT_EXTRA_INFO = "1"
+WEIGHING_UOM_KEYWORDS = ("kg", "kilogr")
 
-class BarcodeUomInfo(NamedTuple):
-	conversion_factor: float
-	base_barcode: str | None
-	has_active_price: bool
 
-
-def _get_barcode_uom_info(item_names, price_list):
-	"""Conversion details per (item, uom) for barcode UOMs that differ from the stock UOM.
+@dataclass(frozen=True)
+class BarcodeUomInfo:
+	"""Conversion details for a barcode whose UOM differs from the item's stock UOM.
 
 	The conversion factor scales the derived price and the deposit quantity of a barcode
 	sold in a larger UOM. The base barcode and active price only decide whether the goods
 	name is marked as a multi-unit pack.
 	"""
+
+	conversion_factor: float
+	base_barcode: str | None
+	has_active_price: bool
+
+	@property
+	def is_package(self) -> bool:
+		"""Multi-unit pack: base barcode, more than one stock unit, and no price of its own."""
+		return bool(self.base_barcode and self.conversion_factor > 1 and not self.has_active_price)
+
+	@property
+	def deposit_multiplier(self) -> float:
+		"""``deposit_package_count`` is per stock UOM, so a pack holds this many times as many."""
+		return self.conversion_factor if self.conversion_factor > 0 else 1
+
+
+def get_barcode_uom_info(item_names, price_list):
+	"""``(item, uom) -> BarcodeUomInfo`` for barcode UOMs that differ from the stock UOM."""
 	if not item_names:
 		return {}
 
@@ -60,42 +80,99 @@ def _get_barcode_uom_info(item_names, price_list):
 		as_dict=True,
 	)
 
-	info = {}
-	for row in rows:
-		info[(row.get("item_code"), row.get("uom"))] = BarcodeUomInfo(
+	return {
+		(row.get("item_code"), row.get("uom")): BarcodeUomInfo(
 			conversion_factor=flt(row.get("conversion_factor")),
 			base_barcode=row.get("base_barcode"),
 			has_active_price=bool(row.get("has_active_price")),
 		)
-	return info
+		for row in rows
+	}
+
+
+@dataclass(frozen=True)
+class VatCodeMap:
+	"""Item Tax Template -> RASO VAT code, from the configured mapping rows.
+
+	The settings store a labelled code (``"1 (A)"``) while the packet carries the bare
+	number, so the label is parsed once here. Items with no mapped template fall back
+	to ``DEFAULT_VAT_CODE``.
+	"""
+
+	by_template: dict[str, str]
+
+	@classmethod
+	def from_mappings(cls, mappings) -> "VatCodeMap":
+		"""Read the mappings; rows without a template or a code are ignored."""
+		by_template = {}
+		for mapping in mappings or []:
+			template = mapping.get("item_tax_template")
+			label = mapping.get("fiscal_vat_code") or ""
+			if template and label.split():
+				by_template[template] = label.split()[0]
+		return cls(by_template)
+
+	def for_item(self, item_tax_templates: str | None) -> str:
+		"""VAT code of the first mapped tax template on the item, else the default."""
+		for template in (item_tax_templates or "").split(","):
+			if template in self.by_template:
+				return self.by_template[template]
+		return DEFAULT_VAT_CODE
+
+
+@dataclass(frozen=True)
+class GoodsConfig:
+	"""Settings-derived values the goods packet needs, read once per export."""
+
+	deposit_barcode: str | None
+	vat_codes: VatCodeMap
+
+	@classmethod
+	def from_settings(cls, settings) -> "GoodsConfig":
+		deposit_barcode = None
+		if settings.deposit_package_item:
+			deposit_barcode = frappe.db.get_value(
+				"Item Barcode", {"parent": settings.deposit_package_item}, "barcode"
+			)
+		return cls(
+			deposit_barcode=deposit_barcode,
+			vat_codes=VatCodeMap.from_mappings(settings.item_tax_template_mappings),
+		)
 
 
 def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
-	"""
-	Returns XML document of Goods (Items) - DataType 3
+	"""Return the ``GoodsSync`` XML root for DataType 3."""
+	date_from = parse_date_from(date_from) if full_sync == 0 else None
+	rows = _fetch_goods_rows(modified_since=date_from, docnames=docnames)
 
-	Parameters:
-	- full_sync: 1 for full sync, 0 for incremental
-	- date_from: only documents modified at or after this timestamp
-	- docnames: export only these documents
+	settings = frappe.get_single("RASO Sync Settings")
+	config = GoodsConfig.from_settings(settings)
+	barcode_uom_info = get_barcode_uom_info(_barcode_uom_items(rows), settings.price_list)
 
-	"""
 	root = Element("GoodsSync")
 	root.set("FullSync", str(full_sync))
 
+	for row in rows:
+		if row.get("disabled") and full_sync == 1:
+			continue
+		_append_goods(root, row, barcode_uom_info.get((row.get("name"), row.get("uom"))), config)
+
+	return root
+
+
+def _fetch_goods_rows(modified_since=None, docnames=None):
 	where_conditions = ["`tabItem`.`docstatus` != 2"]
 	params = {}
-	date_from = parse_date_from(date_from) if full_sync == 0 else None
-	if date_from:
+	if modified_since:
 		where_conditions.append("`tabItem`.`modified` >= %(modified)s")
-		params["modified"] = date_from.strftime("%Y-%m-%d %H:%M:%S")
-
+		params["modified"] = modified_since.strftime("%Y-%m-%d %H:%M:%S")
 	if docnames:
 		where_conditions.append("`tabItem`.`name` IN %(docnames)s")
 		params["docnames"] = tuple(docnames)
 
 	where_clause = " AND ".join(where_conditions)
-	# GROUP_CONCAT to get all tax templates assigned to the item in case of multiple assignments.
+	# GROUP_CONCAT to get all tax templates assigned to the item in case of multiple assignments;
+	# ordered so the "first mapped template" picked for the VAT code is deterministic.
 	sql = f"""
         SELECT
             `tabItem`.`name`,
@@ -111,7 +188,7 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
             `tabItem Group`.`pos_department_no`,
             `tabItem Group`.`is_refundable`,
             `tabItem Group`.`raso_id`,
-            GROUP_CONCAT(DISTINCT `tabItem Tax`.`item_tax_template`) as item_tax_templates
+            GROUP_CONCAT(DISTINCT `tabItem Tax`.`item_tax_template` ORDER BY `tabItem Tax`.`item_tax_template`) as item_tax_templates
         FROM `tabItem`
         INNER JOIN `tabItem Barcode` ON `tabItem`.`name` = `tabItem Barcode`.`parent`
         LEFT JOIN `tabItem Group` ON `tabItem`.`item_group` = `tabItem Group`.`name`
@@ -119,97 +196,67 @@ def goods(full_sync: int = 1, date_from=None, docnames: list[str] | None = None)
 		WHERE {where_clause}
         GROUP BY `tabItem Barcode`.`barcode`
     """
+	return frappe.db.sql(sql, params, as_dict=True)
 
-	results = frappe.db.sql(sql, params, as_dict=True)
 
-	settings = frappe.get_single("RASO Sync Settings")
-	deposit_package_item = settings.get("deposit_package_item")
-	deposit_barcode = None
-	if deposit_package_item:
-		deposit_barcode = frappe.db.get_value("Item Barcode", {"parent": deposit_package_item}, "barcode")
-	tax_template_vat_map = {}
-	if settings.get("item_tax_template_mappings"):
-		for mapping in settings.get("item_tax_template_mappings"):
-			tax_template = mapping.get("item_tax_template")
-			vat_code = mapping.get("fiscal_vat_code")
-			if tax_template and vat_code:
-				# extract just the number from "1 (A)" format
-				vat_code_num = vat_code.split()[0]
-				tax_template_vat_map[tax_template] = vat_code_num
-
-	barcode_uom_items = {
+def _barcode_uom_items(rows):
+	"""Item names with at least one barcode in a UOM other than the stock UOM."""
+	return {
 		row.get("name")
-		for row in results
+		for row in rows
 		if row.get("name") and row.get("uom") and row.get("uom") != row.get("stock_uom")
 	}
-	barcode_uom_info = _get_barcode_uom_info(barcode_uom_items, settings.get("price_list"))
 
-	for row in results:
-		if row.get("disabled") and full_sync == 1:
-			continue
 
-		goods_elem = SubElement(root, "Goods")
-		uom_info = barcode_uom_info.get((row.get("name"), row.get("uom")))
-		is_package = (
-			uom_info
-			and uom_info.base_barcode
-			and uom_info.conversion_factor > 1
-			and not uom_info.has_active_price
-		)
+def _append_goods(root, row, uom_info, config):
+	goods_elem = SubElement(root, "Goods")
+	_add_goods_name(goods_elem, row, uom_info)
+	SubElement(goods_elem, "VatCode").text = config.vat_codes.for_item(row.get("item_tax_templates"))
+	SubElement(goods_elem, "Unit").text = row.get("uom") or row.get("stock_uom", "")
+	SubElement(goods_elem, "ExtraInfo").text = str(row.get("raso_id") or DEFAULT_EXTRA_INFO)
+	SubElement(goods_elem, "Refundable").text = _flag(row.get("is_refundable"))
 
-		SubElement(goods_elem, "Code").text = (row.get("barcode") or "").strip()
-		SubElement(goods_elem, "VCode").text = row.get("item_code", "")
+	department = row.get("pos_department_no")
+	if department and department != 0:
+		SubElement(goods_elem, "DepNo").text = str(department)
 
-		# NOTE: requires truncation to 80 characters for RASO compatibility
-		item_name_text = row.get("item_name", "") or row.get("item_code", "")
+	_add_deposit(goods_elem, row, uom_info, config.deposit_barcode)
 
-		if is_package:
-			item_name_text = (
-				f"{row.get('uom', '').upper()} {format_decimal(uom_info.conversion_factor)}x {item_name_text}"
-			)
+	if row.get("description"):
+		SubElement(goods_elem, "Text").text = row.get("description")
 
-		SubElement(goods_elem, "Name").text = item_name_text[:80]
+	SubElement(goods_elem, "CommentRequired").text = "0"
+	SubElement(goods_elem, "IsWeighing").text = _flag(_is_weighing_uom(row.get("stock_uom")))
+	SubElement(goods_elem, "Enabled").text = _flag(not row.get("disabled"))
+	SubElement(goods_elem, "ChangePriceManually").text = "0"
+	add_date(goods_elem, row.get("modified"), "EditDate")
 
-		# determine VAT code from tax template mapping or use default
-		vat_code = "1"
-		item_tax_templates = (row.get("item_tax_templates") or "").split(",")
-		for tax_template in item_tax_templates:
-			if tax_template in tax_template_vat_map:
-				vat_code = tax_template_vat_map[tax_template]
-				break
 
-		SubElement(goods_elem, "VatCode").text = vat_code
-		SubElement(goods_elem, "Unit").text = row.get("uom") or row.get("stock_uom", "")
+def _add_goods_name(goods_elem, row, uom_info):
+	SubElement(goods_elem, "Code").text = (row.get("barcode") or "").strip()
+	SubElement(goods_elem, "VCode").text = row.get("item_code", "")
 
-		# if is_package:
-		# 	SubElement(goods_elem, "PackageContentBarcode").text = uom_info.base_barcode.zfill(13)
-		# 	SubElement(goods_elem, "PackageContentQty").text = format_decimal(uom_info.conversion_factor)
+	name = row.get("item_name") or row.get("item_code") or ""
+	if uom_info and uom_info.is_package:
+		name = f"{row.get('uom', '').upper()} {format_decimal(uom_info.conversion_factor)}x {name}"
 
-		# ! If the customer buys a package of 4 bottles, and an additional 1 separate nos, upon scanning a single nos, instead of total 5 items, the UI says 20 nos, this is a bug on their side.
-		# Keeping these attributes disabled while config 207 = 1 (ar skanuojant tą pačią vienetinę prekę iš eilės, sumuoti tos prekės kiekį?)
-		# We derive package price anyways as POS complains that no price is set for the package
+	# NOTE: requires truncation to 80 characters for RASO compatibility
+	SubElement(goods_elem, "Name").text = name[:NAME_MAX_LENGTH]
 
-		SubElement(goods_elem, "ExtraInfo").text = str(row.get("raso_id") or "1")
-		SubElement(goods_elem, "Refundable").text = "1" if row.get("is_refundable") else "0"
-		if row.get("pos_department_no") and row.get("pos_department_no") != 0:
-			SubElement(goods_elem, "DepNo").text = str(row.get("pos_department_no", 1))
 
-		deposit_count = row.get("deposit_package_count") or 0
-		if deposit_count > 0 and deposit_barcode:
-			# deposit_package_count is defined per stock UOM,
-			# so a package barcode holds conversion_factor times as many deposits.
-			multiplier = uom_info.conversion_factor if uom_info and uom_info.conversion_factor > 0 else 1
-			SubElement(goods_elem, "ExtraQty").text = format_decimal(deposit_count * multiplier)
-			SubElement(goods_elem, "ExtraCode").text = deposit_barcode
+def _add_deposit(goods_elem, row, uom_info, deposit_barcode):
+	deposit_count = row.get("deposit_package_count") or 0
+	if deposit_count <= 0 or not deposit_barcode:
+		return
 
-		if row.get("description"):
-			SubElement(goods_elem, "Text").text = row.get("description", "")
+	multiplier = uom_info.deposit_multiplier if uom_info else 1
+	SubElement(goods_elem, "ExtraQty").text = format_decimal(deposit_count * multiplier)
+	SubElement(goods_elem, "ExtraCode").text = deposit_barcode
 
-		SubElement(goods_elem, "CommentRequired").text = "0"
-		stock_uom = (row.get("stock_uom") or "").lower()
-		SubElement(goods_elem, "IsWeighing").text = "1" if "kg" in stock_uom or "kilogr" in stock_uom else "0"
-		SubElement(goods_elem, "Enabled").text = "0" if row.get("disabled") else "1"
-		SubElement(goods_elem, "ChangePriceManually").text = "0"
-		add_date(goods_elem, row.get("modified"), "EditDate")
 
-	return root
+def _is_weighing_uom(stock_uom):
+	return any(keyword in (stock_uom or "").lower() for keyword in WEIGHING_UOM_KEYWORDS)
+
+
+def _flag(value):
+	return "1" if value else "0"

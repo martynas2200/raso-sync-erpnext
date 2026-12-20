@@ -95,7 +95,7 @@ def repoint_links() -> None:
 
 
 def module_link_doctypes() -> list[str]:
-	global _MODULE_LINK_DOCTYPES
+	global _MODULE_LINK_DOCTYPES  # noqa: PLW0603
 	if _MODULE_LINK_DOCTYPES is not None:
 		return _MODULE_LINK_DOCTYPES
 

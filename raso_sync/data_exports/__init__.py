@@ -82,7 +82,6 @@ def system_now() -> datetime:
 
 
 def system_today() -> date:
-	"""Today's date in the site's timezone."""
 	return now_datetime().date()
 
 
@@ -122,7 +121,6 @@ def _weekdays_from_flags(row) -> str:
 
 
 def weekdays_for_schedule(row) -> str:
-	"""Weekdays to send for one schedule row."""
 	if row.get("schedule_mode") == SCHEDULE_MODE_PERIOD:
 		return ALL_WEEKDAYS
 	return _weekdays_from_flags(row)

@@ -9,7 +9,6 @@ def summarize_import_results(
 	status_templates=None,
 	empty_message="No records to process.",
 ):
-	"""Build aggregate status and message for a batch import."""
 	if not per_record_results:
 		return "success", empty_message
 

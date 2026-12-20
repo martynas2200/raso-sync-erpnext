@@ -50,20 +50,17 @@ def get(
 
 
 def _filters(filters) -> dict:
-	"""The chart's filter values as a dict (the filter dialog sends one)."""
 	filters = frappe.parse_json(filters)
 	return filters if isinstance(filters, dict) else {}
 
 
 def _date_range(value) -> tuple:
-	"""(from_date, to_date) from the dialog's Date Range filter, when it is set."""
-	if isinstance(value, list | tuple) and len(value) == 2:
+	if isinstance(value, list | tuple) and len(value) == 2:  # noqa: PLR2004
 		return (value[0] or None, value[1] or None)
 	return (None, None)
 
 
 def _window(period, from_date=None, to_date=None) -> tuple:
-	"""Inclusive (start, end) dates for the chart's period or selected date range."""
 	end = getdate(to_date) if to_date else getdate()
 	if period == "Select Date Range" and from_date:
 		start = getdate(from_date)
@@ -79,7 +76,6 @@ def _window(period, from_date=None, to_date=None) -> tuple:
 
 
 def _hourly_receipt_counts(start, end, weekday=None) -> list[int]:
-	"""Receipts per hour of the day; the database groups the rows."""
 	si = frappe.qb.DocType(SALES_INVOICE)
 	filters = [
 		["posting_date", "between", [start, end]],
@@ -108,7 +104,6 @@ def _hourly_receipt_counts(start, end, weekday=None) -> list[int]:
 
 
 def _weekday_dates(start, end, weekday) -> list:
-	"""The dates in [start, end] that fall on the given weekday name."""
 	dates = []
 	day = start
 	while day <= end:

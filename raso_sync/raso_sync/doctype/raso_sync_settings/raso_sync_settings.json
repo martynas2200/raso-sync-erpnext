@@ -318,7 +318,8 @@
     {
       "fieldname": "payment_mapping_section",
       "fieldtype": "Section Break",
-      "label": "Payment Method Mapping"
+      "label": "Payment Method Mapping",
+      "description": "RASO sends (usually numeric) payment codes. Map each code your tills use to an ERPNext Mode of Payment below. <br>Unresolved codes are written to the Error Log and the payment is skipped."
     },
     {
       "fieldname": "add_payments_to_invoices",
@@ -332,13 +333,14 @@
       "fieldtype": "Data",
       "label": "Rounding Codes",
       "default": "1001,1002",
-      "description": "Comma-separated list of RASO payment codes that are used to indicate rounding."
+      "description": "Comma-separated list of RASO payment codes used for rounding. It is usually <code>1001,1002</code> unless config 3265 and 3266 values are set in RASO shop config."
     },
     {
       "fieldname": "payment_mappings",
       "fieldtype": "Table",
       "label": "Payment Mappings",
-      "options": "RASO Payment Mapping"
+      "options": "RASO Payment Mapping",
+      "description": "Common RASO payment codes are <code>0</code> for Cash, <code>2</code> for Bank card, <code>3</code> for Coupon, <code>4</code> for Bottle/can deposit, and <code>14</code> for Gift card.<br>For more information see the <a href='https://github.com/martynas2200/raso-sync-erpnext/blob/develop/README.md#payments' target='_blank'>Payments section in the documentation</a>."
     },
     {
       "fieldname": "employee_mapping_section",
@@ -354,7 +356,7 @@
   ],
   "issingle": 1,
   "links": [],
-  "modified": "2026-12-18 21:00:00.000000",
+  "modified": "2026-12-19 12:00:00.000000",
   "modified_by": "Administrator",
   "module": "Raso Sync",
   "name": "RASO Sync Settings",

@@ -3,6 +3,7 @@
 import frappe
 from frappe import _
 from frappe.translate import get_user_lang
+from frappe.utils.user import get_users_with_role
 
 DEFAULT_NOTIFICATION_ROLE = "Raso Sync User"
 SERVER_UNAVAILABLE_DEDUP_KEY = "raso_sync:server_unavailable_notified"
@@ -10,9 +11,6 @@ SERVER_UNAVAILABLE_DEDUP_HOURS = 5
 
 
 def _default_notification_users() -> list[str]:
-	"""All enabled users holding the RASO Sync User role, plus Administrator."""
-	from frappe.utils.user import get_users_with_role
-
 	users = set(get_users_with_role(DEFAULT_NOTIFICATION_ROLE))
 	users.add("Administrator")
 	return sorted(users)
@@ -31,11 +29,7 @@ def ____translations_to_be_collected_by_pot_generation() -> None:
 
 
 def notify_server_unavailable() -> None:
-	"""
-	    Create a system notification for a RASO server-unavailable failure.
-
-	Deduplicated with redis cache.
-	"""
+	"""Create a notification for a RASO server-unavailable failure; deduplicated via redis cache."""
 	if frappe.cache.get_value(SERVER_UNAVAILABLE_DEDUP_KEY):
 		return
 
@@ -52,7 +46,6 @@ def notify_server_unavailable() -> None:
 
 
 def clear_server_unavailable_notification_mark() -> None:
-	"""Clear the dedup mark once the RASO server is reachable again."""
 	try:
 		frappe.cache.delete_value(SERVER_UNAVAILABLE_DEDUP_KEY)
 	except Exception:
@@ -63,14 +56,6 @@ def clear_server_unavailable_notification_mark() -> None:
 def create_system_notification(
 	subject: str, message: str | None = None, for_users: list[str] | None = None
 ) -> None:
-	"""
-	Create a Notification Log entry.
-
-	Args:
-	    subject: Short notification title.
-	    message: Optional body text.
-	    for_users: Optional list of users to notify.
-	"""
 	users = for_users or _default_notification_users()
 
 	for user in users:

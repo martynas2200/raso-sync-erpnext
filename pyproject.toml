@@ -32,26 +32,19 @@ select = [
     "UP",
     "B",
     "RUF",
+    "PL"
 ]
 ignore = [
-    "B017", # assertRaises(Exception) - should be more specific
-    "B018", # useless expression, not assigned to anything
-    "B023", # function doesn't bind loop variable - will have last iteration's value
-    "B904", # raise inside except without from
     "E101", # indentation contains mixed spaces and tabs
-    "E402", # module level import not at top of file
     "E501", # line too long
-    "E741", # ambiguous variable name
-    "F401", # "unused" imports
-    "F403", # can't detect undefined names from * import
-    "F405", # can't detect undefined names from * import
-    "F722", # syntax error in forward type annotation
     "W191", # indentation contains tabs
-    "UP030", # Use implicit references for positional format fields (translations)
-    "UP031", # Use format specifiers instead of percent format
-    "UP032", # Use f-string instead of `format` call (translations)
+    "PLR0913", "PLR0917" # too many arguments (cannot be fixed as some frappe method contracts require many arguments)
 ]
 typing-modules = ["frappe.types.DF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests intentionally use fixtures with many parameters and magic numbers in assertions
+"raso_sync/tests/**" = ["PL"]
 
 [tool.ruff.format]
 quote-style = "double"

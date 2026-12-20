@@ -18,7 +18,7 @@ from raso_sync.data_exports import (
 	format_time,
 	has_value,
 )
-from raso_sync.data_exports.good_prices import barcode_prices
+from raso_sync.data_exports.good_prices import PriceQuery, barcode_prices
 from raso_sync.utils.raso_ids import available_raso_ids
 
 NEW_PRICE = "New Price"
@@ -58,6 +58,8 @@ SET_TYPES = {"9"}
 DEFAULT_AMOUNT = 9999
 ID_ROW_SPACE = 1000
 NAME_MAX_LENGTH = 256
+AMOUNT_QUANTITY_CAP_LIMIT = 100
+DISCOUNT_PERCENT_LIMIT = 100
 RECEIPT_TEXT_MAX_LENGTH = 256
 STORE_CODE_MAX_LENGTH = 20
 ACODE_MAX_LENGTH = 80
@@ -66,7 +68,6 @@ PREVIEW_CAMPAIGN_ID = "20260101000000000"
 
 
 def get_spec(discount_type):
-	"""Return the type spec for a form value, or ``None``."""
 	return POS_TYPES.get(clean_string(discount_type))
 
 
@@ -129,7 +130,6 @@ def item_identity(row):
 
 
 def item_identities(items):
-	"""``item_identity`` of every row that has an item, as a set."""
 	return {item_identity(row) for row in items or [] if clean_string(row.get("item_code"))}
 
 
@@ -239,7 +239,6 @@ def _common_fields(campaign, type_code):
 
 
 def _numbered_rows(rows):
-	"""Give every row its own ``ID`` - renumbers ``rows`` in place and returns it."""
 	for index, row in enumerate(rows):
 		row["ID"] = _row_id(row["AID"], index)
 	return rows
@@ -270,7 +269,6 @@ def _receipt_text_rows(campaign, common, barcodes_by_item):
 
 
 def _receipt_text_row(campaign, common, item=None, barcode=None):
-	"""One type 8 row: the advert itself, or one of the goods that gate it."""
 	enabled = cint(campaign.get("enabled")) and (barcode is None or cint(item.get("enabled")))
 	return {
 		**common,
@@ -681,7 +679,7 @@ def _validate_pricing(campaign, spec, error):
 
 	if new_price < 0:
 		error(_("New Price cannot be negative."))
-	if percent < 0 or percent > 100:
+	if percent < 0 or percent > DISCOUNT_PERCENT_LIMIT:
 		error(_("Discount Percent must be between 0 and 100."))
 
 	if mode == "set":
@@ -757,7 +755,7 @@ def _validate_amount(campaign, type_code, error, warning):
 
 	if amount == 0:
 		error(_("Amount 0 switches the row off at the till. Use 9999 for 'no limit'."))
-	elif 0 < amount < 100 and flt(campaign.get("quantity")) > amount:
+	elif 0 < amount < AMOUNT_QUANTITY_CAP_LIMIT and flt(campaign.get("quantity")) > amount:
 		warning(
 			_(
 				"Amount {0} is compared with the quantity on the receipt, so the campaign stops"
@@ -789,10 +787,7 @@ def _validate_roles(campaign, type_code, items, error):
 	# one would quietly multiply the present instead of replacing it.
 	if len(gifts) != 1:
 		error(
-			_(
-				"A Gift takes exactly one Discounted row - the gift itself. To give several,"
-				" raise Quantity."
-			)
+			_("A Gift takes exactly one Discounted row - the gift itself. To give several, raise Quantity.")
 		)
 	if not triggers:
 		error(_("A Gift needs at least one Trigger row - the goods that qualify for it."))
@@ -821,8 +816,7 @@ def _validate_set(type_code, items, error):
 			if slot in seen_slots:
 				error(
 					_(
-						"Set Slot {0} is used by more than one row. Give each component its"
-						" own slot number."
+						"Set Slot {0} is used by more than one row. Give each component its own slot number."
 					).format(slot)
 				)
 				break
@@ -835,7 +829,6 @@ def _validate_set(type_code, items, error):
 
 
 def barcode_base_prices(barcodes):
-	"""Current selling price per barcode from the outgoing price list, for examples."""
 	barcodes = [code for code in unique(barcodes or []) if code]
 	if not barcodes:
 		return {}
@@ -843,7 +836,7 @@ def barcode_base_prices(barcodes):
 	price_list = frappe.db.get_single_value("RASO Sync Settings", "price_list")
 	return {
 		row["barcode"]: flt(row.get("price"))
-		for row in barcode_prices(barcodes=barcodes, price_list=price_list)
+		for row in barcode_prices(PriceQuery(price_list=price_list, barcodes=barcodes))
 		if row.get("price")
 	}
 
@@ -864,7 +857,7 @@ def build_examples(campaign, rows, prices):
 
 	examples = []
 	for row in rows:
-		lines = _example_lines(campaign, row, prices.get(row["ProductCode"]), set_totals)
+		lines = _example_lines(row, prices.get(row["ProductCode"]), set_totals)
 		if lines:
 			examples.append({"product": row["ProductCode"], "lines": lines})
 	return examples
@@ -901,7 +894,6 @@ def _money(value):
 
 
 def _advert_lines(rows):
-	"""The two lines a Receipt Text preview needs: the text and what gates it."""
 	row = rows[0]
 	lines = [_("Receipt prints: {0}").format(row["Name"])]
 	quantity = flt(row["Quantity"])
@@ -917,103 +909,123 @@ def _advert_lines(rows):
 	return lines
 
 
-def _example_lines(campaign, row, base_price, set_totals=None):
-	price = flt(row["Price"])
-	percent = flt(row["DiscountAmount"])
-	quantity = flt(row["Quantity"])
-	amount = flt(row["Amount"])
+def _example_lines(row, base_price, set_totals=None):
 	type_code = row["Type"]
-
-	unit_price = None
-	if price > 0:
-		unit_price = price
-	elif percent > 0 and base_price:
-		unit_price = flt(base_price * (1 - percent / 100), 2)
-
-	money = _money
-
 	if type_code == "8":
 		return _advert_lines([row])
 	if type_code == "9":
-		# The slot says which part of the set this row fills; Quantity is this good's
-		# units per set, so changing it changes both the regular value and the share.
-		slot = cint(row.get("Group"))
-		lines = []
-		if slot:
-			lines.append(_("Set slot: {0}").format(slot))
-		lines.append(_("Units per set: {0}").format(format_decimal(quantity)))
-		if base_price and quantity > 0:
-			lines.append(
-				_("This good: {0} × {1} = {2} regular").format(  # noqa: RUF001
-					format_decimal(quantity), money(base_price), money(base_price * quantity)
-				)
-			)
-
-		if set_totals and set_totals["regular_total"] and (group := set_totals["groups"].get(slot)):
-			lines.append(_("Share of the {0} set price: {1}").format(money(price), money(group["allocated"])))
-			if set_totals["set_price"] < set_totals["regular_total"]:
-				lines.append(
-					_("One complete set: {0} instead of {1}").format(
-						money(set_totals["set_price"]), money(set_totals["regular_total"])
-					)
-				)
-			else:
-				lines.append(
-					_("One complete set: {0} (regular {1})").format(
-						money(set_totals["set_price"]), money(set_totals["regular_total"])
-					)
-				)
-		else:
-			lines.append(_("One set: {0}").format(money(price)))
-
-		lines.append(_("Extra units above complete sets stay at the regular price."))
-		return lines
+		return _set_lines(row, base_price, set_totals)
 	if type_code == "10":
-		return [
-			_("If a Trigger Good is present and the receipt reaches {0}, then {1} gift unit(s)").format(
-				money(amount), format_decimal(quantity)
-			)
-		]
+		return _gift_lines(row)
+	return _priced_lines(row, base_price)
 
-	if not unit_price or not base_price:
-		if unit_price and not base_price:
-			return [_("Promo unit price: {0} (base price not found)").format(money(unit_price))]
+
+def _unit_price(row, base_price):
+	price = flt(row["Price"])
+	if price > 0:
+		return price
+
+	percent = flt(row["DiscountAmount"])
+	if percent > 0 and base_price:
+		return flt(base_price * (1 - percent / 100), 2)
+	return None
+
+
+def _priced_lines(row, base_price):
+	unit_price = _unit_price(row, base_price)
+	if not unit_price:
 		return []
+	if not base_price:
+		return [_("Promo unit price: {0} (base price not found)").format(_money(unit_price))]
 
-	if type_code == "5":
-		return [_("Every unit: {0} (regular {1})").format(money(unit_price), money(base_price))]
+	render = _PRICED_EXAMPLES.get(row["Type"])
+	return render(row, unit_price, base_price) if render else []
 
-	if type_code == "6":
-		cap = max(1, int(quantity))
-		return [
-			_("{0} unit(s): {1}").format(cap, money(cap * unit_price)),
-			_("{0} unit(s): {1}").format(cap + 1, money(cap * unit_price + base_price)),
-		]
 
-	if type_code == "1":
-		group = max(1, int(quantity))
-		lines = []
-		for units in (1, group, 2 * group, 3 * group):
-			discounted = units // group
-			total = units * base_price - discounted * (base_price - unit_price)
-			lines.append(_("{0} unit(s): {1}").format(units, money(total)))
-		return unique(lines)
-
-	if type_code == "50":
-		return [_("Receipt from {0}: 1 unit at {1}").format(money(amount), money(unit_price))]
-
-	if type_code == "7":
-		if row["AppliesToProduct"]:
-			return [
-				_(
-					"If {0} trigger unit(s) in total (any Trigger Good) are present,"
-					" then 1 unit at {1} (regular {2})"
-				).format(format_decimal(quantity), money(unit_price), money(base_price))
-			]
-		return [
-			_("Counts towards the bundle: {0} trigger unit(s) in total (any Trigger Good)").format(
-				format_decimal(quantity)
+def _set_lines(row, base_price, set_totals):
+	# The slot says which part of the set this row fills; Quantity is this good's
+	# units per set, so changing it changes both the regular value and the share.
+	price = flt(row["Price"])
+	quantity = flt(row["Quantity"])
+	slot = cint(row.get("Group"))
+	lines = []
+	if slot:
+		lines.append(_("Set slot: {0}").format(slot))
+	lines.append(_("Units per set: {0}").format(format_decimal(quantity)))
+	if base_price and quantity > 0:
+		lines.append(
+			_("This good: {0} × {1} = {2} regular").format(  # noqa: RUF001
+				format_decimal(quantity), _money(base_price), _money(base_price * quantity)
 			)
-		]
+		)
 
-	return []
+	if set_totals and set_totals["regular_total"] and (group := set_totals["groups"].get(slot)):
+		lines.append(_("Share of the {0} set price: {1}").format(_money(price), _money(group["allocated"])))
+		lines.append(_complete_set_line(set_totals))
+	else:
+		lines.append(_("One set: {0}").format(_money(price)))
+
+	lines.append(_("Extra units above complete sets stay at the regular price."))
+	return lines
+
+
+def _complete_set_line(set_totals):
+	regular = _money(set_totals["regular_total"])
+	if set_totals["set_price"] < set_totals["regular_total"]:
+		return _("One complete set: {0} instead of {1}").format(_money(set_totals["set_price"]), regular)
+	return _("One complete set: {0} (regular {1})").format(_money(set_totals["set_price"]), regular)
+
+
+def _gift_lines(row):
+	return [
+		_("If a Trigger Good is present and the receipt reaches {0}, then {1} gift unit(s)").format(
+			_money(flt(row["Amount"])), format_decimal(flt(row["Quantity"]))
+		)
+	]
+
+
+def _every_unit_lines(row, unit_price, base_price):
+	return [_("Every unit: {0} (regular {1})").format(_money(unit_price), _money(base_price))]
+
+
+def _first_n_units_lines(row, unit_price, base_price):
+	cap = max(1, int(flt(row["Quantity"])))
+	return [
+		_("{0} unit(s): {1}").format(cap, _money(cap * unit_price)),
+		_("{0} unit(s): {1}").format(cap + 1, _money(cap * unit_price + base_price)),
+	]
+
+
+def _every_nth_unit_lines(row, unit_price, base_price):
+	group = max(1, int(flt(row["Quantity"])))
+	lines = []
+	for units in (1, group, 2 * group, 3 * group):
+		discounted = units // group
+		total = units * base_price - discounted * (base_price - unit_price)
+		lines.append(_("{0} unit(s): {1}").format(units, _money(total)))
+	return unique(lines)
+
+
+def _receipt_threshold_lines(row, unit_price, base_price):
+	return [_("Receipt from {0}: 1 unit at {1}").format(_money(flt(row["Amount"])), _money(unit_price))]
+
+
+def _bundle_lines(row, unit_price, base_price):
+	quantity = format_decimal(flt(row["Quantity"]))
+	if row["AppliesToProduct"]:
+		return [
+			_(
+				"If {0} trigger unit(s) in total (any Trigger Good) are present,"
+				" then 1 unit at {1} (regular {2})"
+			).format(quantity, _money(unit_price), _money(base_price))
+		]
+	return [_("Counts towards the bundle: {0} trigger unit(s) in total (any Trigger Good)").format(quantity)]
+
+
+_PRICED_EXAMPLES = {
+	"1": _every_nth_unit_lines,
+	"5": _every_unit_lines,
+	"6": _first_n_units_lines,
+	"7": _bundle_lines,
+	"50": _receipt_threshold_lines,
+}

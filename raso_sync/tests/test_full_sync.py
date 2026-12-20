@@ -4,8 +4,6 @@ import importlib
 import sys
 import types
 
-import pytest
-
 
 def import_full_sync_module(fake_frappe, monkeypatch):
 	background_jobs = types.ModuleType("frappe.utils.background_jobs")

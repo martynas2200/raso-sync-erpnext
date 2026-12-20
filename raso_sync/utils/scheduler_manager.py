@@ -4,7 +4,9 @@ Provides helper functions to manage dynamic scheduler jobs based on settings.
 """
 
 import frappe
-from frappe import _
+
+MINUTES_IN_HOUR = 60
+MINUTES_IN_WHOLE_DAY = 1440
 
 
 def _get_scheduled_job_by_method(method_path: str):
@@ -18,17 +20,11 @@ def cron_format_every_n_minutes(n):
 	"""
 	Generate a cron format string for every n minutes.
 	For intervals > 59 minutes, approximates using hour-based scheduling.
-
-	Args:
-		n (int): Interval in minutes
-
-	Returns:
-		str: Cron format string
 	"""
-	if n == 1440:
+	if n == MINUTES_IN_WHOLE_DAY:
 		return "0 0 * * *"
 
-	if n <= 59:
+	if n < MINUTES_IN_HOUR:
 		# Direct minute-based cron
 		return f"*/{n} * * * *"
 
@@ -40,17 +36,8 @@ def cron_format_every_n_minutes(n):
 def create_or_update_scheduled_job(method, interval=0, enabled=True, cron_format=None):
 	"""
 	Create or update a Scheduled Job Type with the given parameters.
-
-	Args:
-		method (str): Python method path to execute (e.g., "raso_sync.tasks.fetch.execute_fetch_task")
-		interval (str): Interval in minutes for the cron schedule
-		description (str): Human-readable description of the job
-		enabled (bool): Whether the job should be active
-	cron_format (str, optional): Custom cron format string. If provided, overrides interval.
-	Returns:
-		dict: Information about the created/updated job
+	``cron_format`` overrides ``interval`` when provided.
 	"""
-
 	try:
 		# Validate and convert interval, then build cron format
 		interval_int = int(interval)
@@ -93,15 +80,6 @@ def create_or_update_scheduled_job(method, interval=0, enabled=True, cron_format
 
 
 def disable_scheduled_job(method):
-	"""
-	Disable a scheduled job by setting stopped = 1.
-
-	Args:
-		method (str): Method path of the job to disable
-
-	Returns:
-		bool: True if disabled, False if job doesn't exist
-	"""
 	name = frappe.db.get_value("Scheduled Job Type", {"method": method}, "name")
 	if not name:
 		return False
@@ -112,15 +90,6 @@ def disable_scheduled_job(method):
 
 
 def enable_scheduled_job(method):
-	"""
-	Enable a scheduled job by setting stopped = 0.
-
-	Args:
-		job_name (str): Name of the job to enable
-
-	Returns:
-		bool: True if enabled, False if job doesn't exist
-	"""
 	name = frappe.db.get_value("Scheduled Job Type", {"method": method}, "name")
 	if not name:
 		return False
@@ -131,15 +100,6 @@ def enable_scheduled_job(method):
 
 
 def delete_scheduled_job(method):
-	"""
-	Delete a scheduled job completely.
-
-	Args:
-		job_name (str): Name of the job to delete
-
-	Returns:
-		bool: True if deleted, False if job doesn't exist
-	"""
 	name = frappe.db.get_value("Scheduled Job Type", {"method": method}, "name")
 	if not name:
 		return False
@@ -148,15 +108,6 @@ def delete_scheduled_job(method):
 
 
 def get_job_status(method):
-	"""
-	Get the current status of a scheduled job.
-
-	Args:
-		method (str): Method path of the job
-
-	Returns:
-		dict: Job status information or None if job doesn't exist
-	"""
 	name = frappe.db.get_value("Scheduled Job Type", {"method": method}, "name")
 	if not name:
 		return None

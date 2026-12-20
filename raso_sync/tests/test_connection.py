@@ -22,7 +22,7 @@ def test_connect_raises_server_unavailable_on_operational_error(fake_frappe, fak
 	mod = import_connection_module()
 	ex_mod = importlib.import_module("raso_sync.db.exceptions")
 
-	conn = mod.MSSQLConnection(host="x", user="u", password="p", database="d")
+	conn = mod.MSSQLConnection(mod.MSSQLConfig(host="x", user="u", password="p", database="d"))
 
 	def boom(*args, **kwargs):
 		raise fake_pymssql.OperationalError(
@@ -44,7 +44,7 @@ def test_connect_raises_validation_error_on_generic_pymssql_error(fake_frappe, f
 	mod = import_connection_module()
 	ex_mod = importlib.import_module("raso_sync.db.exceptions")
 
-	conn = mod.MSSQLConnection(host="x", user="u", password="p", database="d")
+	conn = mod.MSSQLConnection(mod.MSSQLConfig(host="x", user="u", password="p", database="d"))
 
 	def boom(*args, **kwargs):
 		raise fake_pymssql.Error("some other db error")
@@ -84,7 +84,7 @@ def test_session_reuses_connection_across_cursor_executions(
 	monkeypatch.setattr(
 		manager,
 		"_get_config_from_settings",
-		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+		lambda: mod.MSSQLConfig(host="x", user="u", password="p", database="d"),
 	)
 	monkeypatch.setattr(fake_pymssql, "connect", lambda **kwargs: fake_connection)
 
@@ -111,7 +111,7 @@ def test_cursor_rolls_back_and_closes_on_operation_error(
 	fake_frappe, fake_pymssql, fake_connection_factory, monkeypatch
 ):
 	mod = import_connection_module()
-	connection = mod.MSSQLConnection(host="x", user="u", password="p", database="d")
+	connection = mod.MSSQLConnection(mod.MSSQLConfig(host="x", user="u", password="p", database="d"))
 	fake_connection = fake_connection_factory()
 	monkeypatch.setattr(fake_pymssql, "connect", lambda **kwargs: fake_connection)
 
@@ -137,7 +137,7 @@ def test_mssql_session_closes_connection_when_worker_raises(
 	monkeypatch.setattr(
 		manager,
 		"_get_config_from_settings",
-		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+		lambda: mod.MSSQLConfig(host="x", user="u", password="p", database="d"),
 	)
 	monkeypatch.setattr(fake_pymssql, "connect", lambda **kwargs: fake_connection)
 
@@ -159,7 +159,7 @@ def test_connection_manager_keeps_sites_isolated(fake_frappe, fake_pymssql, monk
 	monkeypatch.setattr(
 		manager,
 		"_get_config_from_settings",
-		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+		lambda: mod.MSSQLConfig(host="x", user="u", password="p", database="d"),
 	)
 
 	fake_frappe.local = type("Local", (), {"site": "first.local"})()
@@ -179,7 +179,7 @@ def test_interactive_connection_is_what_get_connection_returns(fake_frappe, fake
 	monkeypatch.setattr(
 		manager,
 		"_get_config_from_settings",
-		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+		lambda: mod.MSSQLConfig(host="x", user="u", password="p", database="d"),
 	)
 
 	with mod.interactive_connection() as request_connection:
@@ -202,7 +202,7 @@ def test_job_session_ignores_a_request_scope(fake_frappe, fake_pymssql, monkeypa
 	monkeypatch.setattr(
 		manager,
 		"_get_config_from_settings",
-		lambda: {"host": "x", "user": "u", "password": "p", "database": "d"},
+		lambda: mod.MSSQLConfig(host="x", user="u", password="p", database="d"),
 	)
 
 	with mod.interactive_connection() as request_connection:

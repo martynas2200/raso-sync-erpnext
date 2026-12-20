@@ -324,7 +324,6 @@ def _sent_rows_snapshot(docname):
 
 
 def cleanup_expired_campaigns(days=None):
-	"""Remove campaigns that ended more than N days ago."""
 	limit = cint(days if days is not None else RASOSyncSettings.get_cleanup_days())
 	if limit <= 0:
 		return 0

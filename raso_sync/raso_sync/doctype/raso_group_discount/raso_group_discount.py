@@ -14,7 +14,6 @@ from raso_sync.data_exports import (
 	RULE_TYPE_PROHIBITION,
 	SCHEDULE_MODE_PERIOD,
 	has_value,
-	schedule_window,
 	weekdays_for_schedule,
 )
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
@@ -24,6 +23,7 @@ PARENT_DOCTYPE = "RASO Group Discount"
 SCHEDULE_DOCTYPE = "RASO Group Discount Schedule"
 MIN_RASO_ID = 20200101000000000
 STORE_CODE_MAX_LENGTH = 20
+DISCOUNT_PERCENT_MAX = 100
 
 
 class RASOGroupDiscount(Document):
@@ -37,7 +37,6 @@ class RASOGroupDiscount(Document):
 		self._warn_on_conflicting_rules()
 
 	def _assign_raso_ids(self):
-		"""Give every new schedule row a stable, unique ``yyyyMMddHHmmssfff`` ID."""
 		seen = set()
 		for row in self.schedules:
 			if row.raso_id:
@@ -74,8 +73,12 @@ class RASOGroupDiscount(Document):
 			return
 
 		percentage = flt(self.discount_percent)
-		if not 0 < percentage <= 100:
-			frappe.throw(_("Discount Percent must be greater than 0 and at most 100 for a group discount."))
+		if not 0 < percentage <= DISCOUNT_PERCENT_MAX:
+			frappe.throw(
+				_("Discount Percent must be greater than 0 and at most {0} for a group discount.").format(
+					DISCOUNT_PERCENT_MAX
+				)
+			)
 
 	def _validate_item_group(self):
 		group = frappe.db.get_value(

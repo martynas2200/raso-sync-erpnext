@@ -11,20 +11,24 @@ PARAM_RE = re.compile(r"%\((\w+)\)s")
 
 
 class FakeSettings:
-	def __init__(self, price_list=None, deposit_package_item=None):
+	def __init__(self, price_list=None, deposit_package_item=None, tax_template_mappings=None):
 		self.price_list = price_list
 		self.deposit_package_item = deposit_package_item
-		self.item_tax_template_mappings = []
+		self.item_tax_template_mappings = tax_template_mappings or []
 
 	def get(self, key, default=None):
 		return getattr(self, key, default)
 
 
-def import_goods_module(fake_frappe, price_list="Retail", deposit_package_item=None):
+def import_goods_module(
+	fake_frappe, price_list="Retail", deposit_package_item=None, tax_template_mappings=None
+):
 	sys.modules.pop("raso_sync.data_exports.goods", None)
 	mod = importlib.import_module("raso_sync.data_exports.goods")
 	fake_frappe.get_single = lambda doctype: FakeSettings(
-		price_list=price_list, deposit_package_item=deposit_package_item
+		price_list=price_list,
+		deposit_package_item=deposit_package_item,
+		tax_template_mappings=tax_template_mappings,
 	)
 	return mod
 
@@ -301,7 +305,7 @@ def test_active_price_only_counts_the_configured_price_list(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_barcode_uom_db(fake_frappe, price_list="Other")
 
-	info = mod._get_barcode_uom_info({"ITEM-1"}, "Retail")
+	info = mod.get_barcode_uom_info({"ITEM-1"}, "Retail")
 
 	assert info[("ITEM-1", "Pack")].has_active_price is False
 	assert info[("ITEM-1", "Pack")].conversion_factor == 6
@@ -312,7 +316,7 @@ def test_active_price_matches_the_configured_price_list(fake_frappe):
 	mod = import_goods_module(fake_frappe)
 	install_barcode_uom_db(fake_frappe, price_list="Retail")
 
-	info = mod._get_barcode_uom_info({"ITEM-1"}, "Retail")
+	info = mod.get_barcode_uom_info({"ITEM-1"}, "Retail")
 
 	assert info[("ITEM-1", "Pack")].has_active_price is True
 
@@ -322,7 +326,7 @@ def test_no_price_list_matches_no_active_price(fake_frappe):
 	install_barcode_uom_db(fake_frappe, price_list="Retail")
 
 	for price_list in (None, ""):
-		info = mod._get_barcode_uom_info({"ITEM-1"}, price_list)
+		info = mod.get_barcode_uom_info({"ITEM-1"}, price_list)
 		assert info[("ITEM-1", "Pack")].has_active_price is False
 
 
@@ -333,3 +337,76 @@ def test_package_marked_without_price_list(fake_frappe):
 	goods = mod.goods(1, None).find("Goods")
 
 	assert goods.findtext("Name") == "PACK 6x Item 1"
+
+
+def test_vat_code_parses_the_configured_label(fake_frappe):
+	"""The settings store "2 (B)"; the till expects just the number."""
+	mod = import_goods_module(fake_frappe)
+	vats = mod.VatCodeMap.from_mappings([{"item_tax_template": "PVM 21%", "fiscal_vat_code": "2 (B)"}])
+
+	assert vats.for_item("PVM 21%") == "2"
+
+
+def test_vat_code_first_mapped_template_wins(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	vats = mod.VatCodeMap.from_mappings(
+		[
+			{"item_tax_template": "T1", "fiscal_vat_code": "2 (B)"},
+			{"item_tax_template": "T2", "fiscal_vat_code": "3 (C)"},
+		]
+	)
+
+	assert vats.for_item("T3,T2,T1") == "3"
+
+
+def test_vat_code_defaults_when_no_template_is_mapped(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	vats = mod.VatCodeMap.from_mappings([{"item_tax_template": "T1", "fiscal_vat_code": "2 (B)"}])
+
+	assert vats.for_item(None) == "1"
+	assert vats.for_item("") == "1"
+	assert vats.for_item("OTHER") == "1"
+
+
+def test_vat_code_incomplete_mapping_rows_are_ignored(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	vats = mod.VatCodeMap.from_mappings(
+		[
+			{"item_tax_template": None, "fiscal_vat_code": "2 (B)"},
+			{"item_tax_template": "T1", "fiscal_vat_code": None},
+			{"item_tax_template": "T1", "fiscal_vat_code": "   "},
+		]
+	)
+
+	assert vats.by_template == {}
+
+
+def test_goods_uses_mapped_vat_code(fake_frappe):
+	mod = import_goods_module(
+		fake_frappe,
+		tax_template_mappings=[{"item_tax_template": "T1", "fiscal_vat_code": "3 (C)"}],
+	)
+	install_db(
+		fake_frappe,
+		[
+			goods_row(
+				uom="Nos",
+				barcode="BASE-BARCODE",
+				item_tax_templates="T0,T1",
+			)
+		],
+		[],
+	)
+
+	goods = mod.goods(1, None).find("Goods")
+
+	assert goods.findtext("VatCode") == "3"
+
+
+def test_goods_defaults_vat_code_without_mapping(fake_frappe):
+	mod = import_goods_module(fake_frappe)
+	install_db(fake_frappe, [goods_row(uom="Nos", barcode="BASE-BARCODE")], [])
+
+	goods = mod.goods(1, None).find("Goods")
+
+	assert goods.findtext("VatCode") == "1"

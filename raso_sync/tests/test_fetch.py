@@ -7,8 +7,6 @@ import os
 import sys
 import types
 
-import pytest
-
 import raso_sync
 
 

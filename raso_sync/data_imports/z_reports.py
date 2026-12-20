@@ -10,23 +10,11 @@ from . import summarize_import_results
 
 
 def _get_text(node, tag_name):
-	"""
-	Helper function to get text content of a child element by tag name, returns None if not found or empty.
-	"""
 	element = node.find(tag_name)
 	return element.text if element is not None and element.text else None
 
 
 def z_report_internal(xml_data=None):
-	"""
-	Internal implementation of RASO Z Report import logic.
-
-	Args:
-	    xml_data (str): XML payload containing Z Report data
-
-	Returns:
-	    dict: Response with status and message
-	"""
 	try:
 		try:
 			root = ET.fromstring(xml_data)
@@ -43,9 +31,10 @@ def z_report_internal(xml_data=None):
 			}
 		# Process each Z Report
 		response = {"status": "success", "message": "", "results": []}
+		settings = RASOSyncSettings.get_settings()
 
 		for z_report_node in root.findall("SalesZReportsData"):
-			result = process_z_report(z_report_node)
+			result = process_z_report(z_report_node, settings)
 			response["results"].append(result)
 
 		summary_status, summary_message = summarize_import_results(response["results"])
@@ -60,117 +49,111 @@ def z_report_internal(xml_data=None):
 
 
 # NOTE: half of the node names are in Lithuanian as per RASO XML spec... for some reason..., so just need to stick to that, even though it looks awful.
-def process_z_report(z_report_node):
-	"""
-	Process a single Z Report node
-	"""
+_Z_REPORT_FLOAT_FIELDS = {
+	"daily_turnover": "DienosApyvarta",
+	"daily_turnover_cash": "DienosApyvartaGrynaisiais",
+	"cash_deposited_1": "IdetaGrynuju1",
+	"cash_deposited_2": "IdetaGrynuju2",
+	"cash_withdrawn_1": "IsimtaGrynuju1",
+	"cash_withdrawn_2": "IsimtaGrynuju2",
+	"cash_in_register": "GrynujuKasoje",
+	"discount_amount_receipt": "NuolaidosSumaKvitui",
+	"discount_amount_items": "NuolaidosSumaPrekems",
+	"markup_amount_receipt": "AntkainioSumaKvitui",
+	"markup_amount_items": "AntkainioSumaPrekems",
+	"error_amount": "KlaiduSuma",
+	"return_amount": "GrazinimuSuma",
+	"tare_amount": "TarosSuma",
+	"receipt_cancellation_amount": "KvituPanaikinimuSuma",
+}
+
+_Z_REPORT_INT_FIELDS = {
+	"fiscal_receipts_count": "FiskaliniuKvituKiekis",
+	"non_fiscal_receipts_count": "NefiskaliniuKvituKiekis",
+	"cash_deposited_times_1": "IdetaGrynujuKartai1",
+	"cash_withdrawn_times_1": "IsimtaGrynujuKartai1",
+	"error_count": "KlaiduKartai",
+	"drawer_opening_times": "StalciausAtidarymoKartai",
+	"return_count": "GrazinimuKartai",
+	"tare_quantity": "TarosKiekis",
+	"receipt_cancellation_count": "KvituPanaikinimuKartai",
+}
+
+_Z_REPORT_VAT_FIELDS = (
+	("vat_amount_{i}", "PVMSuma{i}"),
+	("amount_without_vat_{i}", "SumaBePVM{i}"),
+	("return_amount_without_vat_{i}", "GrazinimoSumaBePVM{i}"),
+	("return_vat_amount_{i}", "GrazinimoPVMSuma{i}"),
+)
+
+
+def _apply_number_fields(doc, z_report_node, fields, converter):
+	for field_name, xml_tag in fields.items():
+		setattr(doc, field_name, converter(_get_text(z_report_node, xml_tag)))
+
+
+def _apply_indexed_fields(doc, z_report_node, index_range, fields):
+	for i in index_range:
+		for field_template, xml_template in fields:
+			field_name = field_template.format(i=i)
+			xml_tag = xml_template.format(i=i)
+			setattr(doc, field_name, flt(_get_text(z_report_node, xml_tag)))
+
+
+def _apply_vat_and_counter_fields(doc, z_report_node):
+	# VAT amounts
+	_apply_indexed_fields(doc, z_report_node, range(1, 6), _Z_REPORT_VAT_FIELDS)
+	# Payment details
+	_apply_indexed_fields(
+		doc, z_report_node, range(1, 6), (("daily_turnover_credit_{i}", "DienosApyvartaKreditan{i}"),)
+	)
+	# Additional counters (1-22)
+	_apply_indexed_fields(
+		doc, z_report_node, range(1, 23), (("additional_counter_{i}", "PapildomoSkaitiklioSuma{i}"),)
+	)
+
+
+def process_z_report(z_report_node, settings):
+	id = None
 	try:
 		# Check if Z report already exists based on ZNr and FiscalNo
 		number = _get_text(z_report_node, "ZNr")
 		fiscal_no = _get_text(z_report_node, "FiscalNo")
-		id = f"{fiscal_no}-{number}"
 
 		if not number or not fiscal_no:
-			return {
-				"status": "error",
-				"message": "Missing ZNr or FiscalNo",
-			}
+			return {"status": "error", "message": "Missing ZNr or FiscalNo"}
+
+		id = f"{fiscal_no}-{number}"
 
 		if frappe.db.exists("Z Report", id):
-			return {
-				"id": id,
-				"status": "skipped",
-				"message": "Z Report already exists",
-			}
+			return {"id": id, "status": "skipped", "message": "Z Report already exists"}
 
-		# Create new report
 		doc = frappe.new_doc("Z Report")
 		doc.id = id
 		doc.fiscal_no = fiscal_no
 		doc.z_no = number
-		# Map all fields from XML to document
+		# Text fields
 		doc.shop_no = _get_text(z_report_node, "ShopNo")
 		doc.pos_no = _get_text(z_report_node, "PosNo")
 		doc.receipt_no = _get_text(z_report_node, "ReceiptNo")
 		doc.user_code = _get_text(z_report_node, "SUsersCode")
-		doc.sales_person = RASOSyncSettings.get_sales_person_from_employee(doc.user_code)
+		doc.sales_person = settings.get_sales_person_from_employee(doc.user_code)
 
-		# Parse Z Report Date
-		z_report_date_text = _get_text(z_report_node, "ZReportDate")
+		z_report_date_text = _get_text(z_report_node, "ZReportDate") or frappe.utils.now_datetime()
 		if z_report_date_text:
 			doc.date = frappe.utils.get_datetime(z_report_date_text)
 
-		# Counters
-		doc.fiscal_receipts_count = cint(_get_text(z_report_node, "FiskaliniuKvituKiekis"))
-		doc.non_fiscal_receipts_count = cint(_get_text(z_report_node, "NefiskaliniuKvituKiekis"))
-
-		# Financial data
-		doc.daily_turnover = flt(_get_text(z_report_node, "DienosApyvarta"))
-
-		# VAT amounts
-		for i in range(1, 6):
-			setattr(doc, f"vat_amount_{i}", flt(_get_text(z_report_node, f"PVMSuma{i}")))
-			setattr(doc, f"amount_without_vat_{i}", flt(_get_text(z_report_node, f"SumaBePVM{i}")))
-			setattr(
-				doc, f"return_amount_without_vat_{i}", flt(_get_text(z_report_node, f"GrazinimoSumaBePVM{i}"))
-			)
-			setattr(doc, f"return_vat_amount_{i}", flt(_get_text(z_report_node, f"GrazinimoPVMSuma{i}")))
-
-		# Payment details
-		doc.daily_turnover_cash = flt(_get_text(z_report_node, "DienosApyvartaGrynaisiais"))
-		for i in range(1, 6):
-			setattr(
-				doc, f"daily_turnover_credit_{i}", flt(_get_text(z_report_node, f"DienosApyvartaKreditan{i}"))
-			)
-
-		# Cash operations
-		doc.cash_deposited_1 = flt(_get_text(z_report_node, "IdetaGrynuju1"))
-		doc.cash_deposited_times_1 = cint(_get_text(z_report_node, "IdetaGrynujuKartai1"))
-		doc.cash_deposited_2 = flt(_get_text(z_report_node, "IdetaGrynuju2"))
-		doc.cash_withdrawn_1 = flt(_get_text(z_report_node, "IsimtaGrynuju1"))
-		doc.cash_withdrawn_times_1 = cint(_get_text(z_report_node, "IsimtaGrynujuKartai1"))
-		doc.cash_withdrawn_2 = flt(_get_text(z_report_node, "IsimtaGrynuju2"))
-		doc.cash_in_register = flt(_get_text(z_report_node, "GrynujuKasoje"))
-		# Not sure about IsimtaGrynujuKartai2, my export sample does not have it.
-
-		# Discounts and markups
-		doc.discount_amount_receipt = flt(_get_text(z_report_node, "NuolaidosSumaKvitui"))
-		doc.discount_amount_items = flt(_get_text(z_report_node, "NuolaidosSumaPrekems"))
-		doc.markup_amount_receipt = flt(_get_text(z_report_node, "AntkainioSumaKvitui"))
-		doc.markup_amount_items = flt(_get_text(z_report_node, "AntkainioSumaPrekems"))
-
-		# Amends
-		doc.error_amount = flt(_get_text(z_report_node, "KlaiduSuma"))
-		doc.error_count = cint(_get_text(z_report_node, "KlaiduKartai"))
-		doc.drawer_opening_times = cint(_get_text(z_report_node, "StalciausAtidarymoKartai"))
-
-		# Returns
-		doc.return_amount = flt(_get_text(z_report_node, "GrazinimuSuma"))
-		doc.return_count = cint(_get_text(z_report_node, "GrazinimuKartai"))
-		doc.tare_amount = flt(_get_text(z_report_node, "TarosSuma"))
-		doc.tare_quantity = cint(_get_text(z_report_node, "TarosKiekis"))
-
-		# Cancellations
-		doc.receipt_cancellation_amount = flt(_get_text(z_report_node, "KvituPanaikinimuSuma"))
-		doc.receipt_cancellation_count = cint(_get_text(z_report_node, "KvituPanaikinimuKartai"))
-
-		# Additional counters (1-22)
-		for i in range(1, 23):
-			field_name = f"additional_counter_{i}"
-			xml_tag = f"PapildomoSkaitiklioSuma{i}"
-			setattr(doc, field_name, flt(_get_text(z_report_node, xml_tag)))
-
+		_apply_number_fields(doc, z_report_node, _Z_REPORT_FLOAT_FIELDS, flt)
+		_apply_number_fields(doc, z_report_node, _Z_REPORT_INT_FIELDS, cint)
+		_apply_vat_and_counter_fields(doc, z_report_node)
 		doc.insert(ignore_permissions=True)
-		return {
-			"id": id,
-			"status": "success",
-			"message": "Z Report processed successfully",
-		}
+
+		return {"id": id, "status": "success", "message": f"Z Report {id} processed successfully"}
 
 	except Exception as e:
 		frappe.log_error("RASO Z Report Processing Error", str(e))
 		return {
-			"id": id if "id" in locals() else "Unknown",
+			"id": id or "Unknown",
 			"status": "error",
 			"message": str(e)[:100],
 		}

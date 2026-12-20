@@ -28,12 +28,6 @@ STATUS_CODE_MAP = {
 
 
 def execute_fetch_task():
-	"""
-	Enqueue the fetch task to import data from RASO.
-	Returns:
-		status: str: 'queued' if enqueued, 'skipped' if already running
-		job_id: str: ID of the enqueued job
-	"""
 	job_id = "raso_sync_fetch_task_worker"
 
 	if is_job_enqueued(job_id):
@@ -54,6 +48,12 @@ def execute_fetch_task():
 def execute_fetch_task_worker(inform_user=False, ignore_workhours=False):
 	"""
 	NEEDS TO BE ENQUEUED WITH JOB-ID: raso_sync_fetch_task_worker
+
+	Worker function that performs the actual fetching and importing.
+
+	Args:
+		inform_user: If True, sends log messages to users via frappe.msgprint
+		ignore_workhours: If True, runs the task regardless of working hours
 
 	Worker function that performs the actual fetching and importing.
 
@@ -119,20 +119,7 @@ def execute_fetch_task_worker(inform_user=False, ignore_workhours=False):
 		raise
 
 
-def get_exports(status=0, data_type=None, data_provider=None):
-	"""
-	Retrieve new data exports from RASO database.
-
-	Uses ie.usp_SyncDataExport_rp stored procedure to query new records.
-	Filters for Status = 0 ("New Data").
-
-	Args:
-		data_type (int, optional): Filter by specific data type
-		data_provider (str, optional): Filter by data provider
-
-	Returns:
-		list: List of export records with new data
-	"""
+def get_exports(status=0, data_type=None, data_provider="KVITAS"):
 	try:
 		params = {
 			"Status": status,
@@ -219,20 +206,7 @@ def process_export_record(export_record):
 
 
 def update_export_status(sync_id, status, message=None):
-	"""
-	Update the status of an export record in RASO database.
-
-	Uses ie.usp_SyncDataExport_u stored procedure.
-
-	Args:
-		sync_id (int): SyncDataExportId
-		status (int): New status code (1=success, 3=error, 4=partial success)
-		message (str, optional): Status message (max 1024 chars)
-
-	Raises:
-		Exception: If database update fails
-	"""
-	if status < 0 or status > 4:
+	if status not in STATUS_CODE_MAP.values():
 		raise ValueError(f"Invalid status code: {status}. Must be between 0 and 4.")
 
 	try:

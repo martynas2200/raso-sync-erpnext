@@ -138,11 +138,8 @@ def test_add_item_to_invoice_respects_barcode_uom(
 	mod = import_sales_module(fake_frappe, monkeypatch)
 	db = SalesDbSpy(barcode_values=barcode_values, existing_items=existing_items)
 	fake_frappe.db = db
-	monkeypatch.setattr(
-		mod.RASOSyncSettings,
-		"get_settings",
-		staticmethod(lambda: SimpleNamespace(default_item="DEFAULT-ITEM")),
-	)
+	settings = SimpleNamespace(default_item="DEFAULT-ITEM")
+	monkeypatch.setattr(mod.RASOSyncSettings, "get_settings", staticmethod(lambda: settings))
 	# The item master keeps its own stock UOM; the barcode UOM never replaces it.
 	fake_frappe.get_cached_value = lambda doctype, name, field: "Nos"
 
@@ -153,8 +150,9 @@ def test_add_item_to_invoice_respects_barcode_uom(
 	monkeypatch.setattr(mod, "get_conversion_factor", fake_get_conversion_factor)
 	invoice = InvoiceSpy()
 
-	mod.add_item_to_invoice(invoice, fixture_sale_by_code("0000002201100"))
+	errors = mod._add_item_to_invoice(invoice, fixture_sale_by_code("0000002201100"), settings)
 
+	assert errors == []
 	item = invoice.items[0]
 	assert item["item_code"] == expected_item
 	assert item["uom"] == expected_uom
@@ -167,21 +165,18 @@ def test_add_item_to_invoice_uses_default_item_when_lookup_fails(fake_frappe, mo
 	mod = import_sales_module(fake_frappe, monkeypatch)
 	db = SalesDbSpy()
 	fake_frappe.db = db
-	monkeypatch.setattr(
-		mod.RASOSyncSettings,
-		"get_settings",
-		staticmethod(lambda: SimpleNamespace(default_item="DEFAULT-ITEM")),
-	)
+	settings = SimpleNamespace(default_item="DEFAULT-ITEM")
+	monkeypatch.setattr(mod.RASOSyncSettings, "get_settings", staticmethod(lambda: settings))
 	fake_frappe.get_cached_value = lambda doctype, name, field: "Nos"
 	invoice = InvoiceSpy()
 
-	mod.add_item_to_invoice(invoice, fixture_sale_by_code("0000002201100"))
+	errors = mod._add_item_to_invoice(invoice, fixture_sale_by_code("0000002201100"), settings)
 
 	item = invoice.items[0]
 	assert item["item_code"] == "DEFAULT-ITEM"
 	assert item["uom"] == "Nos"
 	assert item["conversion_factor"] == 1.0
-	assert invoice._import_errors == ["Item not found with a barcode 0000002201100, kodu P0001"]
+	assert errors == ["Item not found with a barcode 0000002201100, code P0001"]
 	assert fake_frappe.logged_errors[0][0] == "RASO Import - No item"
 
 
@@ -251,7 +246,7 @@ def stub_sales_pipeline(monkeypatch, mod):
 	"""Replace the parts of ``sales_internal`` that need a real site."""
 	captured = []
 
-	def process_sales(sale, type, partner):
+	def process_sales(sale, is_return, partner):
 		captured.append(partner)
 		return {"receipt_no": sale.get("ReceiptNo"), "status": "success", "message": "ok"}
 
@@ -509,7 +504,7 @@ def test_sales_internal_does_not_commit_failed_records(fake_frappe, monkeypatch)
 	monkeypatch.setattr(
 		mod,
 		"process_sales",
-		lambda sale, type, partner: {"receipt_no": "228105", "status": "error", "message": "boom"},
+		lambda sale, is_return, partner: {"receipt_no": "228105", "status": "error", "message": "boom"},
 	)
 	monkeypatch.setattr(
 		mod.RASOSyncSettings, "update_last_sale_import", staticmethod(lambda: None), raising=False
@@ -586,7 +581,7 @@ def test_process_sales_rolls_back_when_replacing_an_existing_invoice_fails(
 		'<Sales ReceiptNo="100" SaleDate="2026-12-18" SaleTime="10:00:00" ShopNo="1" PosNo="1" />'
 	)
 
-	result = mod.process_sales(sale, 0, {"code": "C", "name": "N", "vat": "V", "invoice_no": ""})
+	result = mod.process_sales(sale, False, {"code": "C", "name": "N", "vat": "V", "invoice_no": ""})
 
 	assert result["status"] == "error"
 	assert result["message"] == "insert failed"

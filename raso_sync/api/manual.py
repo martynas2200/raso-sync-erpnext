@@ -11,7 +11,6 @@ SEND_SCHEDULER_METHOD = "raso_sync.tasks.send.process_queued_marks"
 
 
 def _get_scheduled_job_state(method: str) -> dict | None:
-	"""Return scheduler state for a RASO scheduled job method or None."""
 	name = frappe.db.get_value("Scheduled Job Type", {"method": method}, "name")
 	if not name:
 		return None
@@ -25,7 +24,6 @@ def _get_scheduled_job_state(method: str) -> dict | None:
 
 
 def _get_queue_mark_rows() -> list[dict]:
-	"""Return pending queue rows in a frontend-ready table shape."""
 	return frappe.get_all(
 		QUEUE_DOCTYPE,
 		fields=["source_doctype", "source_name", "last_event", "marked_at", "has_delete"],
@@ -38,7 +36,6 @@ def _get_queue_mark_rows() -> list[dict]:
 @frappe.whitelist()
 @requires_sync_role
 def test_connection():
-	"""Test the connection to RASO database"""
 	settings = frappe.get_single("RASO Sync Settings")
 	if (
 		not settings.ip
@@ -109,7 +106,6 @@ def manual_send(data_type, mode):
 @frappe.whitelist()
 @requires_sync_role
 def manual_fetch():
-	"""Manually trigger fetch of data from RASO"""
 	try:
 		if is_job_enqueued("raso_sync_fetch_task_worker"):
 			return {
@@ -137,7 +133,6 @@ def manual_fetch():
 @frappe.whitelist()
 @requires_sync_role
 def get_sync_status():
-	"""Get current sync status including dates, sync state, and some pending queue marks."""
 	try:
 		settings = frappe.get_single("RASO Sync Settings")
 		send_job = _get_scheduled_job_state(SEND_SCHEDULER_METHOD)

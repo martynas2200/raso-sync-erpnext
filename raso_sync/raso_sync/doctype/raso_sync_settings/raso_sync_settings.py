@@ -15,9 +15,6 @@ MAX_INTERVAL_MINUTES = 1440
 
 class RASOSyncSettings(Document):
 	def validate(self):
-		"""
-		Validate settings before saving
-		"""
 		self.validate_interval("fetch_sales_interval_minutes", _("Fetch Sales Interval (Minutes)"))
 		self.validate_interval("send_check_interval_minutes", _("Send Check Interval (Minutes)"))
 
@@ -33,9 +30,6 @@ class RASOSyncSettings(Document):
 			)
 
 	def on_update(self):
-		"""
-		Update scheduler jobs when settings are saved
-		"""
 		self.update_scheduler(
 			interval="fetch_sales_interval_minutes",
 			method="raso_sync.tasks.fetch.execute_fetch_task",
@@ -88,9 +82,6 @@ class RASOSyncSettings(Document):
 
 	@staticmethod
 	def update_last_sale_import():
-		"""
-		Update the last sale import timestamp
-		"""
 		frappe.db.set_value(
 			"RASO Sync Settings",
 			"RASO Sync Settings",
@@ -101,9 +92,6 @@ class RASOSyncSettings(Document):
 
 	@staticmethod
 	def update_last_data_export():
-		"""
-		Update the last data export timestamp
-		"""
 		frappe.db.set_value(
 			"RASO Sync Settings",
 			"RASO Sync Settings",
@@ -112,15 +100,9 @@ class RASOSyncSettings(Document):
 		)
 		frappe.publish_realtime("raso_sync_status_update", {"last_data_export": frappe.utils.now()})
 
-	@staticmethod
-	def get_payment_method_mapping(payment_code: str):
-		"""
-		Get the Frappe payment method for a RASO payment code
-		"""
-		settings = RASOSyncSettings.get_settings()
-
+	def get_payment_method_mapping(self, payment_code: str):
 		# Check if there's a custom mapping
-		for mapping in settings.payment_mappings:
+		for mapping in self.payment_mappings:
 			if mapping.raso_payment_code == payment_code:
 				return mapping.frappe_payment_method
 
@@ -147,14 +129,8 @@ class RASOSyncSettings(Document):
 				return None
 		return None
 
-	@staticmethod
-	def get_sales_person_from_employee(employee_code):
-		"""
-		Get the sales person linked to a RASO employee code
-		"""
-		settings = RASOSyncSettings.get_settings()
-
-		for mapping in settings.employee_mappings:
+	def get_sales_person_from_employee(self, employee_code):
+		for mapping in self.employee_mappings:
 			if mapping.raso_employee_code == employee_code:
 				return mapping.sales_person
 

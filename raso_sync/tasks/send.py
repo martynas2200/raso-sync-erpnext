@@ -7,6 +7,7 @@ import frappe
 from frappe.utils.background_jobs import is_job_enqueued
 
 from raso_sync.api.exporter import export_for_raso, format_xml_response
+from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import mark_sent
 from raso_sync.raso_sync.doctype.raso_sync_settings.raso_sync_settings import RASOSyncSettings
 
 from ..db.connection import mssql_session
@@ -64,8 +65,6 @@ def _normalize_export_types(export_type: int | str | list[int | str] | None) -> 
 
 
 def _update_or_insert_queue_mark(doctype: str, docname: str, method: str) -> None:
-	"""Helper function to update or insert a mark in the RASO Sync Queue Doc for a given document event."""
-
 	previous_value = (
 		frappe.db.get_value(
 			QUEUE_DOCTYPE,
@@ -133,10 +132,6 @@ def execute_send_task(
 	queue_marks=None,
 	full_sync_doctypes=None,
 ):
-	"""
-	Enqueue the send task to export data to RASO.
-	Returns 'queued' if enqueued, 'skipped' if already running
-	"""
 	# Define unique job ID to prevent parallel execution
 	job_id = "raso_sync_send_task_worker"
 
@@ -354,10 +349,6 @@ def _mark_sent(doctype: str, docnames: list[str]) -> None:
 		return
 
 	try:
-		from raso_sync.raso_sync.doctype.raso_product_discount.raso_product_discount import (
-			mark_sent,
-		)
-
 		mark_sent(docnames)
 	except Exception:
 		logger.warning("Could not record the sent product discount rows", exc_info=True)
@@ -366,19 +357,6 @@ def _mark_sent(doctype: str, docnames: list[str]) -> None:
 def export_and_send_type(
 	export_type: int, date_from=None, docnames: list[str] | None = None, force_full_sync=False
 ):
-	"""
-	Export a single data type from ERPNext and send to RASO.
-
-	Args:
-	    export_type (int): RASO DataType code to export (see DOCTYPE_TO_RASO_TYPE)
-	    date_from (str, optional): Only records modified at or after this timestamp
-
-	Returns the number of records exported
-
-	Raises:
-	    Exception: If export or send fails
-	"""
-
 	if export_type not in CODE_TO_DOCTYPE:
 		raise ValueError(f"Invalid export type: {export_type}. Expected one of {sorted(CODE_TO_DOCTYPE)}.")
 
@@ -409,22 +387,9 @@ def export_and_send_type(
 
 
 def insert_to_raso(data_type, sync_data):
-	"""
-	Uses ie.usp_SyncDataImport_i stored procedure to insert new import records to RASO database.
-
-	Args:
-	    data_type (int): Data type identifier
-	    sync_data (str): Data payload
-
-	Returns:
-	    int: SyncDataImportId of the newly created record
-
-	Raises:
-	    Exception: If database insert fails
-	"""
 	params = {
 		"DataType": data_type,
-		"DataProvider": "KVITAS",  # defines which API contract RASO follows, more information in RASO UI of Common configuration, setting 63
+		"DataProvider": "KVITAS",
 		"SyncData": sync_data,
 	}
 

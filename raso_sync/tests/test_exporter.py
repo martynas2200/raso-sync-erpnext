@@ -3,8 +3,6 @@ from __future__ import annotations
 import importlib
 import sys
 
-import pytest
-
 
 def import_exporter_module(fake_frappe):
 	fake_frappe.whitelist = lambda *a, **kw: (lambda fn: fn)

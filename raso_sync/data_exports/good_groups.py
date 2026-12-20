@@ -9,14 +9,7 @@ NAME_MAX_LENGTH = 255
 
 
 def good_groups(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
-	"""
-	Returns XML document of GoodsGroups - DataType 2 (Item Groups)
-
-	Parameters:
-	- full_sync: 1 for full sync, 0 for incremental
-	- date_from: only documents modified at or after this timestamp
-	- docnames: export only these documents
-	"""
+	"""Returns XML document of GoodsGroups - DataType 2 (Item Groups)"""
 	where_conditions = []
 	params = {}
 

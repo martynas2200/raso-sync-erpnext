@@ -110,7 +110,7 @@ def test_export_is_scoped_to_the_root_subtree(groups_module):
 
 
 def test_missing_root_setting_raises(groups_module, fake_frappe):
-	db, mod = groups_module
+	_, mod = groups_module
 	fake_frappe.db.get_single_value = lambda *args: None
 
 	with pytest.raises(fake_frappe.ValidationError, match="Sync Root Item Group"):
@@ -118,7 +118,7 @@ def test_missing_root_setting_raises(groups_module, fake_frappe):
 
 
 def test_missing_root_item_group_raises(groups_module, fake_frappe):
-	db, mod = groups_module
+	_, mod = groups_module
 	fake_frappe.db.get_value = lambda *args, **kwargs: None
 
 	with pytest.raises(fake_frappe.ValidationError, match="was not found"):

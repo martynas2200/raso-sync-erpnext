@@ -6,14 +6,7 @@ from raso_sync.data_exports import parse_date_from
 
 
 def partners(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
-	"""
-	Returns XML document of Partners (Clients) - DataType 1
-
-	Parameters:
-	- full_sync: 1 for full sync, 0 for incremental
-	- date_from: only documents modified at or after this timestamp
-	- docnames: export only these documents
-	"""
+	"""Returns XML document of Partners (Clients) - DataType 1"""
 	filters = {"disabled": 0}  # Only enabled customers
 
 	date_from = parse_date_from(date_from) if full_sync == 0 else None
@@ -51,14 +44,9 @@ def partners(full_sync: int = 1, date_from=None, docnames: list[str] | None = No
 
 		partner_elem = SubElement(root, "Partners")
 
-		code_elem = SubElement(partner_elem, "Code")
-		code_elem.text = customer.get("business_code", "")
-
-		name_elem = SubElement(partner_elem, "Name")
-		name_elem.text = customer.get("customer_name", "")
-
-		vat_elem = SubElement(partner_elem, "VATCode")
-		vat_elem.text = customer.get("tax_id", "")
+		SubElement(partner_elem, "Code").text = customer.get("business_code", "")
+		SubElement(partner_elem, "Name").text = customer.get("customer_name", "")
+		SubElement(partner_elem, "VATCode").text = customer.get("tax_id", "")
 
 		address_text = ""
 		if customer.get("customer_primary_address"):
@@ -77,10 +65,7 @@ def partners(full_sync: int = 1, date_from=None, docnames: list[str] | None = No
 			except Exception:
 				address_text = ""
 
-		address_elem = SubElement(partner_elem, "Address")
-		address_elem.text = address_text
-
-		enabled_elem = SubElement(partner_elem, "Enabled")
-		enabled_elem.text = "0" if customer.get("disabled") else "1"
+		SubElement(partner_elem, "Address").text = address_text
+		SubElement(partner_elem, "Enabled").text = "0" if customer.get("disabled") else "1"
 
 	return root

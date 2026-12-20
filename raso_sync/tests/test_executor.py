@@ -21,6 +21,32 @@ def import_executor_module():
 	return importlib.import_module("raso_sync.db.executor")
 
 
+def test_parameter_direction_accepts_strings_and_rejects_unknown_values(fake_frappe, fake_pymssql):
+	mod = import_executor_module()
+
+	assert mod.ProcedureParameter("id", 1, direction="OUTPUT").direction is mod.ParameterDirection.OUTPUT
+	with pytest.raises(ValueError):
+		mod.ProcedureParameter("id", 1, direction="SIDEWAYS")
+
+
+def test_output_parameter_is_declared_with_its_sql_type(
+	fake_frappe, fake_pymssql, fake_connection_factory, monkeypatch
+):
+	mod = import_executor_module()
+	conn = fake_connection_factory(rows=[])
+	monkeypatch.setattr(mod.MSSQLConnectionManager, "get_connection", lambda: conn)
+
+	execu = mod.ProcedureExecutor("dbo.usp_Test")
+	execu.add_parameter("id", 42)
+	execu.add_parameter("total", 0, param_type="INT", direction="OUTPUT")
+	execu.execute()
+
+	command = conn.last_cursor.executed_command
+	assert "@id = %s" in command
+	assert "@total INT OUTPUT" in command
+	assert conn.last_cursor.executed_params == [42]
+
+
 def test_execute_success_returns_rows(fake_frappe, fake_pymssql, fake_connection_factory, monkeypatch):
 	mod = import_executor_module()
 
@@ -157,6 +183,14 @@ def test_send_task_logs_error_details(fake_frappe, monkeypatch):
 	frappe_utils = types.ModuleType("frappe.utils")
 	frappe_utils.flt = lambda value, *args, **kwargs: value
 	frappe_utils.cint = lambda value, *args, **kwargs: value
+	frappe_utils.get_time = lambda value: value
+	frappe_utils.getdate = lambda value: value
+	frappe_utils.now = lambda: "2026-12-19 00:00:00"
+	frappe_utils.now_datetime = lambda: "2026-12-19 00:00:00"
+	frappe_utils.get_datetime = lambda value: value
+	frappe_utils.get_system_timezone = lambda: "UTC"
+	frappe_utils.unique = lambda values: list(values)
+	frappe_utils.strip = lambda value: value
 	background_jobs = types.ModuleType("frappe.utils.background_jobs")
 	background_jobs.is_job_enqueued = lambda job_id: False
 	monkeypatch.setitem(sys.modules, "frappe.utils", frappe_utils)
