@@ -64,6 +64,7 @@
    "in_standard_filter": 1,
    "label": "Item Group",
    "options": "Item Group",
+   "read_only_depends_on": "eval:!doc.__islocal",
    "reqd": 1
   },
   {
@@ -81,7 +82,8 @@
    "description": "Leave empty to apply to every shop.",
    "fieldname": "store_code",
    "fieldtype": "Data",
-   "label": "Store Code"
+   "label": "Store Code",
+   "read_only_depends_on": "eval:!doc.__islocal"
   },
   {
    "default": "All",

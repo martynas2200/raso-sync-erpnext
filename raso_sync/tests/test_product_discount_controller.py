@@ -119,6 +119,101 @@ def test_gated_receipt_text_keeps_the_one_unit_floor(controller):
 	assert doc.amount_cap == 9999
 
 
+@pytest.fixture
+def validation(controller, fake_frappe):
+	def raise_error(message, **kwargs):
+		raise fake_frappe.ValidationError(str(message))
+
+	fake_frappe.throw = raise_error
+	return controller
+
+
+def item_row(name, item_code="ITEM-1", **overrides):
+	row = {
+		"name": name,
+		"item_code": item_code,
+		"uom": "",
+		"role": "",
+		"set_group": 0,
+		"quantity_override": 0,
+	}
+	row.update(overrides)
+	return row
+
+
+def test_saved_row_may_change_role_and_set_slot(validation):
+	before = {
+		"discount_type": "Bundle",
+		"quantity": 0,
+		"items": [item_row("row-a", role="Trigger Good", set_group=1)],
+	}
+	doc = advert_doc(
+		validation,
+		is_new=False,
+		before=before,
+		discount_type="Bundle",
+		items=[item_row("row-a", role="Discounted Good", set_group=2)],
+	)
+
+	doc._validate_item_identity()
+
+
+def test_saved_row_cannot_be_removed(validation, fake_frappe):
+	before = {"discount_type": "New Price", "quantity": 0, "items": [item_row("row-a")]}
+	doc = advert_doc(validation, is_new=False, before=before, items=[])
+
+	with pytest.raises(fake_frappe.ValidationError, match="cannot be removed"):
+		doc._validate_item_identity()
+
+
+def test_saved_row_cannot_switch_item_or_uom(validation, fake_frappe):
+	before = {
+		"discount_type": "New Price",
+		"quantity": 0,
+		"items": [item_row("row-a", item_code="ITEM-1", uom="Nos")],
+	}
+	doc = advert_doc(
+		validation,
+		is_new=False,
+		before=before,
+		items=[item_row("row-a", item_code="ITEM-1", uom="Box")],
+	)
+
+	with pytest.raises(fake_frappe.ValidationError, match="Item and UOM cannot change"):
+		doc._validate_item_identity()
+
+
+def test_saved_row_cannot_change_units_per_set(validation, fake_frappe):
+	before = {
+		"discount_type": "Product Set",
+		"quantity": 0,
+		"items": [item_row("row-a", set_group=1, quantity_override=2)],
+	}
+	doc = advert_doc(
+		validation,
+		is_new=False,
+		before=before,
+		discount_type="Product Set",
+		items=[item_row("row-a", set_group=1, quantity_override=3)],
+	)
+
+	with pytest.raises(fake_frappe.ValidationError, match="row Quantity cannot change"):
+		doc._validate_item_identity()
+
+
+def test_adding_a_row_is_allowed(validation):
+	before = {"discount_type": "New Price", "quantity": 0, "items": [item_row("row-a")]}
+	doc = advert_doc(
+		validation,
+		is_new=False,
+		before=before,
+		discount_type="New Price",
+		items=[item_row("row-a"), item_row(None, "ITEM-2")],
+	)
+
+	doc._validate_item_identity()
+
+
 def test_validate_zeroes_an_ungated_receipt_text(controller, fake_frappe):
 	def throw(message, exc=None):
 		raise fake_frappe.ValidationError(message)

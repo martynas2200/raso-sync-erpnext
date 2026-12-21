@@ -32,6 +32,7 @@ class RASOGroupDiscount(Document):
 		self._validate_discount_type()
 		self._validate_item_group()
 		self._validate_store_code()
+		self._validate_identity_frozen()
 		self._validate_schedule_removal()
 		self._validate_schedules()
 		self._warn_on_conflicting_rules()
@@ -155,14 +156,49 @@ class RASOGroupDiscount(Document):
 		if not weekdays_for_schedule(row):
 			frappe.throw(_("Row {0}: select at least one weekday.").format(row.idx))
 
+	def _validate_identity_frozen(self):
+		"""The till keys a group discount row on (ID, StoreCode, ExtraInfo)."""
+		before = self.get_doc_before_save()
+		if not before:
+			return
+
+		changed = []
+		if (before.item_group or "").strip() != (self.item_group or "").strip():
+			changed.append(_("Item Group"))
+		if (before.store_code or "").strip() != (self.store_code or "").strip():
+			changed.append(_("Store Code"))
+		if changed:
+			frappe.throw(
+				_(
+					"{0} is locked: the rule went live when it was first saved, and the till keys its"
+					" rows on Item Group and Store Code. Create a new rule for other goods or shops."
+				).format(", ".join(changed))
+			)
+
+		saved = {row.name: row for row in before.schedules if row.name}
+		current = {row.name: row for row in self.schedules if row.name}
+		changed_ids = [
+			str(row.raso_id)
+			for name, row in saved.items()
+			if name in current and str(current[name].raso_id or "") != str(row.raso_id or "")
+		]
+		if changed_ids:
+			frappe.throw(
+				_("There is no need to edit the RASO ID of a schedule row ({0}).").format(
+					", ".join(changed_ids)
+				)
+			)
+
 	def _validate_schedule_removal(self):
 		before = self.get_doc_before_save()
 		if not before:
 			return
 
-		previous = {row.raso_id for row in before.schedules if row.raso_id}
-		current = {row.raso_id for row in self.schedules if row.raso_id}
-		removed = sorted(previous - current)
+		saved = {row.name: row for row in before.schedules if row.name}
+		current = {row.name for row in self.schedules if row.name}
+		removed = sorted(
+			str(row.raso_id) for name, row in saved.items() if name not in current and row.raso_id
+		)
 		if removed:
 			frappe.throw(
 				_(
