@@ -101,3 +101,34 @@ def test_normalize_export_types_uses_zero_for_every_type(fake_frappe, fake_pymss
 
 	with pytest.raises(ValueError, match="Invalid export type: 7"):
 		mod._normalize_export_types(7)
+
+
+def test_worker_raises_after_attempting_every_type(fake_frappe, fake_pymssql, monkeypatch):
+	mod = import_send_module(fake_frappe, monkeypatch)
+	attempted = []
+
+	def export_and_send_type(export_type, **kwargs):
+		attempted.append(export_type)
+		if export_type == 4:
+			raise RuntimeError("disk full")
+		return 0
+
+	monkeypatch.setattr(mod, "export_and_send_type", export_and_send_type)
+
+	with pytest.raises(RuntimeError, match="Export type 4 failed: disk full"):
+		mod.execute_send_task_worker.__wrapped__(export_type=[3, 4])
+
+	assert attempted == [3, 4]
+	assert fake_frappe.logged_errors == [
+		("RASO Sync: Send task completed with errors", "Export type 4 failed: disk full")
+	]
+
+
+def test_enqueue_is_skipped_while_full_sync_is_running(fake_frappe, fake_pymssql, monkeypatch):
+	mod = import_send_module(fake_frappe, monkeypatch)
+	monkeypatch.setattr(mod, "is_job_enqueued", lambda job_id: job_id == "raso_sync_full_sync_task_worker")
+	enqueued = []
+	monkeypatch.setattr(fake_frappe, "enqueue", lambda *a, **kw: enqueued.append((a, kw)), raising=False)
+
+	assert mod.execute_send_task(export_type=4) == "skipped"
+	assert enqueued == []

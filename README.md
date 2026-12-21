@@ -2,12 +2,17 @@
   <img src="./raso_sync/public/raso_icon.svg" alt="Raso Sync Logo" width="200" style="width:200px; height:auto;" />
 </p>
 
+English | [Lietuvių](docs/README_lt.md)
+
 Raso Sync is a Frappe app that keeps ERPNext master data and RASO POS sales data in sync automatically.
 Set it up once and leave it as background jobs, a persisted send queue, and configurable scheduling keep data flowing in both directions.
 
+![RASO dashboard with sales and Z report metrics](./docs/screenshots/dashboard_en.png)
+*RASO dashboard with sales and Z report metrics*
+
 > **Disclaimer:** This open-source project is not affiliated with, endorsed by, or sponsored by UAB "RASO" (Žirmūnų g. 67A, 09112 Vilnius, Lithuania). The name "RASO" is used only to describe compatibility with "RASO Retail" POS software.
 
-> **Why this exists:** The project was born out of a real need for a RASO Retail ↔ ERPNext integration. We weren't particularly fond of the commercial ERP pricing model, where crossing the magical 1 GB database threshold could cost additional couple of hundreds of euros per month, and even syncing your own data came with additional charges. So we built an open-source alternative. No per-sync fees, no database-size surprises, which allows your data flow freely, and utilise Raso Retail capabilities fully.
+> **Why this exists:** The project was born out of a need for a RASO Retail and ERPNext integration. Commercial ERP pricing is often tiered by database size, where crossing the 1 GB threshold can cost a couple of hundred euros more per month, and syncing your own data can carry additional charges. Thus, we built an open-source alternative that runs on your own servers. No per-sync fees and no database-size limits, which lets you use Raso Retail capabilities fully.
 
 ## Features
 
@@ -18,11 +23,14 @@ Set it up once and leave it as background jobs, a persisted send queue, and conf
 - Dashboard workspace with sales and Z report metrics
 - Reconciliation report comparing Z reports against imported Sales Invoices
 - Status page indicating last import/export times with links to do diagnostics
-- Logging
+- Discount Campaigns section on Item and Item Price forms
 - Employee to Sales Person mapping
-- Sending new employee data for access and login credentials
+- Ability to send new employee data with login credentials for POS access
 - Payment Method mapping
-- Default item handling for unmatched items
+- Logging
+
+![Discount Campaigns section on the Item Pricing tab](./docs/screenshots/item_discount_campaigns_en.png)
+*Discount Campaigns section: base price at the till and the promotions that include the item*
 
 
 ## Types of Data Synced
@@ -39,15 +47,14 @@ Set it up once and leave it as background jobs, a persisted send queue, and conf
 
 ## Installation
 
-- Scheduler must be enabled in Frappe setup to run background jobs.
+Python dependencies are installed by bench itself during the build or app install. It is recommended to use [Frappe Docker](https://github.com/frappe/frappe_docker) images. Simply edit the `apps.json` file, and add `{ "url": "https://github.com/martynas2200/raso-sync-erpnext", "branch": "version-16" }`.
+
+- Scheduler must be enabled.
 - Consider enabling `Allow Negative Stock` if auto submit of Sales Invoices is desired.
-- Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json` — one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
+- Fill out the Raso Sync Settings, upon save, the app updates scheduled jobs.
 - The two ERPNext-side requirements are applied by the app as `Property Setter` records tagged with the `Raso Sync` module, created on install and re-checked on every migrate (an existing setter is never overwritten):
   - **`Sales Invoice Item` → `rate` → `precision` = 4** — rates imported from RASO carry more decimals than ERPNext's currency default of 2, so the extra digits would be rounded away.
   - **`Item Barcode` → `uom` → `reqd` = 1** — prices are matched on the barcode's UOM, so a barcode without one never gets a price sent.
-- Fill out the Raso Sync Settings, upon save, the app updates scheduled jobs.
-
-Python dependencies are installed by bench itself. A custom image (see [Frappe Docker documentation](https://github.com/frappe/frappe_docker)) is only required when pip cannot find a wheel for the target platform.
 
 ### RASO Retail server requirements
 
@@ -55,7 +62,7 @@ Python dependencies are installed by bench itself. A custom image (see [Frappe D
 - Consider setting the value of config 180 to 13 unless the barcodes entered in ERPNext omit the control digits.
 - Disable the composite group code setting (config `28 = 0`).
 - Set config `73` to the desired export frequency in seconds. Otherwise exports run only once a day, so new sales documents take up to a day to reach the fetch task.
-- If goods and price changes should reach the POS quickly, edit `settings.xml` and lower `GetDataPeriod` (default 60 minutes, recommended 5-10 minutes). Otherwise a change can take up to an hour to propagate to the POS after ERPNext sends it, because the import record just waits in the RASO import table to be picked up by the next scheduled import.
+- If goods and price changes should reach the POS quickly, edit server's `settings.xml` and lower `GetDataPeriod` (default 60 minutes, recommended 5-10 minutes). Otherwise a change can take up to an hour to propagate to the POS after ERPNext sends it, because the import record just waits in the RASO import table to be picked up by the next scheduled import.
 - The MSSQL server must be reachable from the Frappe host. Inbound firewall rules usually restrict which hosts can connect, so when the Frappe host changes, update the rule to allow the new source. On Windows, allow rules are additive, so the previous rules do not need to be removed, it can be done in the Windows Firewall with Advanced Security (`wf.msc`).
 - Recommend setting config `64 = 0` (one export document per shop) as it simplifies payment code mapping.
 
@@ -67,6 +74,8 @@ bench get-app https://github.com/martynas2200/raso-sync-erpnext
 bench config set-common-config --key enable_scheduler --value true
 bench --site <site-name> install-app raso_sync
 ```
+
+Logging verbosity is controlled per site by `raso_sync_log_level` in `site_config.json`, set to one of `DEBUG`, `INFO` (default), `WARNING`, `ERROR`, `CRITICAL`.
 
 ## Constraints
 
@@ -200,4 +209,10 @@ How it works in ERPNext:
 
 For advanced setups, the app provides optional XML API endpoints.
 See [raso_sync/api/README.md](raso_sync/api/README.md) for details.
+
+---
+
+## Contributing
+
+Found a bug, have an idea, or just a question? Report it in [GitHub Issues](https://github.com/martynas2200/raso-sync-erpnext/issues). Feel free to contribute.
 

@@ -4,6 +4,8 @@ import importlib
 import sys
 import types
 
+import pytest
+
 
 def import_full_sync_module(fake_frappe, monkeypatch):
 	background_jobs = types.ModuleType("frappe.utils.background_jobs")
@@ -87,3 +89,34 @@ def test_full_sync_sends_prices_as_authoritative_full_sync(fake_frappe, monkeypa
 	assert "date_from" not in full_kwargs
 	assert not full_kwargs.get("docnames")
 	assert full_kwargs.get("full_sync_doctypes") in (None, ["Item Price"])
+
+
+def test_full_sync_does_not_report_completed_when_a_send_fails(fake_frappe, monkeypatch):
+	mod = import_full_sync_module(fake_frappe, monkeypatch)
+	infos = []
+	monkeypatch.setattr(
+		mod,
+		"logger",
+		types.SimpleNamespace(info=lambda msg, *a, **kw: infos.append(msg)),
+	)
+	monkeypatch.setattr(mod, "execute_fetch_task_worker", lambda **kw: None)
+	monkeypatch.setattr(
+		mod,
+		"execute_send_task_worker",
+		lambda export_type, **kw: (_ for _ in ()).throw(RuntimeError("Customer export failed")),
+	)
+
+	with pytest.raises(RuntimeError, match="Customer export failed"):
+		mod.execute_full_sync_task_worker()
+
+	assert "Full Sync Task Completed." not in infos
+
+
+def test_full_sync_enqueue_is_skipped_while_send_job_is_enqueued(fake_frappe, monkeypatch):
+	mod = import_full_sync_module(fake_frappe, monkeypatch)
+	monkeypatch.setattr(mod, "is_job_enqueued", lambda job_id: job_id == "raso_sync_send_task_worker")
+	enqueued = []
+	monkeypatch.setattr(fake_frappe, "enqueue", lambda *a, **kw: enqueued.append((a, kw)), raising=False)
+
+	assert mod.execute_full_sync_task() == {"status": "skipped"}
+	assert enqueued == []

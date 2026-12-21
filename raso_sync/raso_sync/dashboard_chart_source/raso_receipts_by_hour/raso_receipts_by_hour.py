@@ -91,9 +91,9 @@ def _hourly_receipt_counts(start, end, weekday=None) -> list[int]:
 		SALES_INVOICE,
 		fields=[Extract("hour", si.posting_time).as_("hour"), {"COUNT": "*", "as": "count"}],
 		filters=filters,
-		group_by="1",
-		order_by="1 asc",
-		limit_page_length=0,
+		group_by="hour",
+		order_by="hour asc",
+		limit=0,
 	)
 
 	counts = [0] * 24

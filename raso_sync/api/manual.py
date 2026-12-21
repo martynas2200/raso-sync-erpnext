@@ -4,6 +4,7 @@ from frappe.utils.background_jobs import is_job_enqueued
 
 from ..data_exports import system_today
 from ..db.connection import interactive_connection
+from ..tasks.job_ids import FETCH_JOB_ID, FULL_SYNC_JOB_ID, SEND_JOB_ID
 from ..tasks.send import DOCTYPE_TO_RASO_TYPE, QUEUE_DOCTYPE
 from .permission import requires_sync_role
 
@@ -72,7 +73,7 @@ def manual_send(data_type, mode):
 	    mode: Sync mode (fullsync or today)
 	"""
 	try:
-		if is_job_enqueued("raso_sync_send_task_worker"):
+		if is_job_enqueued(SEND_JOB_ID) or is_job_enqueued(FULL_SYNC_JOB_ID):
 			return {
 				"success": False,
 				"error": _("Synchronisation is in queue. Please wait for it to start."),
@@ -85,7 +86,7 @@ def manual_send(data_type, mode):
 		frappe.enqueue(
 			"raso_sync.tasks.send.execute_send_task_worker",
 			queue="long",
-			job_id="raso_sync_send_task_worker",
+			job_id=SEND_JOB_ID,
 			enqueue_after_commit=True,
 			at_front=True,
 			export_type=data_type,
@@ -107,7 +108,7 @@ def manual_send(data_type, mode):
 @requires_sync_role
 def manual_fetch():
 	try:
-		if is_job_enqueued("raso_sync_fetch_task_worker"):
+		if is_job_enqueued(FETCH_JOB_ID) or is_job_enqueued(FULL_SYNC_JOB_ID):
 			return {
 				"success": False,
 				"error": _("Synchronisation is in queue. Please wait for it to start."),
@@ -116,7 +117,7 @@ def manual_fetch():
 		frappe.enqueue(
 			"raso_sync.tasks.fetch.execute_fetch_task_worker",
 			queue="long",
-			job_id="raso_sync_fetch_task_worker",
+			job_id=FETCH_JOB_ID,
 			enqueue_after_commit=True,
 			ignore_workhours=True,
 			at_front=True,

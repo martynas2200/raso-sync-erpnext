@@ -247,13 +247,14 @@ def test_send_task_logs_error_details(fake_frappe, monkeypatch):
 		),
 	)
 
-	mod.execute_send_task_worker(
-		export_type=[1, 3],
-		queue_marks={
-			"Customer": [mod.QueueMark("C-1", "2024-01-01")],
-			"Item": [mod.QueueMark("I-1", "2024-01-01")],
-		},
-	)
+	with pytest.raises(RuntimeError, match="boom for 1"):
+		mod.execute_send_task_worker(
+			export_type=[1, 3],
+			queue_marks={
+				"Customer": [mod.QueueMark("C-1", "2024-01-01")],
+				"Item": [mod.QueueMark("I-1", "2024-01-01")],
+			},
+		)
 
 	logged = "\n".join(str(part) for entry in fake_frappe.logged_errors for part in entry)
 	assert "boom for 1" in logged

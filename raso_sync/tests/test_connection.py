@@ -61,6 +61,23 @@ def test_connect_raises_validation_error_on_generic_pymssql_error(fake_frappe, f
 	]
 
 
+def test_connect_enables_autocommit(fake_frappe, fake_pymssql, fake_connection_factory, monkeypatch):
+	mod = import_connection_module()
+	conn = mod.MSSQLConnection(mod.MSSQLConfig(host="x", user="u", password="p", database="d"))
+	fake_connection = fake_connection_factory()
+	connect_kwargs = {}
+
+	def fake_connect(**kwargs):
+		connect_kwargs.update(kwargs)
+		return fake_connection
+
+	monkeypatch.setattr(fake_pymssql, "connect", fake_connect)
+
+	conn.connect()
+
+	assert connect_kwargs["autocommit"] is True
+
+
 def test_update_sync_status_publishes_expected_event(fake_frappe, fake_pymssql):
 	mod = import_connection_module()
 
@@ -99,7 +116,8 @@ def test_session_reuses_connection_across_cursor_executions(
 		assert second_connection is first_connection
 		assert fake_connection.close_count == 0
 
-	assert fake_connection.commit_count == 2
+	assert fake_connection.commit_count == 0
+	assert fake_connection.rollback_count == 0
 	assert fake_connection.close_count == 1
 	assert fake_frappe.published_realtime == [
 		(("raso_sync_status_update", {"is_running": True}), {}),
@@ -107,7 +125,7 @@ def test_session_reuses_connection_across_cursor_executions(
 	]
 
 
-def test_cursor_rolls_back_and_closes_on_operation_error(
+def test_cursor_rethrows_without_rollback_and_closes_on_operation_error(
 	fake_frappe, fake_pymssql, fake_connection_factory, monkeypatch
 ):
 	mod = import_connection_module()
@@ -119,7 +137,8 @@ def test_cursor_rolls_back_and_closes_on_operation_error(
 		with connection.cursor():
 			raise RuntimeError("operation failed")
 
-	assert fake_connection.rollback_count == 1
+	# autocommit: no transaction to roll back; the stored procedure owns it
+	assert fake_connection.rollback_count == 0
 	assert fake_connection.commit_count == 0
 	assert len(fake_connection.cursors) == 1
 	assert fake_connection.cursors[0].close_count == 1

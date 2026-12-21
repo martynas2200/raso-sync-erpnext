@@ -16,6 +16,7 @@ from ..db.executor import ProcedureBuilder
 from ..utils.app_logging import get_logger
 from ..utils.system_notifications import notify_server_unavailable
 from . import with_msgprint_logging
+from .job_ids import FULL_SYNC_JOB_ID, SEND_JOB_ID
 
 logger = get_logger("raso_sync.send")
 
@@ -132,15 +133,12 @@ def execute_send_task(
 	queue_marks=None,
 	full_sync_doctypes=None,
 ):
-	# Define unique job ID to prevent parallel execution
-	job_id = "raso_sync_send_task_worker"
-
-	if is_job_enqueued(job_id):
+	if is_job_enqueued(SEND_JOB_ID) or is_job_enqueued(FULL_SYNC_JOB_ID):
 		return "skipped"
 
 	frappe.enqueue(
 		"raso_sync.tasks.send.execute_send_task_worker",
-		job_id=job_id,
+		job_id=SEND_JOB_ID,
 		queue="long",
 		export_type=export_type,
 		date_from=date_from,
@@ -329,18 +327,20 @@ def execute_send_task_worker(
 		logger.info("Send Task is completed. Exported records %s", results["total_exported"])
 		if results["total_exported"] > 0:
 			RASOSyncSettings.update_last_data_export()
-		if results["errors"]:
-			frappe.log_error(
-				"RASO Sync: Send task completed with errors",
-				"; ".join(results["errors"]),
-			)
-
 	except RASOServerUnavailableError as e:
 		logger.error("RASO server unavailable %s", str(e), exc_info=True)
 		notify_server_unavailable()
+		return results
 	except Exception:
 		logger.exception("Fatal error")
 		raise
+
+	if results["errors"]:
+		error_message = "; ".join(results["errors"])
+		frappe.log_error("RASO Sync: Send task completed with errors", error_message)
+		raise RuntimeError(error_message)
+
+	return results
 
 
 def _mark_sent(doctype: str, docnames: list[str]) -> None:

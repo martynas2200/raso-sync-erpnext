@@ -111,3 +111,13 @@ def test_worker_aborts_and_notifies_when_raso_is_unavailable(fake_frappe, fake_p
 	mod.execute_fetch_task_worker(ignore_workhours=True)
 
 	assert notified == [True]
+
+
+def test_enqueue_is_skipped_while_full_sync_is_running(fake_frappe, fake_pymssql, monkeypatch):
+	mod = import_fetch_module(fake_frappe, monkeypatch)
+	monkeypatch.setattr(mod, "is_job_enqueued", lambda job_id: job_id == "raso_sync_full_sync_task_worker")
+	enqueued = []
+	monkeypatch.setattr(fake_frappe, "enqueue", lambda *a, **kw: enqueued.append((a, kw)), raising=False)
+
+	assert mod.execute_fetch_task() == {"status": "skipped"}
+	assert enqueued == []

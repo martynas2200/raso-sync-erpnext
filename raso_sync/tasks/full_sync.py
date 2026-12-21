@@ -6,6 +6,7 @@ import frappe
 from frappe.utils.background_jobs import is_job_enqueued
 
 from raso_sync.tasks.fetch import execute_fetch_task_worker
+from raso_sync.tasks.job_ids import FETCH_JOB_ID, FULL_SYNC_JOB_ID, SEND_JOB_ID
 from raso_sync.tasks.send import DOCTYPE_TO_RASO_TYPE, execute_send_task_worker
 from raso_sync.utils.app_logging import get_logger
 
@@ -16,22 +17,20 @@ def execute_full_sync_task():
 	"""
 	Enqueue the full sync task to import all data from RASO.
 	Returns:
-	    status: str: 'queued' if enqueued, 'skipped' if already running
+	    status: str: 'queued' if enqueued, 'skipped' if another sync job is already queued or running
 	    job_id: str: ID of the enqueued job
 	"""
-	job_id = "raso_sync_full_sync_task_worker"
-
-	if is_job_enqueued(job_id):
+	if any(is_job_enqueued(job_id) for job_id in (FETCH_JOB_ID, SEND_JOB_ID, FULL_SYNC_JOB_ID)):
 		return {"status": "skipped"}
 
 	frappe.enqueue(
 		"raso_sync.tasks.full_sync.execute_full_sync_task_worker",
-		job_id=job_id,
+		job_id=FULL_SYNC_JOB_ID,
 		enqueue_after_commit=True,
 		queue="long",
 	)
 
-	return {"status": "queued", "job_id": job_id}
+	return {"status": "queued", "job_id": FULL_SYNC_JOB_ID}
 
 
 def execute_full_sync_task_worker():

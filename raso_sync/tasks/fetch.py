@@ -15,6 +15,7 @@ from ..db.executor import ProcedureBuilder
 from ..utils.app_logging import get_logger
 from ..utils.system_notifications import notify_server_unavailable
 from . import with_msgprint_logging
+from .job_ids import FETCH_JOB_ID, FULL_SYNC_JOB_ID
 
 logger = get_logger("raso_sync.fetch")
 
@@ -28,19 +29,17 @@ STATUS_CODE_MAP = {
 
 
 def execute_fetch_task():
-	job_id = "raso_sync_fetch_task_worker"
-
-	if is_job_enqueued(job_id):
+	if is_job_enqueued(FETCH_JOB_ID) or is_job_enqueued(FULL_SYNC_JOB_ID):
 		return {"status": "skipped"}
 
 	frappe.enqueue(
 		"raso_sync.tasks.fetch.execute_fetch_task_worker",
-		job_id=job_id,
+		job_id=FETCH_JOB_ID,
 		enqueue_after_commit=True,
 		queue="long",
 	)
 
-	return {"status": "queued", "job_id": job_id}
+	return {"status": "queued", "job_id": FETCH_JOB_ID}
 
 
 @mssql_session

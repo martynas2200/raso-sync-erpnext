@@ -4,47 +4,47 @@ import frappe
 
 from raso_sync.data_exports import parse_date_from
 
+BUSINESS_CODE_MIN_LENGTH = 9
+
 
 def partners(full_sync: int = 1, date_from=None, docnames: list[str] | None = None):
 	"""Returns XML document of Partners (Clients) - DataType 1"""
-	filters = {"disabled": 0}  # Only enabled customers
+	filters = {
+		"disabled": 0,
+		"customer_name": ("is", "set"),
+		"business_code": ("is", "set"),
+	}
 
 	date_from = parse_date_from(date_from) if full_sync == 0 else None
 	if date_from:
-		# Inclusive: ``modified`` has second precision and RASO echoes back the value it was given.
 		filters["modified"] = (">=", date_from.strftime("%Y-%m-%d %H:%M:%S"))
 
 	if docnames:
 		filters["name"] = ("in", docnames)
 
-	# Fetch customers
-	try:
-		customers = frappe.get_all(
-			"Customer",
-			filters=filters,
-			fields=[
-				"business_code",
-				"customer_name",
-				"tax_id",
-				"customer_primary_address",
-				"disabled",
-				"modified",
-			],
-		)
-	except Exception:
-		customers = []
-
+	customers = frappe.get_all(
+		"Customer",
+		filters=filters,
+		fields=[
+			"business_code",
+			"customer_name",
+			"tax_id",
+			"customer_primary_address",
+			"disabled",
+			"modified",
+		],
+	)
 	root = Element("PartnersSync")
 	root.set("FullSync", str(full_sync))
 
 	for customer in customers:
-		# Code here is used as unique identifier, skip if missing
-		if not customer.get("customer_name") or customer.get("business_code") is None:
+		code = customer.get("business_code")  # used as unique identifier
+		if code is None or len(code) < BUSINESS_CODE_MIN_LENGTH:
 			continue
 
 		partner_elem = SubElement(root, "Partners")
 
-		SubElement(partner_elem, "Code").text = customer.get("business_code", "")
+		SubElement(partner_elem, "Code").text = code
 		SubElement(partner_elem, "Name").text = customer.get("customer_name", "")
 		SubElement(partner_elem, "VATCode").text = customer.get("tax_id", "")
 

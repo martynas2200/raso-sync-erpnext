@@ -108,16 +108,15 @@ class MSSQLConnection:
 	@contextmanager
 	def cursor(self):
 		"""
-		Context manager for database cursor operations.
-		Automatically handles commit/rollback and cursor cleanup.
+		Context manager for one database statement.
+		The connection is in autocommit mode.
+		Stored procedures manage their own transactions and are atomic per call.
 		"""
 		conn = self.connect()
 		cursor = conn.cursor()
 		try:
 			yield cursor
-			conn.commit()
 		except Exception as e:
-			conn.rollback()
 			logger.error(f"Cursor operation error: {e!s}")
 			raise
 		finally:
