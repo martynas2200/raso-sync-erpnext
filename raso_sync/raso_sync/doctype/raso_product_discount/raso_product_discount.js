@@ -168,7 +168,7 @@ function confirm_first_save() {
                     fieldtype: "HTML",
                     options: `<p>${frappe.utils.escape_html(
                         __(
-                            "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
+                            "Saving makes this campaign live. The discount type, store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. You can still add items, or change the price or discount percentage; use Enabled to switch a saved row off. To run the same campaign later, duplicate it and change the dates."
                         )
                     )}</p>`,
                 },

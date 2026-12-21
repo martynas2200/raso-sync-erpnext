@@ -59,6 +59,7 @@
    "in_standard_filter": 1,
    "label": "Discount Type",
    "options": "New Price\nFirst N Units\nEvery Nth Unit\nReceipt Threshold\nBundle\nProduct Set\nGift\nReceipt Text",
+   "read_only_depends_on": "eval:!doc.__islocal",
    "reqd": 1
   },
   {

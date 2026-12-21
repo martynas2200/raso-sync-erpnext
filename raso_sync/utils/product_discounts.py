@@ -96,11 +96,7 @@ def barcodes_for_items(item_codes):
 
 
 def row_barcodes(item, barcodes_by_item):
-	"""Barcodes a single item row sends: all of them, or only the chosen UOM.
-
-	RASO matches a discount to goods by barcode, so an item with a unit EAN and a
-	pack EAN is two till rows. Picking a UOM on the row keeps just one of them.
-	"""
+	"""Barcodes one item row sends: all of them, or only the chosen UOM (one till row per barcode)."""
 	barcodes = barcodes_by_item.get(clean_string(item.get("item_code"))) or []
 	uom = clean_string(item.get("uom"))
 	if not uom:
@@ -109,22 +105,8 @@ def row_barcodes(item, barcodes_by_item):
 
 
 def item_identity(row):
-	"""The columns that make one item row's till entries distinct from another's.
-
-	The UOM and role decide which barcodes are sent and with which flags, the slot
-	decides the Group. Units per Set is not part of this key: it only turns into the
-	row Quantity for a Product Set, which ``changed_row_quantities`` covers.
-	"""
-	return (
-		clean_string(row.get("item_code")),
-		clean_string(row.get("uom")),
-		clean_string(row.get("role")),
-		cint(row.get("set_group")),
-	)
-
-
-def item_identities(items):
-	return {item_identity(row) for row in items or [] if clean_string(row.get("item_code"))}
+	"""The child columns that fix which till rows an item produces."""
+	return (clean_string(row.get("item_code")), clean_string(row.get("uom")))
 
 
 def till_identity(row):
@@ -145,40 +127,41 @@ def till_identities(rows):
 
 
 def changed_row_quantities(before, after):
-	"""Items whose row Quantity would change between two versions of a campaign.
-
-	Quantity is one of the six columns the till merges on, so a changed value makes it
-	insert a new campaign instead of updating the stored row. For a Product Set the
-	column comes from the row's Units per Set, which is why editing that on a live
-	campaign is refused instead of silently splitting the campaign in two.
-	"""
+	"""Item codes whose row Quantity differs between two versions of a campaign."""
 	before_type = (get_spec(before.get("discount_type")) or {}).get("type")
 	after_type = (get_spec(after.get("discount_type")) or {}).get("type")
 	if not before_type or not after_type:
 		return []
 
-	previous = {
-		item_identity(row): _quantity(before, row, before_type)
-		for row in before.get("items") or []
-		if clean_string(row.get("item_code"))
-	}
+	previous = {}
+	previous_by_name = {}
+	for row in before.get("items") or []:
+		if not clean_string(row.get("item_code")):
+			continue
+		quantity = _quantity(before, row, before_type)
+		previous[item_identity(row)] = quantity
+		if row.get("name"):
+			previous_by_name[row.get("name")] = quantity
 
 	changed = []
 	for row in after.get("items") or []:
-		key = item_identity(row)
-		if key in previous and previous[key] != _quantity(after, row, after_type):
-			changed.append(key[0])
+		if not clean_string(row.get("item_code")):
+			continue
+		name = row.get("name")
+		if name and name in previous_by_name:
+			was = previous_by_name[name]
+		elif item_identity(row) in previous:
+			was = previous[item_identity(row)]
+		else:
+			continue
+		if was != _quantity(after, row, after_type):
+			changed.append(clean_string(row.get("item_code")))
 
 	return unique(changed)
 
 
 def build_rows(campaign, barcodes_by_item):
-	"""Return the wire rows for one campaign.
-
-	``campaign`` is a mapping (a Frappe document or a plain dict) and
-	``barcodes_by_item`` maps ``item_code`` to the barcodes exported for that item.
-	Raises ``ValueError`` when the campaign is too incomplete to be expressed.
-	"""
+	"""Wire rows for one campaign"""
 	spec = get_spec(campaign.get("discount_type"))
 	if not spec:
 		raise ValueError(_("Discount Type {0} is not supported.").format(campaign.get("discount_type")))
@@ -438,13 +421,7 @@ def with_tombstones(campaign, rows):
 
 
 def collect_issues(campaign, barcodes_by_item):
-	"""Return ``[{"severity": "error"|"warning", "message": str}]`` for one campaign.
-
-	Only rules decidable from the campaign shape belong here: the form preview
-	(``get_preview``) shows this very list before anything is saved. Rules that need a
-	stored document - frozen identity fields, removed rows, a till-key collision with
-	another campaign - live in the ``RASO Product Discount`` controller instead.
-	"""
+	"""``[{"severity", "message"}]`` shared by save and ``get_preview``; stored-document rules live in the controller."""
 	issues = []
 
 	def error(message):

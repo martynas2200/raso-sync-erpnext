@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version:  raso_sync\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:35+0018\n"
+"POT-Creation-Date: 2026-12-21 13:44+0018\n"
 "PO-Revision-Date: 2025-12-18 00:00+0000\n"
 "Last-Translator: \n"
 "Language: lt\n"
@@ -22,7 +22,7 @@ msgstr "1 (A)"
 
 #. Description of the 'Days of Week' (Data) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:128
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:129
 msgid "1 = Monday ... 7 = Sunday."
 msgstr "1 = Pirmadienis ... 7 = Sekmadienis."
 
@@ -50,23 +50,23 @@ msgstr "4 (D)"
 msgid "5 (E)"
 msgstr "5 (E)"
 
-#: raso_sync/utils/product_discounts.py:777
+#: raso_sync/utils/product_discounts.py:754
 msgid "A Bundle needs at least one Discounted row."
 msgstr "Rinkiniui reikia bent vienos nukainuojamos prekės eilutės."
 
-#: raso_sync/utils/product_discounts.py:775
+#: raso_sync/utils/product_discounts.py:752
 msgid "A Bundle needs at least one Trigger row."
 msgstr "Rinkiniui reikia bent vienos trigerinės prekės eilutės."
 
-#: raso_sync/utils/product_discounts.py:787
+#: raso_sync/utils/product_discounts.py:764
 msgid "A Gift needs at least one Trigger row - the goods that qualify for it."
 msgstr "Dovanai reikia bent vienos trigerinės prekės eilutės - prekių, kurios atitinka jos sąlygas."
 
-#: raso_sync/utils/product_discounts.py:791
+#: raso_sync/utils/product_discounts.py:768
 msgid "A Gift needs the gift on its own row: the till ignores a Gift with fewer than two rows, so Trigger & Discount cannot express one. Use a Discounted Good row plus at least one Trigger Good row."
 msgstr "Dovana turi būti atskiroje eilutėje: kasos aparatas ignoruoja Dovanos akciją, turinčią mažiau nei dvi eilutes, todėl „Trigerinė ir nukainuota prekė“ jos neišreiškia. Naudokite nukainuojamos prekės eilutę ir bent vieną trigerinės prekės eilutę."
 
-#: raso_sync/utils/product_discounts.py:784
+#: raso_sync/utils/product_discounts.py:761
 msgid "A Gift takes exactly one Discounted row - the gift itself. To give several, raise Quantity."
 msgstr "Dovanos tipui reikia lygiai vienos nukainuojamos eilutės - pačios dovanos. Jei dovanų reikia kelių, padidinkite Kiekį."
 
@@ -74,11 +74,11 @@ msgstr "Dovanos tipui reikia lygiai vienos nukainuojamos eilutės - pačios dova
 msgid "A POS password is required."
 msgstr "POS slaptažodis yra privalomas."
 
-#: raso_sync/utils/product_discounts.py:681
+#: raso_sync/utils/product_discounts.py:658
 msgid "A Product Set needs a total set price greater than 0."
 msgstr "Prekių rinkiniui reikia bendros rinkinio kainos, didesnės už 0."
 
-#: raso_sync/utils/product_discounts.py:820
+#: raso_sync/utils/product_discounts.py:797
 msgid "A Product Set needs at least two different Set Slots - rows that share a slot are alternatives for one part of the set."
 msgstr "Prekių rinkiniui reikia bent dviejų skirtingų Rinkinio vietų – tos pačios vietos eilutės yra vienos rinkinio dalies alternatyvos."
 
@@ -107,15 +107,15 @@ msgid "Accounting Settings"
 msgstr "Apskaitos nustatymai"
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:164
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:319
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:166
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:320
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:655
 msgid "Accounts Manager"
 msgstr ""
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:152
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:307
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:154
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:308
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:664
 msgid "Accounts User"
 msgstr ""
@@ -126,7 +126,7 @@ msgstr ""
 msgid "Add Payments to Imported Records"
 msgstr "Pridėti mokėjimus prie importuotų įrašų"
 
-#: raso_sync/utils/product_discounts.py:476
+#: raso_sync/utils/product_discounts.py:453
 msgid "Add at least one item."
 msgstr "Pridėkite bent vieną prekę."
 
@@ -252,16 +252,16 @@ msgstr "Papildomi skaitikliai"
 
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:92
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:94
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:216
 msgid "All"
 msgstr "Visi"
 
 #. Description of the 'Till Type' (Select) field in DocType 'RASO Group
 #. Discount'
 #. Description of the 'Till Type' (Select) field in DocType 'RASO Product
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:88
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:211
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:90
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:212
 msgid "All = standard POS and self-checkout."
 msgstr "Visi = paprasta POS ir savitarnos."
 
@@ -275,24 +275,24 @@ msgstr "Visi duomenų tipai"
 msgid "All item groups below this group are synced to RASO. The group itself is not exported."
 msgstr "Visos prekių grupės žemiau šios grupės sinchronizuojamos su RASO. Pati grupė neeksportuojama."
 
-#: raso_sync/public/js/promotions.js:116
+#: raso_sync/public/js/promotions.js:114
 msgid "All shops"
 msgstr "Visos parduotuvės"
 
 #. Label of the amount_cap (Currency) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:168
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:169
 msgid "Amount"
 msgstr "Suma"
 
-#: raso_sync/utils/product_discounts.py:751
+#: raso_sync/utils/product_discounts.py:728
 msgid "Amount 0 switches the row off at the till. Use 9999 for 'no limit'."
 msgstr "Suma 0 išjungia eilutę kasoje. Naudokite 9999, jei norite „be ribos“."
 
-#: raso_sync/utils/product_discounts.py:733
+#: raso_sync/utils/product_discounts.py:710
 msgid "Amount 9999 is the generic 'no limit' default; a Gift needs the basket sum that triggers it (e.g. 30), otherwise it will never fire."
 msgstr "Suma 9999 yra bendroji „be ribos“ reikšmė; Dovanai reikia krepšelio sumos, kuri ją suaktyvina (pvz., 30), kitaip ji niekada nesuveiks."
 
-#: raso_sync/utils/product_discounts.py:720
+#: raso_sync/utils/product_discounts.py:697
 msgid "Amount 9999 is the generic 'no limit' default; a Receipt Threshold needs the basket sum that opens the promo (e.g. 50), otherwise it will never fire."
 msgstr "Suma 9999 yra bendroji „be ribos“ reikšmė; nuolaidai nuo kvito sumos reikia krepšelio sumos, kuri įjungia akciją (pvz., 50), kitaip ji niekada neveiks."
 
@@ -321,23 +321,23 @@ msgstr "Suma be PVM 4"
 msgid "Amount Without VAT 5"
 msgstr "Suma be PVM 5"
 
-#: raso_sync/utils/product_discounts.py:743
+#: raso_sync/utils/product_discounts.py:720
 msgid "Amount cannot be negative."
 msgstr "Suma negali būti neigiama."
 
-#: raso_sync/utils/product_discounts.py:730
+#: raso_sync/utils/product_discounts.py:707
 msgid "Amount is the receipt sum step for a Gift and must be greater than 0."
 msgstr "Dovanos tipui suma yra kvito sumos pakopa ir turi būti didesnė už 0."
 
-#: raso_sync/utils/product_discounts.py:713
+#: raso_sync/utils/product_discounts.py:690
 msgid "Amount is the receipt sum step for this type and must be greater than 0 (e.g. 50 means the promo applies for every 50 EUR of the basket)."
 msgstr "Suma yra kvito sumos žingsnis šiam tipui ir turi būti didesnė už 0 (pvz., 50 reiškia, kad nuolaida taikoma už kiekvienus 50 EUR krepšelio)."
 
-#: raso_sync/utils/product_discounts.py:349
+#: raso_sync/utils/product_discounts.py:332
 msgid "Amount must be greater than 0 for this discount type."
 msgstr "Šio tipo nuolaidai suma turi būti didesnė už 0."
 
-#: raso_sync/utils/product_discounts.py:754
+#: raso_sync/utils/product_discounts.py:731
 msgid "Amount {0} is compared with the quantity on the receipt, so the campaign stops working once more than {0} units are sold. Use 9999 for 'no limit'."
 msgstr "Suma {0} lyginama su kvito kiekiu, todėl kampanija nustoja veikti, kai parduodama daugiau nei {0} vienetų. Naudokite 9999, jei norite „be ribos“."
 
@@ -349,7 +349,7 @@ msgstr "Sveikasis skaičius, kuris dar neegzistuoja RASO."
 msgid "Are you sure you want to fetch data from RASO POS server?<br>Supported data types: Sales, Returns, Z Reports"
 msgstr "Ar tikrai norite gauti duomenis iš RASO POS serverio?<br>Palaikomi duomenų tipai: pardavimai, grąžinimai, Z ataskaitos"
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:116
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:117
 msgid "At least one enabled schedule row is required."
 msgstr "Reikalinga bent viena įjungta tvarkaraščio eilutė."
 
@@ -381,8 +381,8 @@ msgstr "Remiantis naudotojo kodo lauku"
 msgid "Basket sum that opens the promo: 50 gives one promo unit for every 50 EUR in the basket. Must be greater than 0."
 msgstr "Krepšelio suma, nuo kurios pradedama akcija: 50 suteikia vieną akcijos vienetą už kiekvienus 50 EUR krepšelyje. Turi būti didesnė už 0."
 
-#: raso_sync/utils/product_discounts.py:207
-#: raso_sync/utils/product_discounts.py:628
+#: raso_sync/utils/product_discounts.py:190
+#: raso_sync/utils/product_discounts.py:605
 msgid "Both From Date and To Date are required."
 msgstr "Privalomos abi datos: nuo ir iki."
 
@@ -402,7 +402,7 @@ msgid "Business Code"
 msgstr "Įmonės kodas"
 
 #. Label of the campaign_id (Data) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:81
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:82
 msgid "Campaign ID"
 msgstr "Akcijos ID (AID)"
 
@@ -414,20 +414,20 @@ msgstr "Atšaukti"
 #. Description of the 'Amount' (Currency) field in DocType 'RASO Product
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:16
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:164
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:165
 msgid "Caps how much of these goods one receipt can discount. Below 100 it counts units, 100 and above it counts money (base price times units). Set 9999 for no limit."
 msgstr "Riboja, kiek šių prekių viename kvite galima nukainuoti. Iki 100 skaičiuojami vienetai, nuo 100 skaičiuojama pinigais (bazinė kaina kartų vienetai). Nustatykite 9999, jei norite be ribos."
 
 #. Label of the card_group (Data) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:198
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:199
 msgid "Card Group"
 msgstr "Kortelių grupė"
 
 #. Label of the card_required (Check) field in DocType 'RASO Group Discount'
 #. Label of the card_required (Check) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:98
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:66
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:185
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:100
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:67
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:186
 msgid "Card Required"
 msgstr "Kortelė privaloma"
 
@@ -438,11 +438,11 @@ msgid "Card Share 30 Days"
 msgstr "Atsiskaitymų kortelėmis dalis 30 dienų"
 
 #. Label of the card_type (Int) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:192
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:193
 msgid "Card Type"
 msgstr "Kortelės tipas"
 
-#: raso_sync/public/js/promotions.js:54
+#: raso_sync/public/js/promotions.js:52
 msgid "Card only"
 msgstr "Tik su kortele"
 
@@ -485,7 +485,7 @@ msgstr "Grynieji kasoje"
 msgid "Check Logs"
 msgstr "Tikrinti žurnalus"
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:99
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:98
 msgid "Check the campaign"
 msgstr "Patikrinkite akciją"
 
@@ -511,7 +511,7 @@ msgstr "Palyginta nuo {0} iki {1}"
 
 #. Label of the section_break_conditions (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:138
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:139
 msgid "Conditions"
 msgstr "Sąlygos"
 
@@ -527,11 +527,11 @@ msgstr "Konfigūruota sinchronizavimo šaknies prekių grupė {0} nerasta arba n
 msgid "Confirmation"
 msgstr "Patvirtinimas"
 
-#: raso_sync/api/manual.py:58
+#: raso_sync/api/manual.py:59
 msgid "Connection successful, database time not retrieved..."
 msgstr "Prisijungimas sėkmingas, duomenų bazės laikas negautas..."
 
-#: raso_sync/api/manual.py:56
+#: raso_sync/api/manual.py:57
 msgid "Connection successful. Database time: {0}"
 msgstr "Prisijungimas sėkmingas. Duomenų bazės laikas: {0}"
 
@@ -543,7 +543,7 @@ msgstr "Prisijungimo testas nepavyko: {0}"
 msgid "Connection test successful"
 msgstr "Prisijungimo testas sėkmingas"
 
-#: raso_sync/utils/product_discounts.py:1055
+#: raso_sync/utils/product_discounts.py:1032
 msgid "Counts towards the bundle: {0} trigger unit(s) in total (any Trigger Good)"
 msgstr "Skaičiuojama į rinkinį: iš viso {0} vnt. trigerinių prekių (bet kuri trigerinė prekė)"
 
@@ -627,7 +627,7 @@ msgstr "Duomenų bazės slaptažodis"
 msgid "Database Username"
 msgstr "Duomenų bazės vartotojo vardas"
 
-#: raso_sync/api/manual.py:47
+#: raso_sync/api/manual.py:48
 msgid "Database connection settings are incomplete"
 msgstr "Duomenų bazės prisijungimo nustatymai neišsamūs"
 
@@ -648,7 +648,7 @@ msgid "Days differing"
 msgstr "Dienų su neatitikimais"
 
 #. Label of the weekdays (Data) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:131
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:132
 msgid "Days of Week"
 msgstr "Savaitės dienos"
 
@@ -735,17 +735,17 @@ msgstr "Nuolaidų akcijos"
 #. Label of the discount_percent (Percent) field in DocType 'RASO Group
 #. Discount'
 #. Label of the discount_percent (Percent) field in DocType 'RASO Product
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:74
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:63
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:160
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:75
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:64
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:161
 msgid "Discount Percent"
 msgstr "Nuolaidos procentas"
 
-#: raso_sync/utils/product_discounts.py:677
+#: raso_sync/utils/product_discounts.py:654
 msgid "Discount Percent must be between 0 and 100."
 msgstr "Nuolaidos procentas turi būti nuo 0 iki 100."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:78
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:79
 msgid "Discount Percent must be greater than 0 and at most {0} for a group discount."
 msgstr "Nuolaidos procentas turi būti didesnis už 0 ir ne daugiau kaip {0} grupės nuolaidai."
 
@@ -762,7 +762,7 @@ msgstr "Nuolaidų sinchronizacijos nustatymai"
 msgid "Discount Type"
 msgstr "Nuolaidos tipas"
 
-#: raso_sync/utils/product_discounts.py:184
+#: raso_sync/utils/product_discounts.py:167
 msgid "Discount Type {0} is not supported."
 msgstr "Nuolaidos tipas {0} nepalaikomas."
 
@@ -834,7 +834,7 @@ msgstr "Darbuotojas {0} yra {1}; tik aktyvūs darbuotojai gali būti perduoti į
 #. Label of the enabled (Check) field in DocType 'RASO Product Discount Item'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:57
 #: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:30
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:75
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:76
 #: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:24
 msgid "Enabled"
 msgstr "Įjungta"
@@ -851,7 +851,7 @@ msgstr "Šifravimo režimas duomenų bazės prisijungimui (off: išjungta, reque
 msgid "End time to stop fetching sales documents when business hours end"
 msgstr "Pabaigos laikas pardavimų dokumentų gavimo sustabdymui, kai baigiasi darbo valandos"
 
-#: raso_sync/public/js/promotions.js:13
+#: raso_sync/public/js/promotions.js:11
 msgid "Ended"
 msgstr "Pasibaigusi"
 
@@ -875,21 +875,21 @@ msgstr "Įvykis"
 msgid "Every Nth Unit"
 msgstr "Kas kelintas vienetas"
 
-#: raso_sync/utils/product_discounts.py:767
+#: raso_sync/utils/product_discounts.py:744
 msgid "Every item row needs a Role."
 msgstr "Kiekvienai prekės eilutei reikia vaidmens."
 
-#: raso_sync/utils/product_discounts.py:804
+#: raso_sync/utils/product_discounts.py:781
 msgid "Every row of a Product Set needs a Set Slot number (1, 2, 3, ...)."
 msgstr "Kiekvienai prekių rinkinio eilutei reikia rinkinio vietos numerio (1, 2, 3, ...)."
 
 #. Description of the 'Sent Barcodes' (Long Text) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:269
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:270
 msgid "Every row the last send wrote: ProductCode|Quantity per line. A barcode that disappears from an Item is sent again with Enabled = 0."
 msgstr "Kiekviena eilutė paskutinį kartą išsiųsta parašė: ProductCode|Quantity kiekvienoje eilutėje. Brūkšninis kodas, kuris dingsta iš prekės, vėl siunčiamas su Enabled = 0."
 
-#: raso_sync/utils/product_discounts.py:1021
+#: raso_sync/utils/product_discounts.py:998
 msgid "Every unit: {0} (regular {1})"
 msgstr "Kiekvienas vienetas: {0} (įprastai {1})"
 
@@ -897,11 +897,11 @@ msgstr "Kiekvienas vienetas: {0} (įprastai {1})"
 msgid "Execute Send"
 msgstr "Vykdyti siuntimą"
 
-#: raso_sync/utils/product_discounts.py:1001
+#: raso_sync/utils/product_discounts.py:978
 msgid "Extra units above complete sets stay at the regular price."
 msgstr "Papildomi vienetai virš pilnų rinkinių lieka įprasta kaina."
 
-#: raso_sync/api/manual.py:62
+#: raso_sync/api/manual.py:63
 msgid "Failed to connect to RASO database: {0}"
 msgstr "Nepavyko prisijungti prie RASO duomenų bazės: {0}"
 
@@ -924,7 +924,7 @@ msgstr "Užklausa gavimui nepavyko įtraukti į eilę: "
 msgid "Fetch queued successfully"
 msgstr "Užklausa gavimui sėkmingai įtraukta į eilę"
 
-#: raso_sync/utils/product_discounts.py:687
+#: raso_sync/utils/product_discounts.py:664
 msgid "Fill either New Price or Discount Percent, otherwise the campaign discounts nothing."
 msgstr "Užpildykite naują kainą arba nuolaidos procentą, kitaip akcija nieko nenuolaidina."
 
@@ -975,12 +975,12 @@ msgstr "Pen"
 #. Schedule'
 #. Label of the date_from (Date) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:132
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:95
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:96
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:5
 msgid "From Date"
 msgstr "Nuo datos"
 
-#: raso_sync/utils/product_discounts.py:634
+#: raso_sync/utils/product_discounts.py:611
 msgid "From Date must be on or before To Date."
 msgstr "Data „nuo“ turi būti ne vėlesnė už datą „iki“."
 
@@ -988,11 +988,11 @@ msgstr "Data „nuo“ turi būti ne vėlesnė už datą „iki“."
 #. Schedule'
 #. Label of the time_from (Time) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:118
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:117
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:118
 msgid "From Time"
 msgstr "Laikas nuo"
 
-#: raso_sync/utils/product_discounts.py:647
+#: raso_sync/utils/product_discounts.py:624
 msgid "From Time must be earlier than To Time. A window that crosses midnight has to be split."
 msgstr "Laikas „nuo“ turi būti ankstesnis už laiką „iki“. Per naktį einantis laikotarpis skaidomas į du."
 
@@ -1011,7 +1011,7 @@ msgstr "Generuoti"
 
 #. Description of the 'Campaign ID' (Data) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:78
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:79
 msgid "Generated once. It is the campaign ID (AID) at the till."
 msgstr "Sugeneruojama vieną kartą. Tai yra kampanijos ID (AID) kasoje."
 
@@ -1021,7 +1021,7 @@ msgstr "Gauti duomenis"
 
 #. Option for the 'Discount Type' (Select) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/public/js/promotions.js:51
+#: raso_sync/public/js/promotions.js:49
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
 msgid "Gift"
 msgstr "Dovana"
@@ -1096,7 +1096,7 @@ msgstr "Suprantu, kad esamas RASO naudotojas su šiuo kodu bus perrašytas, jei 
 msgid "ID"
 msgstr "ID"
 
-#: raso_sync/utils/product_discounts.py:1014
+#: raso_sync/utils/product_discounts.py:991
 msgid "If a Trigger Good is present and the receipt reaches {0}, then {1} gift unit(s)"
 msgstr "Jei kvite yra trigerinė prekė ir kvitas pasiekia {0}, tada dovanojama {1} vnt."
 
@@ -1112,7 +1112,7 @@ msgstr "Jei pažymėta, iš RASO importuoti mokėjimai bus susieti su atitinkamo
 msgid "If checked, receipt_no field will contain ShopNo and PosNo, used in preventing duplicate receipts."
 msgstr "Jei pažymėta, receipt_no laukas turės Parduotuvės numerį ir POS numerį, naudojamus siekiant išvengti pasikartojančių kvitų."
 
-#: raso_sync/utils/product_discounts.py:1050
+#: raso_sync/utils/product_discounts.py:1027
 msgid "If {0} trigger unit(s) in total (any Trigger Good) are present, then 1 unit at {1} (regular {2})"
 msgstr "Jei iš viso yra {0} vnt. trigerinių prekių (bet kuri trigerinė prekė), tada 1 vienetas už {1} (įprasta {2})"
 
@@ -1191,18 +1191,19 @@ msgstr "Prekė"
 
 #. Label of the item_group (Link) field in DocType 'RASO Group Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:65
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:167
 msgid "Item Group"
 msgstr "Prekių grupė"
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:91
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:92
 msgid "Item Group {0} does not exist."
 msgstr "Prekių grupė {0} neegzistuoja."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:95
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:96
 msgid "Item Group {0} has no RASO ID yet. Save the group once and try again."
 msgstr "Prekių grupė {0} dar neturi RASO ID. Išsaugokite grupę vieną kartą ir bandykite dar kartą."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:103
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:104
 msgid "Item Group {0} is outside the synced Item Group subtree ({1})."
 msgstr "Prekių grupė {0} yra už sinchronizuotos prekių grupės medžio ribų ({1})."
 
@@ -1229,7 +1230,11 @@ msgstr "Prekės mokesčių šablonas"
 msgid "Item Tax Template to Fiscal Module Mapping"
 msgstr "Prekės mokesčių šablono ir fiskalinio modulio siejimas"
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:239
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:258
+msgid "Item and UOM cannot change once the campaign is saved ({0}): the till identifies a row by its barcode. Untick Enabled on the old row and add a new one."
+msgstr "Prekių ir matavimo vienetų negalima keisti, kai kampanija jau išsaugota ({0}): kasoje eilutė identifikuojama pagal barkodą. Atžymėkite Įjungta senoje eilutėje ir pridėkite naują."
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:244
 msgid "Item rows cannot be removed once the campaign is saved ({0}). Untick Enabled on the row instead - that switches the discount off at the till."
 msgstr "Išsaugotos akcijos prekių eilučių pašalinti negalima ({0}). Vietoj to atžymėkite Įjungta eilutėje - tai išjungs nuolaidą kasoje."
 
@@ -1239,18 +1244,18 @@ msgstr "Išsaugotos akcijos prekių eilučių pašalinti negalima ({0}). Vietoj 
 msgid "Item used to account for package deposits in RASO. When deposit_package_count is greater than zero, this item will be used."
 msgstr "Prekė naudojama pakuočių užstatams RASO sistemoje apskaityti. Kai deposit_package_count yra didesnis už nulį, bus naudojama ši prekė."
 
-#: raso_sync/utils/product_discounts.py:521
+#: raso_sync/utils/product_discounts.py:498
 msgid "Item {0} has no barcode in UOM {1}."
 msgstr "Prekė {0} neturi barkodo matavimo vienete {1}."
 
-#: raso_sync/utils/product_discounts.py:524
+#: raso_sync/utils/product_discounts.py:501
 msgid "Item {0} has no barcode. RASO identifies goods by barcode."
 msgstr "Prekė {0} neturi barkodo. RASO identifikuoja prekes pagal barkodą."
 
 #. Label of the section_break_items (Section Break) field in DocType 'RASO
 #. Product Discount'
 #. Label of the items (Table) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:227
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:228
 msgid "Items"
 msgstr "Prekės"
 
@@ -1281,7 +1286,7 @@ msgstr "Paskutinis pardavimų importas"
 
 #. Label of the last_sent_on (Datetime) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:264
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:265
 msgid "Last Sent On"
 msgstr "Paskutinį kartą siųsta"
 
@@ -1306,8 +1311,8 @@ msgstr "Palikite abu laikus tuščius visos dienos intervalui. Laiko langas nega
 #. Description of the 'Store Code' (Data) field in DocType 'RASO Group
 #. Discount'
 #. Description of the 'Store Code' (Data) field in DocType 'RASO Product
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:81
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:202
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:82
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:203
 msgid "Leave empty to apply to every shop."
 msgstr "Palikite tuščią, kad būtų taikoma kiekvienai parduotuvei."
 
@@ -1358,7 +1363,7 @@ msgstr "Didžiausias vienetų skaičius, kurį įjungia išleista suma; tuščia
 #. Description of the 'Quantity' (Float) field in DocType 'RASO Product
 #. Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:63
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:142
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:143
 msgid "Meaning depends on the Discount Type."
 msgstr "Reikšmė priklauso nuo nuolaidos tipo."
 
@@ -1425,15 +1430,15 @@ msgstr "Naujas POS slaptažodis (pakeičia dabartinį)"
 #. Discount'
 #. Label of the new_price (Currency) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:153
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:154
 msgid "New Price"
 msgstr "Nauja kaina"
 
-#: raso_sync/utils/product_discounts.py:685
+#: raso_sync/utils/product_discounts.py:662
 msgid "New Price and Discount Percent are both set - fill only one of them."
 msgstr "Užpildyti ir nauja kaina, ir nuolaidos procentas - palikite tik vieną."
 
-#: raso_sync/utils/product_discounts.py:675
+#: raso_sync/utils/product_discounts.py:652
 msgid "New Price cannot be negative."
 msgstr "Nauja kaina negali būti neigiama."
 
@@ -1441,7 +1446,7 @@ msgstr "Nauja kaina negali būti neigiama."
 msgid "No base price."
 msgstr "Bazinės kainos nėra."
 
-#: raso_sync/utils/product_discounts.py:481
+#: raso_sync/utils/product_discounts.py:458
 msgid "No item is enabled - the campaign will only switch rows off at the till."
 msgstr "Nėra įjungta nė viena prekė - kampanija tik išjungs eilutes kasoje."
 
@@ -1463,7 +1468,7 @@ msgstr "Nėra sukonfigūruoto planuotojo darbo. Išsaugokite nustatymus, kad suk
 msgid "Non-Fiscal Receipts Count"
 msgstr "Nefiskalinių kvitų skaičius"
 
-#: raso_sync/public/js/promotions.js:11
+#: raso_sync/public/js/promotions.js:9
 msgid "Not now"
 msgstr "Dabar nevyksta"
 
@@ -1476,8 +1481,8 @@ msgstr "Nėra teisės skaityti {0}."
 #. Label of the notes (Small Text) field in DocType 'RASO Group Discount'
 #. Product Discount'
 #. Label of the notes (Small Text) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:115
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:248
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:117
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:249
 msgid "Notes"
 msgstr "Pastabos"
 
@@ -1491,15 +1496,15 @@ msgstr "Depozitinių vienetų (pvz., butelių ar skardinių) skaičius viename �
 msgid "Offer"
 msgstr "Pasiūlymas"
 
-#: raso_sync/utils/product_discounts.py:1009
+#: raso_sync/utils/product_discounts.py:986
 msgid "One complete set: {0} (regular {1})"
 msgstr "Vienas pilnas rinkinys: {0} (įprasta {1})"
 
-#: raso_sync/utils/product_discounts.py:1008
+#: raso_sync/utils/product_discounts.py:985
 msgid "One complete set: {0} instead of {1}"
 msgstr "Vienas pilnas rinkinys: {0} vietoj {1}"
 
-#: raso_sync/utils/product_discounts.py:999
+#: raso_sync/utils/product_discounts.py:976
 msgid "One set: {0}"
 msgstr "Vienas rinkinys: {0}"
 
@@ -1507,11 +1512,11 @@ msgstr "Vienas rinkinys: {0}"
 msgid "Only the first units on the receipt get the promo price; the rest sell at the normal price."
 msgstr "Akcijos kainą gauna tik pirmi vienetai kvite; likę parduodami įprasta kaina."
 
-#: raso_sync/utils/product_discounts.py:934
+#: raso_sync/utils/product_discounts.py:911
 msgid "Only when those goods reach {0} unit(s)"
 msgstr "Tik kai tų prekių yra {0} vnt."
 
-#: raso_sync/utils/product_discounts.py:929
+#: raso_sync/utils/product_discounts.py:906
 msgid "Only when those goods reach {0} unit(s) or {1}"
 msgstr "Tik kai tų prekių yra {0} vnt. arba {1}"
 
@@ -1521,13 +1526,13 @@ msgstr "Atidaryti nustatymus"
 
 #. Description of the 'Reporting Code' (Data) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:218
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:219
 msgid "Optional code copied into the till's reporting row."
 msgstr "Pasirenkamas kodas, nukopijuotas į kasos aparato ataskaitų eilutę."
 
 #. Description of the 'From Time' (Time) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:114
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:115
 msgid "Optional daily window. Leave both times empty for the whole day."
 msgstr "Pasirenkamas kasdienis laiko langas. Palikite abu laikus tuščius visai dienai."
 
@@ -1556,8 +1561,8 @@ msgstr "POS kvitas"
 
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:92
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:94
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:216
 msgid "POS only"
 msgstr "Tik POS"
 
@@ -1617,13 +1622,13 @@ msgstr "Dokumentai, laukiantys siuntimo"
 
 #. Description of the 'Discount Percent' (Percent) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:157
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:158
 msgid "Percentage off the base price."
 msgstr "Procentas, kuris bus nuskaičiuotas nuo bazinės kainos."
 
 #. Description of the 'Discount Percent' (Percent) field in DocType 'RASO Group
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:71
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:72
 msgid "Percentage taken off every matching line."
 msgstr "Procentas, kuris bus nuskaičiuotas nuo kiekvienos atitinkančios eilutės."
 
@@ -1647,7 +1652,7 @@ msgstr "Prievadas"
 
 #. Label of the section_break_preview (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:238
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:239
 msgid "Preview"
 msgstr "Peržiūra"
 
@@ -1692,17 +1697,17 @@ msgstr "Prekių rinkinys"
 msgid "Product discount campaigns and group discount rules that ended more than this many days ago are removed by the daily maintenance task. 0 keeps them forever."
 msgstr "Prekių nuolaidų kampanijos ir grupių nuolaidų taisyklės, pasibaigusios daugiau nei prieš šį dienų skaičių, pašalinamos fono užduoties metu. 0 reiškia, kad jos bus saugomos visada."
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:82
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:81
 msgid "Product discounts are never deleted by hand. Untick Enabled to switch the campaign off, or let the scheduled cleanup remove campaigns that ended more than {0} days ago."
 msgstr "Prekių nuolaidos niekada netrinamos rankiniu būdu. Atjunkite Enabled, kad akcija būtų išjungta, arba palaukite, kol suplanuotas valymas pašalins akcijas, pasibaigusias daugiau nei prieš {0} dienų."
 
 #. Description of the 'New Price' (Currency) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:150
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:151
 msgid "Promo unit price. For a Product Set this is the total price of one complete set."
 msgstr "Akcijos vieneto kaina. Prekių rinkinio atveju tai yra vieno pilno rinkinio kaina."
 
-#: raso_sync/utils/product_discounts.py:965
+#: raso_sync/utils/product_discounts.py:942
 msgid "Promo unit price: {0} (base price not found)"
 msgstr "Nuolaidos vieneto kaina: {0} (bazės kaina nerasta)"
 
@@ -1717,11 +1722,11 @@ msgstr "Akcija"
 msgid "Promotion Name"
 msgstr "Akcijos pavadinimas"
 
-#: raso_sync/utils/product_discounts.py:608
+#: raso_sync/utils/product_discounts.py:585
 msgid "Promotion Name is required."
 msgstr "Akcijos pavadinimas yra privalomas."
 
-#: raso_sync/utils/product_discounts.py:610
+#: raso_sync/utils/product_discounts.py:587
 msgid "Promotion Name must be at most {0} characters."
 msgstr "Akcijos pavadinimas gali būti ne ilgesnis kaip {0} simbolių."
 
@@ -1734,19 +1739,19 @@ msgid "Promotions that include this item. While one runs, its offer replaces the
 msgstr "Šią prekę apimančios akcijos. Kol akcija vyksta, jos pasiūlymas kasoje pakeičia prekės kainą."
 
 #. Label of the quantity (Float) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:145
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:146
 msgid "Quantity"
 msgstr "Kiekis"
 
-#: raso_sync/utils/product_discounts.py:549
+#: raso_sync/utils/product_discounts.py:526
 msgid "Quantity and Amount measure the items on the campaign, and this one has none, so the text prints on every receipt. You may add items to print it only sometimes."
 msgstr "Kiekis ir Suma matuoja kampanijos prekes, o jų čia nėra, todėl tekstas spausdinamas kiekviename kvite. Pridėkite prekių, kad jis būtų spausdinamas tik kartais."
 
-#: raso_sync/utils/product_discounts.py:698
+#: raso_sync/utils/product_discounts.py:675
 msgid "Quantity cannot be negative."
 msgstr "Kiekis negali būti neigiamas."
 
-#: raso_sync/utils/product_discounts.py:695
+#: raso_sync/utils/product_discounts.py:672
 msgid "Quantity must be greater than 0 for this discount type."
 msgstr "Šiam nuolaidos tipui kiekis turi būti didesnis už 0."
 
@@ -1778,7 +1783,7 @@ msgid "RASO Employee Mapping"
 msgstr "RASO darbuotojo siejimas"
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:128
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:130
 msgid "RASO Group Discount"
 msgstr "RASO grupės nuolaida"
 
@@ -1816,12 +1821,12 @@ msgid "RASO Payment Mapping"
 msgstr "RASO mokėjimo siejimas"
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:283
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:284
 msgid "RASO Product Discount"
 msgstr "RASO prekių nuolaida"
 
 #. Name of a DocType
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:89
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:87
 msgid "RASO Product Discount Item"
 msgstr "RASO prekių nuolaidos elementas"
 
@@ -1948,8 +1953,8 @@ msgid "Raso Retail server appears to be offline or unreachable."
 msgstr "RASO Retail serveris atrodo, kad neveikia arba yra nepasiekiamas."
 
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:176
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:331
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:178
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:332
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:80
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:381
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:646
@@ -1976,19 +1981,19 @@ msgstr "Kvito Nr."
 #. Discount'
 #. Label of the receipt_text (Data) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:61
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:175
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:176
 msgid "Receipt Text"
 msgstr "Akcijos tekstas kvite"
 
-#: raso_sync/utils/product_discounts.py:537
+#: raso_sync/utils/product_discounts.py:514
 msgid "Receipt Text contains '#' and the till drops everything after it, so the printed text will be cut short. Remove the '#'."
 msgstr "Kvito tekste yra „#“, o kasos aparatas viską po jo nukerpa, todėl atspausdintas tekstas bus sutrumpintas. Pašalinkite „#“."
 
-#: raso_sync/utils/product_discounts.py:531
+#: raso_sync/utils/product_discounts.py:508
 msgid "Receipt Text is required for a receipt text campaign."
 msgstr "Akcijos teksto tipui būtinas tekstas."
 
-#: raso_sync/utils/product_discounts.py:533
+#: raso_sync/utils/product_discounts.py:510
 msgid "Receipt Text must be at most {0} characters."
 msgstr "Akcijos tekstas kvite turi būti ne ilgesnis nei {0} simbolių."
 
@@ -2003,7 +2008,7 @@ msgstr "Nuolaida nuo kvito sumos"
 msgid "Receipt difference"
 msgstr "Kvitų skirtumas"
 
-#: raso_sync/utils/product_discounts.py:1043
+#: raso_sync/utils/product_discounts.py:1020
 msgid "Receipt from {0}: 1 unit at {1}"
 msgstr "Kvitą už bent {0}: 1 vienetas už {1}"
 
@@ -2036,16 +2041,16 @@ msgstr "Grąžinimai šiandien"
 msgid "Remove Ended Discounts After (Days)"
 msgstr "Šalinti pasibaigusias akcijas po (dienų)"
 
-#: raso_sync/public/js/promotions.js:78
+#: raso_sync/public/js/promotions.js:76
 msgid "Repeats weekly"
 msgstr "Kartojasi kas savaitę"
 
 #. Label of the acode (Data) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:221
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:222
 msgid "Reporting Code"
 msgstr "Ataskaitos kodas"
 
-#: raso_sync/utils/product_discounts.py:619
+#: raso_sync/utils/product_discounts.py:596
 msgid "Reporting Code must be at most {0} characters, otherwise the whole packet is rejected by the import."
 msgstr "Ataskaitos kodas gali būti ne ilgesnis kaip {0} simbolių, kitaip importas atmes visą paketą."
 
@@ -2140,43 +2145,43 @@ msgstr "Suapvalinimo kodai"
 msgid "Row ID generated once and never changed."
 msgstr "Eilutės ID sugeneruojamas vieną kartą ir niekada nekeičiamas."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:152
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:153
 msgid "Row {0}: From Date must be on or before To Date."
 msgstr "Eilutė {0}: Nuo datos turi būti lygi arba ankstesnė nei Iki data."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:132
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:133
 msgid "Row {0}: From Time must be earlier than To Time. A window that crosses midnight has to be split into two rows (for example 20:00-23:59:59 and 00:00-09:59:59)."
 msgstr "Eilutė {0}: Laikas nuo turi būti ankstesnis nei laikas iki. Laiko langas, kertantis vidurnaktį, turi būti padalintas į dvi eilutes (pvz., 20:00-23:59:59 ir 00:00-09:59:59)."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:45
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:46
 msgid "Row {0}: RASO ID {1} is not valid for a current rule."
 msgstr "Eilutė {0}: RASO ID {1} nėra galiojantis dabartinei taisyklei."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:50
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:51
 msgid "Row {0}: RASO ID {1} is used twice."
 msgstr "Eilutė {0}: RASO ID {1} naudojamas du kartus."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:150
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:151
 msgid "Row {0}: a Period schedule needs both dates."
 msgstr "Eilutė {0}: Laikotarpio tvarkaraščiui reikia abiejų datų."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:141
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:142
 msgid "Row {0}: clear the dates for a weekly schedule, or switch the Mode to Period."
 msgstr "Eilutė {0}: išvalykite datas savaitiniam tvarkaraščiui arba perjunkite režimą į Laikotarpis."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:156
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:157
 msgid "Row {0}: select at least one weekday."
 msgstr "Eilutė {0}: pasirinkite bent vieną savaitės dieną."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:128
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:129
 msgid "Row {0}: set both From Time and To Time, or leave both empty."
 msgstr "Eilutė {0}: nustatykite abu Nuo laiką ir Iki laiką, arba palikite abu tuščius."
 
-#: raso_sync/utils/product_discounts.py:828
+#: raso_sync/utils/product_discounts.py:805
 msgid "Rows in Set Slot {0} must have the same Units per Set."
 msgstr "Rinkinio vietos {0} eilutėse turi būti vienodas Vienetų rinkinyje skaičius."
 
-#: raso_sync/public/js/promotions.js:10
+#: raso_sync/public/js/promotions.js:8
 msgid "Running now"
 msgstr "Vyksta"
 
@@ -2218,10 +2223,10 @@ msgid "Save"
 msgstr "Išsaugoti"
 
 #: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.js:170
-msgid "Saving makes this campaign live. The store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. To run the same campaign later, duplicate it and change the dates."
-msgstr "Išsaugojus, akcija įsigalioja. Parduotuvė, datos, laikai, kiekis ir kortelės požymis nuo šiol užrakinami, nes kasa juos laiko eilučių tapatybe. Jei norite tą pačią akciją vykdyti vėliau, dubliuokite ją ir pakeiskite datas."
+msgid "Saving makes this campaign live. The discount type, store, dates, times, quantity and card flag are locked from now on, because the till treats them as the identity of its rows. You can still add items, or change the price or discount percentage; use Enabled to switch a saved row off. To run the same campaign later, duplicate it and change the dates."
+msgstr "Išsaugojus, akcija įsigalioja. Nuolaidos tipas, parduotuvė, datos, laikai, kiekis ir kortelės požymis nuo šiol užrakinami, nes kasa juos laiko eilučių tapatybe. Prekes vis tiek galima pridėti, arba pakeisti kainą ar nuolaidos procentą; jau esančią eilutę išjunkite atžymėdami Įjungta. Jei norite tą pačią akciją vykdyti vėliau, dubliuokite ją ir pakeiskite datas."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:168
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:204
 msgid "Schedule rows that were already sent cannot be removed ({0}). Untick Enabled on the row instead."
 msgstr "Jau išsiųstos tvarkaraščio eilutės negali būti pašalintos ({0}). Vietoj to, atžymėkite Įjungta šioje eilutėje."
 
@@ -2232,11 +2237,11 @@ msgstr "Suplanuotos užduotys"
 #. Label of the section_break_schedules (Section Break) field in DocType 'RASO
 #. Group Discount'
 #. Label of the schedules (Table) field in DocType 'RASO Group Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:103
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:105
 msgid "Schedules"
 msgstr "Tvarkaraščiai"
 
-#: raso_sync/utils/product_discounts.py:458
+#: raso_sync/utils/product_discounts.py:435
 msgid "Select a Discount Type."
 msgstr "Pasirinkite nuolaidos tipą."
 
@@ -2252,8 +2257,8 @@ msgstr "Nurodo, kuris fiskalinio bloko skaitiklis skaičiuoja šių prekių pard
 
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Group Discount'
 #. Option for the 'Till Type' (Select) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:92
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:94
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:216
 msgid "Self-checkout only"
 msgstr "Tik savitarnos kasa"
 
@@ -2298,7 +2303,7 @@ msgstr "Siunčiama į RASO..."
 
 #. Label of the sent_barcodes (Long Text) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:273
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:274
 msgid "Sent Barcodes"
 msgstr "Išsiųsti brūkšniniai kodai"
 
@@ -2308,25 +2313,25 @@ msgid "Server IP Address"
 msgstr "Serverio IP adresas"
 
 #. Label of the set_group (Int) field in DocType 'RASO Product Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:71
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:70
 msgid "Set Slot"
 msgstr "Rinkinio vieta"
 
-#: raso_sync/utils/product_discounts.py:641
+#: raso_sync/utils/product_discounts.py:618
 msgid "Set both From Time and To Time, or leave both empty."
 msgstr "Įrašykite abu laikus (nuo ir iki) arba palikite abu tuščius."
 
 #. Description of the 'Set Slot' (Int) field in DocType 'RASO Product Discount
 #. Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:68
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:67
 msgid "Set slot number. Rows with the same number are alternatives for one part of the set - their units are pooled and the first one in the basket gets the set price."
 msgstr "Rinkinio vietos numeris. Eilutės su tuo pačiu numeriu yra vienos rinkinio dalies alternatyvos – jų kiekiai sumuojami, o rinkinio kainą gauna pirmoji krepšelyje esanti prekė."
 
-#: raso_sync/utils/product_discounts.py:814
+#: raso_sync/utils/product_discounts.py:791
 msgid "Set slot {0} needs a quantity greater than 0."
 msgstr "Rinkinio vietai {0} reikia kiekio, didesnio nei 0."
 
-#: raso_sync/utils/product_discounts.py:980
+#: raso_sync/utils/product_discounts.py:957
 msgid "Set slot: {0}"
 msgstr "Rinkinio vieta: {0}"
 
@@ -2335,7 +2340,7 @@ msgstr "Rinkinio vieta: {0}"
 msgid "Settings"
 msgstr "Nustatymai"
 
-#: raso_sync/utils/product_discounts.py:996
+#: raso_sync/utils/product_discounts.py:973
 msgid "Share of the {0} set price: {1}"
 msgstr "{0} rinkinio kainos dalis: {1}"
 
@@ -2355,7 +2360,7 @@ msgstr "Parduotuvės Nr."
 msgid "Shop number sent to RASO with synced item prices (GoodsPrices). If left empty, 1 is used."
 msgstr "Parduotuvės numeris, siunčiamas į RASO su sinchronizuotomis prekių kainomis (GoodsPrices). Jei palikta tuščia, naudojamas 1."
 
-#: raso_sync/utils/product_discounts.py:983
+#: raso_sync/utils/product_discounts.py:960
 msgid "Slot shared by {0} goods - the first one in the basket gets the set price."
 msgstr "Vietą dalijasi {0} prekės – rinkinio kainą gauna pirmoji krepšelyje."
 
@@ -2375,7 +2380,7 @@ msgstr "Pradinis pavadinimas"
 msgid "Start time to fetch sales documents when business hours begin"
 msgstr "Pradžios laikas pardavimų dokumentų gavimui, kai prasideda darbo valandos"
 
-#: raso_sync/public/js/promotions.js:12
+#: raso_sync/public/js/promotions.js:10
 msgid "Starts later"
 msgstr "Prasidės vėliau"
 
@@ -2386,13 +2391,14 @@ msgstr "Būsena"
 
 #. Label of the store_code (Data) field in DocType 'RASO Group Discount'
 #. Label of the store_code (Data) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:84
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:205
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:85
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:169
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:206
 msgid "Store Code"
 msgstr "Parduotuvės kodas"
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:111
-#: raso_sync/utils/product_discounts.py:614
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:112
+#: raso_sync/utils/product_discounts.py:591
 msgid "Store Code must be at most {0} characters."
 msgstr "Parduotuvės kodas turi būti ne ilgesnis nei {0} simbolių."
 
@@ -2405,13 +2411,13 @@ msgstr "Sek"
 msgid "Surname"
 msgstr "Pavardė"
 
-#: raso_sync/public/js/promotions.js:14
+#: raso_sync/public/js/promotions.js:12
 msgid "Switched off"
 msgstr "Išjungta"
 
 #. Label of the section_break_sync (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:259
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:260
 msgid "Sync"
 msgstr "Sinchronizacija"
 
@@ -2430,7 +2436,7 @@ msgstr "Sinchronizavimo šakninė prekių grupė"
 msgid "Sync Status"
 msgstr "Sinchronizacijos būsena"
 
-#: raso_sync/api/manual.py:78 raso_sync/api/manual.py:113
+#: raso_sync/api/manual.py:79 raso_sync/api/manual.py:114
 msgid "Synchronisation is in queue. Please wait for it to start."
 msgstr "Sinchronizacija yra eilėje. Palaukite, kol ji prasidės."
 
@@ -2446,8 +2452,8 @@ msgstr "Sinchronizacija vykdoma"
 
 # Common terms
 #. Name of a role
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:140
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:295
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:142
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:296
 #: raso_sync/raso_sync/doctype/raso_sync_queue_doc/raso_sync_queue_doc.json:70
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.json:371
 #: raso_sync/raso_sync/doctype/z_report/z_report.json:636
@@ -2474,7 +2480,7 @@ msgstr "Testuojamas prisijungimas prie RASO..."
 
 #. Description of the 'Receipt Text' (Data) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:172
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:173
 msgid "Text printed on the receipt. Up to 256 characters."
 msgstr "Tekstas, spausdinamas kvite. Iki 256 simbolių."
 
@@ -2486,7 +2492,7 @@ msgstr "RASO serveris nepasiekiamas, todėl vartotojas nebuvo išsiųstas. Nieko
 msgid "The password is sent once, and never saved on ERPNext."
 msgstr "Slaptažodis siunčiamas vieną kartą ir niekada nesaugomas ERPNext."
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:250
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:269
 msgid "The row Quantity cannot change once the campaign is saved ({0}): the till merges on it, so a new value inserts a second campaign instead of updating this one. Duplicate the campaign to run it with another set size."
 msgstr "Eilutės Kiekis negali keistis, kai akcija išsaugota ({0}): kasa sujungia pagal jį, todėl nauja vertė įterpia antrą akciją, o ne atnaujina šią. Dubliuokite akciją, kad tęstumėte su kitu rinkinio dydžiu."
 
@@ -2494,7 +2500,11 @@ msgstr "Eilutės Kiekis negali keistis, kai akcija išsaugota ({0}): kasa sujung
 msgid "The user was sent to RASO but the employee mapping could not be saved. Add RASO code {0} to RASO Sync Settings manually."
 msgstr "Vartotojas buvo išsiųstas į RASO, tačiau darbuotojo susiejimas negalėjo būti išsaugotas. Pridėkite RASO kodą {0} į RASO sinchronizacijos nustatymus rankiniu būdu."
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:223
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:187
+msgid "There is no need to edit the RASO ID of a schedule row ({0})."
+msgstr "Nėra prasmės redaguoti tvarkaraščio eilutės RASO ID ({0})."
+
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:222
 msgid "These rows already exist in another campaign: {0}. The till would merge them instead of creating a new campaign - pick a different period or change Quantity/Card Required."
 msgstr "Šios eilutės jau yra kitoje akcijoje: {0}. Kasa jas sujungtų, o ne sukurtų naują akciją – pasirinkite kitą periodą arba pakeiskite Kiekį/Kortelės požymį."
 
@@ -2508,7 +2518,7 @@ msgstr "Šie nustatymai apibrėžia sinchronizavimo intervalus ir elgseną <b>ti
 msgid "This becomes the password of RASO user {0}. The password used at the POS now stops working after the next import run."
 msgstr "Tai tampa RASO vartotojo {0} slaptažodžiu. Slaptažodis, naudojamas POS, nustos veikti po kito RASO importo vykdymo."
 
-#: raso_sync/utils/product_discounts.py:990
+#: raso_sync/utils/product_discounts.py:967
 msgid "This good: {0} × {1} = {2} regular"
 msgstr "Ši prekė: {0} × {1} = {2} įprasta kaina"
 
@@ -2531,8 +2541,8 @@ msgstr "Prieš siųsdami pažymėkite patvirtinimą."
 
 #. Label of the pos_type (Select) field in DocType 'RASO Group Discount'
 #. Label of the pos_type (Select) field in DocType 'RASO Product Discount'
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:91
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:214
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.json:93
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:215
 msgid "Till Type"
 msgstr "Kasos tipas"
 
@@ -2545,19 +2555,19 @@ msgstr "Nakties laikas, kada pilnas sinchronizavimas vykdomas su RASO, jei nusta
 #. Label of the date_to (Date) field in DocType 'RASO Group Discount Schedule'
 #. Label of the date_to (Date) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:139
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:104
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:105
 #: raso_sync/raso_sync/report/raso_reconciliation/raso_reconciliation.js:10
 msgid "To Date"
 msgstr "Iki datos"
 
-#: raso_sync/utils/product_discounts.py:636
+#: raso_sync/utils/product_discounts.py:613
 msgid "To Date is in the past - the campaign is already over."
 msgstr "Data „iki“ jau praeityje - akcija jau pasibaigusi."
 
 #. Label of the time_to (Time) field in DocType 'RASO Group Discount Schedule'
 #. Label of the time_to (Time) field in DocType 'RASO Product Discount'
 #: raso_sync/raso_sync/doctype/raso_group_discount_schedule/raso_group_discount_schedule.json:125
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:123
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:124
 msgid "To Time"
 msgstr "Iki laiko"
 
@@ -2617,17 +2627,17 @@ msgstr "Kiek vienetų sudaro vieną akcijos paketą."
 
 #. Description of the 'Units per Set' (Float) field in DocType 'RASO Product
 #. Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:77
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:75
 msgid "Units of this good in one set."
 msgstr "Šio produkto vienetų skaičius viename rinkinyje."
 
 #. Label of the quantity_override (Float) field in DocType 'RASO Product
 #. Discount Item'
-#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:80
+#: raso_sync/raso_sync/doctype/raso_product_discount_item/raso_product_discount_item.json:78
 msgid "Units per Set"
 msgstr "Vienetų rinkinyje"
 
-#: raso_sync/utils/product_discounts.py:987
+#: raso_sync/utils/product_discounts.py:964
 msgid "Units per set: {0}"
 msgstr "Vienetų rinkinyje: {0}"
 
@@ -2644,7 +2654,7 @@ msgstr "Atžymėkite, kad išjungtumėte šį elementą kasoje."
 
 #. Description of the 'Enabled' (Check) field in DocType 'RASO Product
 #. Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:70
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:71
 msgid "Unticking this switches the campaign off in the POS."
 msgstr "Atžymėjus šį lauką, akcija POS bus išjungta."
 
@@ -2709,7 +2719,7 @@ msgstr "Galioja"
 
 #. Label of the section_break_validity (Section Break) field in DocType 'RASO
 #. Product Discount'
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:89
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.json:90
 msgid "Validity"
 msgstr "Galiojimas"
 
@@ -2728,11 +2738,11 @@ msgstr "Tre"
 msgid "Weekday"
 msgstr "Savaitės diena"
 
-#: raso_sync/utils/product_discounts.py:654
+#: raso_sync/utils/product_discounts.py:631
 msgid "Weekdays is required - an empty value switches the campaign off."
 msgstr "Savaitės dienos privalomos - tuščia reikšmė išjungia akciją."
 
-#: raso_sync/utils/product_discounts.py:657
+#: raso_sync/utils/product_discounts.py:634
 msgid "Weekdays may only contain the digits 1-7 (1 = Monday)."
 msgstr "Savaitės dienos gali turėti tik skaitmenis 1-7 (1 = pirmadienis)."
 
@@ -2844,41 +2854,45 @@ msgstr "jei galima"
 msgid "require"
 msgstr "tik šifruota"
 
-#: raso_sync/utils/product_discounts.py:573
+#: raso_sync/utils/product_discounts.py:550
 msgid "{0} barcode(s) that were already sent are no longer in this campaign; they will be switched off at the till on the next sync."
 msgstr "{0} barkodų, kurie jau buvo išsiųsti, nebeliko šioje akcijoje; kitos sinchronizacijos metu jie bus išjungti kasoje."
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:69
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:70
 msgid "{0} cleared - not used by a sale prohibition."
 msgstr "{0} išvalyta - nepanaudota pardavimo draudimui."
 
-#: raso_sync/utils/product_discounts.py:505
+#: raso_sync/utils/product_discounts.py:482
 msgid "{0} has barcodes in several UOMs. Use a percentage discount, or pick one UOM on the row, because one absolute price would be applied to every barcode."
 msgstr "{0} turi barkodus keliuose matavimo vienetuose. Naudokite procentinę nuolaidą arba pasirinkite vieną matavimo vienetą eilutėje, nes viena absoliuti kaina būtų taikoma kiekvienam barkodui."
 
-#: raso_sync/utils/product_discounts.py:598
+#: raso_sync/utils/product_discounts.py:575
 msgid "{0} is listed more than once - the till would receive the same row twice."
 msgstr "{0} nurodyta daugiau nei kartą - kasa gautų tą pačią eilutę du kartus."
 
-#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:117
+#: raso_sync/raso_sync/doctype/raso_product_discount/raso_product_discount.py:116
 msgid "{0} is locked: the campaign went live when it was first saved, and these fields are the till's identity for its rows. Duplicate the campaign to run it with other dates or conditions."
 msgstr "{0} užrakinta: akcija įsigaliojo ją pirmą kartą išsaugojus, o šie laukai yra kasos eilučių tapatybė. Dubliuokite akciją, kad ją vykdytumėte kitomis datomis ar sąlygomis."
+
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:172
+msgid "{0} is locked: the rule went live when it was first saved, and the till keys its rows on Item Group and Store Code. Create a new rule for other goods or shops."
+msgstr "{0} užrakinta: taisyklė įsigaliojo ją pirmą kartą išsaugojus, o kasa identifikuoja savo eilutes pagal prekių grupę ir parduotuvės kodą. Sukurkite naują taisyklę kitoms prekėms ar parduotuvėms."
 
 #: raso_sync/raso_sync/doctype/raso_sync_settings/raso_sync_settings.py:27
 msgid "{0} must be either 0 (disabled) or between {1} and {2} minutes"
 msgstr "{0} turi būti 0 (išjungta) arba tarp {1} ir {2} minučių"
 
-#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:192
+#: raso_sync/raso_sync/doctype/raso_group_discount/raso_group_discount.py:228
 msgid "{0} other enabled rule(s) target Item Group {1}."
 msgstr "{0} kitos įjungtos taisyklės (-ių) taikomos prekių grupei {1}."
 
-#: raso_sync/tasks/send.py:314
+#: raso_sync/tasks/send.py:312
 msgid "{0} records of {1} were sent to RASO"
 msgstr "Į RASO išsiųsti {0} {1} įrašai"
 
-#: raso_sync/utils/product_discounts.py:1027
-#: raso_sync/utils/product_discounts.py:1028
-#: raso_sync/utils/product_discounts.py:1038
+#: raso_sync/utils/product_discounts.py:1004
+#: raso_sync/utils/product_discounts.py:1005
+#: raso_sync/utils/product_discounts.py:1015
 msgid "{0} unit(s): {1}"
 msgstr "{0} vienetai: {1}"
 

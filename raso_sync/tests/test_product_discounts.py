@@ -469,9 +469,23 @@ def test_same_item_on_two_uoms_is_not_a_repeat(pd):
 # --------------------------------------------------------------- row identity
 
 
-def test_item_identity_covers_the_columns_the_form_locks(pd):
+def test_item_identity_is_the_frozen_item_columns(pd):
 	row = {"item_code": " ITEM-1 ", "uom": " Nos ", "role": " Trigger & Discount ", "set_group": "2"}
-	assert pd.item_identity(row) == ("ITEM-1", "Nos", "Trigger & Discount", 2)
+	assert pd.item_identity(row) == ("ITEM-1", "Nos")
+
+
+def test_role_and_set_slot_are_payload_not_identity(pd):
+	# The till overwrites both on a key match, so a saved row may change them.
+	before = campaign(
+		discount_type="Bundle",
+		items=[{"item_code": "ITEM-1", "role": "Trigger Good", "set_group": 1}],
+	)
+	after = campaign(
+		discount_type="Bundle",
+		items=[{"item_code": "ITEM-1", "role": "Discounted Good", "set_group": 2}],
+	)
+	assert pd.item_identity(before["items"][0]) == pd.item_identity(after["items"][0])
+	assert pd.changed_row_quantities(before, after) == []
 
 
 def test_changed_units_per_set_changes_the_row_quantity(pd):
@@ -482,6 +496,12 @@ def test_changed_units_per_set_changes_the_row_quantity(pd):
 	after = campaign(
 		discount_type="Product Set", items=[{"item_code": "ITEM-1", "set_group": 1, "quantity_override": 3}]
 	)
+	assert pd.changed_row_quantities(before, after) == ["ITEM-1"]
+
+
+def test_changed_campaign_quantity_changes_the_row_quantity(pd):
+	before = campaign(discount_type="Bundle", quantity=1, items=[{"item_code": "ITEM-1"}])
+	after = campaign(discount_type="Bundle", quantity=2, items=[{"item_code": "ITEM-1"}])
 	assert pd.changed_row_quantities(before, after) == ["ITEM-1"]
 
 
@@ -518,6 +538,21 @@ def test_an_added_row_is_not_a_quantity_change(pd):
 		],
 	)
 	assert pd.changed_row_quantities(before, after) == []
+
+
+def test_changed_row_quantity_is_tracked_by_row_name(pd):
+	# The same item on two set slots shares the identity tuple, so only the child
+	# name tells which row changed.
+	rows = [
+		{"name": "row-a", "item_code": "ITEM-1", "set_group": 1, "quantity_override": 1},
+		{"name": "row-b", "item_code": "ITEM-1", "set_group": 2, "quantity_override": 2},
+	]
+	before = campaign(discount_type="Product Set", items=[dict(row) for row in rows])
+	after = campaign(
+		discount_type="Product Set",
+		items=[dict(rows[0]), dict(rows[1], quantity_override=3)],
+	)
+	assert pd.changed_row_quantities(before, after) == ["ITEM-1"]
 
 
 def test_switching_to_a_product_set_can_change_the_row_quantity(pd):

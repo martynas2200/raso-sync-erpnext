@@ -1,6 +1,5 @@
 {
   "name": "raso_sync",
-  "version": "1.0.0",
   "description": "RASO Sync app for ERPNext",
   "main": "raso_sync/public/js/raso_sync.js",
   "scripts": {

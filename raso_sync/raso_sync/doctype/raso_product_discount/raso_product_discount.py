@@ -23,7 +23,6 @@ from raso_sync.utils.product_discounts import (
 	changed_row_quantities,
 	collect_issues,
 	format_sent_rows,
-	item_identities,
 	next_campaign_id,
 	till_identities,
 )
@@ -232,14 +231,34 @@ class RASOProductDiscount(Document):
 		if not before:
 			return
 
-		removed = item_identities(before.get("items")) - item_identities(self.get("items"))
+		# Child names are stable across saves, so they separate saved rows (locked
+		# apart from Enabled, Role and Set Slot) from rows added after the campaign
+		# went live.
+		saved = {row.get("name"): row for row in before.get("items") or [] if row.get("name")}
+		current = {row.get("name"): row for row in self.get("items") or [] if row.get("name")}
+
+		removed = [row for name, row in saved.items() if name not in current]
 		if removed:
-			labels = ", ".join(sorted({item_code for item_code, *_rest in removed}))
+			labels = ", ".join(sorted({clean_string(row.get("item_code")) for row in removed}))
 			frappe.throw(
 				_(
 					"Item rows cannot be removed once the campaign is saved ({0}). Untick Enabled on"
 					" the row instead - that switches the discount off at the till."
 				).format(labels)
+			)
+
+		changed = [
+			clean_string(row.get("item_code"))
+			for name, row in saved.items()
+			if clean_string(row.get("item_code")) != clean_string(current[name].get("item_code"))
+			or clean_string(row.get("uom")) != clean_string(current[name].get("uom"))
+		]
+		if changed:
+			frappe.throw(
+				_(
+					"Item and UOM cannot change once the campaign is saved ({0}): the till identifies"
+					" a row by its barcode. Untick Enabled on the old row and add a new one."
+				).format(", ".join(sorted(set(changed))))
 			)
 
 		# Units per Set is the Quantity of a Product Set row, so it is an identity

@@ -30,7 +30,7 @@
    "in_list_view": 1,
    "label": "Item",
    "options": "Item",
-   "read_only_depends_on": "eval:!parent.__islocal",
+   "read_only_depends_on": "eval:!doc.__islocal",
    "reqd": 1
   },
   {
@@ -50,7 +50,7 @@
    "in_list_view": 1,
    "label": "UOM",
    "options": "UOM",
-   "read_only_depends_on": "eval:!parent.__islocal"
+   "read_only_depends_on": "eval:!doc.__islocal"
   },
   {
    "columns": 2,
@@ -59,8 +59,7 @@
    "fieldname": "role",
    "fieldtype": "Select",
    "label": "Role",
-   "options": "\nTrigger Good\nDiscounted Good\nTrigger & Discount",
-   "read_only_depends_on": "eval:!parent.__islocal"
+   "options": "\nTrigger Good\nDiscounted Good\nTrigger & Discount"
   },
   {
    "columns": 1,
@@ -68,8 +67,7 @@
    "description": "Set slot number. Rows with the same number are alternatives for one part of the set - their units are pooled and the first one in the basket gets the set price.",
    "fieldname": "set_group",
    "fieldtype": "Int",
-   "label": "Set Slot",
-   "read_only_depends_on": "eval:!parent.__islocal"
+   "label": "Set Slot"
   },
   {
    "columns": 2,
@@ -78,7 +76,7 @@
    "fieldname": "quantity_override",
    "fieldtype": "Float",
    "label": "Units per Set",
-   "read_only_depends_on": "eval:!parent.__islocal"
+   "read_only_depends_on": "eval:!doc.__islocal"
   }
  ],
  "istable": 1,
