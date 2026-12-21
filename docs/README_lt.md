@@ -45,11 +45,11 @@ Nustatykite ją vieną kartą ir palikite, nes fono darbai, siuntimo eilė ir ko
 - Z ataskaitų importavimas
 
 
-## Naudojimas/Instaliavimas
+## Naudojimas
 
 Yra du talpinimo būdai:
-- **Savarankiškas talpinimas** — įdiekite programą savo Frappe/ERPNext instaliacijoje. Konteinerizuotai aplinkai rekomenduojamas [Frappe Docker](https://github.com/frappe/frappe_docker). Serverį, atnaujinimus ir atsargines kopijas valdote jūs, o serveris turi pasiekti RASO MSSQL duomenų bazę.
-- Naudoti **[Frappe Cloud](https://frappecloud.com/)** paslaugas, tam reikia **Private Bench**, kadangi `Raso Sync` nėra oficiali Frappe Cloud programinė įranga.
+- Savarankiškas talpinimas kai programa įdiegiama savo Frappe/ERPNext instaliacijoje. Konteinerizuotai aplinkai rekomenduojamas [Frappe Docker](https://github.com/frappe/frappe_docker). Serverį, atnaujinimus ir atsargines kopijas valdote jūs. Paprasčiausiai redaguokite `apps.json` failą, ir pridėkite `{ "url": "https://github.com/martynas2200/raso-sync-erpnext", "branch": "version-16" }`.
+- Naudoti [Frappe Cloud](https://frappecloud.com/) paslaugas, tam reikia Private Bench, kadangi bus naudojamos pritaikytos frappe programos.
 - Abiem atvejais RASO serverio užkardoje reikia leisti Frappe serverį, kitaip MSSQL duomenų bazė nepasiekiama.
 - Jei reikia Frappe vertimo į lietuvių kalbą ir atitikties funkcionalumo kaip i.SAF, papildomai įdiekite [Atitiktis Lietuvai](https://github.com/martynas2200/lithuania-compliance-erpnext/).
 
