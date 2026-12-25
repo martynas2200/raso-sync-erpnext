@@ -2,6 +2,7 @@
  "actions": [],
  "autoname": "hash",
  "creation": "2025-12-02 10:00:00",
+ "description": "Child table mapping an item tax template to a fiscal module VAT code.",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",

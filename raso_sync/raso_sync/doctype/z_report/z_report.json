@@ -3,6 +3,7 @@
  "allow_rename": 0,
  "autoname": "field:id",
  "creation": "2025-01-21 12:00:00.000000",
+ "description": "Daily POS Z report imported from RASO with turnover and VAT totals.",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",

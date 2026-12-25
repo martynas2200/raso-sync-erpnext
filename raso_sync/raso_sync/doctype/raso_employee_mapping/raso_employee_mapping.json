@@ -2,6 +2,7 @@
  "actions": [],
  "autoname": "hash",
  "creation": "2025-10-20 10:00:00.000000",
+ "description": "Child table mapping a RASO employee code to a Sales Person.",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",

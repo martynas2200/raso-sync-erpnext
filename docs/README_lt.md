@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="../raso_sync/public/raso_icon.svg" alt="Raso Sync Logo" width="200" style="width:200px; height:auto;" />
+  <img src="../raso_sync/public/raso_icon.svg" alt="Raso Sync Logo" width="80px" style="width:80px; height:auto;" />
 </p>
 
 [English](../README.md) | Lietuvių

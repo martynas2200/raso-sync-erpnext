@@ -3,6 +3,7 @@
  "allow_rename": 0,
  "autoname": "hash",
  "creation": "2026-03-25 10:00:00.000000",
+ "description": "Queue entry tracking source documents waiting to be synchronised with RASO.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [

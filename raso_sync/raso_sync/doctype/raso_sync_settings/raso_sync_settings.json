@@ -2,6 +2,7 @@
   "actions": [],
   "allow_rename": 0,
   "creation": "2025-10-20 10:00:00.000000",
+  "description": "Global settings for RASO POS server connection and synchronisation.",
   "doctype": "DocType",
   "editable_grid": 1,
   "engine": "InnoDB",
@@ -126,8 +127,8 @@
       "fieldtype": "Select",
       "label": "Database Encryption",
       "options": "off\nrequest\nrequire",
-      "default": "off",
-      "description": "Encryption mode for database connection (off: disabled, request: use if available, require: encrypted only)"
+      "default": "require",
+      "description": "Encryption mode for database connection"
     },
     {
       "fieldname": "sync_settings_section",
@@ -140,6 +141,7 @@
       "fieldtype": "Int",
       "label": "Fetch Sales Interval (Minutes)",
       "default": "0",
+      "show_description_on_click": 1,
       "description": "Cron job interval to fetch sales documents from RASO to ERPNext. If set to 0, then automatic fetching is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Fetch only reads what RR has already exported: RR's periodic export interval is RR server config 73 (<i>trečiųjų šalių periodinio duomenų eksporto intervalas</i>). A sale made in RR may therefore wait up to that interval, plus this fetch interval, before it appears in ERPNext.",
       "non_negative": 1
     },
@@ -171,6 +173,7 @@
       "fieldtype": "Int",
       "label": "Send Check Interval (Minutes)",
       "default": "0",
+      "show_description_on_click": 1,
       "description": "Cron job interval to check for data to send to RASO. If set to 0, then automatic sending is turned off. If it more than 60 minutes, it will be rounded down to hourly intervals.<br>Sending only writes the packet into the RR staging database, which imports new data on its timer, whose interval is GetDataPeriod in RR's <i>settings.xml</i>, in minutes.",
       "non_negative": 1
     },
@@ -179,6 +182,7 @@
       "fieldtype": "Time",
       "label": "Full Sync Time",
       "default": "06:23",
+      "show_description_on_click": 1,
       "description": "Time of night when full sync is performed with RASO, if set to 00:00, then full sync is turned off. Editing an Item Price queues it immediately, but a price that changes only because a valid_from/valid_upto window opened or closed fires no document event, so this run is what propagates it to RASO."
     },
     {
@@ -340,7 +344,7 @@
       "fieldtype": "Table",
       "label": "Payment Mappings",
       "options": "RASO Payment Mapping",
-      "description": "Common RASO payment codes are <code>0</code> for Cash, <code>2</code> for Bank card, <code>3</code> for Coupon, <code>4</code> for Bottle/can deposit, and <code>14</code> for Gift card.<br>For more information see the <a href='https://github.com/martynas2200/raso-sync-erpnext/blob/develop/README.md#payments' target='_blank'>Payments section in the documentation</a>."
+      "description": "Common RASO payment codes are <code>0</code> for Cash, <code>2</code> for Bank card, <code>3</code> for Coupon, <code>4</code> for Bottle/can deposit, and <code>14</code> for Gift card." 
     },
     {
       "fieldname": "employee_mapping_section",
